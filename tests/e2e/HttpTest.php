@@ -120,6 +120,10 @@ class HttpTest extends ZenodoTestCase
     {
         $root = getcwd();
         for ($round = 0; $round < 10; $round++) {
+            // The web server may have taken a job on at the end of a request, and be busy with it
+            for ($wait = 0; $wait < 50 && SyncJob::where('context_id', $this->journal->getId())->where('status', 'running')->exists(); $wait++) {
+                usleep(200000);
+            }
             $isWaiting = SyncJob::where('context_id', $this->journal->getId())->where('status', 'queued')->where('available_at', '<=', now())->exists();
             if (!$isWaiting) {
                 return;

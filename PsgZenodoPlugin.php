@@ -18,17 +18,16 @@ use APP\plugins\generic\psgZenodo\api\v1\PosiController;
 use APP\plugins\generic\psgZenodo\api\v1\PsgZenodoController;
 use APP\plugins\generic\psgZenodo\classes\compat\CompatibilityLayer;
 use APP\plugins\generic\psgZenodo\classes\compat\CompatibilityManager;
+use APP\plugins\generic\psgZenodo\classes\compat\PluginApi;
 use APP\plugins\generic\psgZenodo\classes\doi\DoiGuard;
 use APP\plugins\generic\psgZenodo\classes\hooks\HookSubscriber;
 use APP\plugins\generic\psgZenodo\classes\hooks\InterfaceSubscriber;
 use APP\plugins\generic\psgZenodo\classes\migration\SchemaMigration;
 use APP\plugins\generic\psgZenodo\classes\queue\MaintenanceTask;
 use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
-use PKP\core\APIRouter;
 use PKP\linkAction\LinkAction;
 use PKP\linkAction\request\RedirectAction;
 use PKP\plugins\GenericPlugin;
-use PKP\plugins\Hook;
 use PKP\plugins\interfaces\HasTaskScheduler;
 use PKP\scheduledTask\PKPScheduler;
 
@@ -57,10 +56,7 @@ class PsgZenodoPlugin extends GenericPlugin implements HasTaskScheduler
             app(HookSubscriber::class)->register();
         }
         app(InterfaceSubscriber::class)->register($this);
-        Hook::add('APIHandler::endpoints::plugin', function (string $hookName, APIRouter $router): bool {
-            $router->registerPluginApiControllers([new PsgZenodoController(), new PosiController()]);
-            return Hook::CONTINUE;
-        });
+        (new PluginApi(fn () => [new PsgZenodoController(), new PosiController()]))->register();
         return $isRegistered;
     }
 

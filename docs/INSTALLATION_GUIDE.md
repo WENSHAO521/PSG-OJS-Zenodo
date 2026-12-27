@@ -2,7 +2,7 @@
 
 ## 1. 需求
 
-- OJS 3.5.0-7（實測版本）。其他 3.5.x 會顯示「未測試」，且無法切換到正式環境。
+- OJS 3.5.0-0 至 3.5.0-7（全部實測），建議使用最新的 3.5.0-7。之後的新版本會先顯示「未測試」，且無法切換到正式環境。
 - PHP 8.2 以上，擴充套件：curl、fileinfo、hash、intl、json、mbstring、openssl。
 - MariaDB／MySQL 或 PostgreSQL。
 - 伺服器可對外連線 `zenodo.org`、`sandbox.zenodo.org`、`doi.org`（HTTPS）。
@@ -18,8 +18,8 @@
 ## 2. 安裝
 
 1. 備份資料庫與檔案目錄。
-2. 核對安裝檔：`sha256sum -c psgZenodo-0.9.2.0.tar.gz.sha256`
-3. 以**網站管理員**身分進入任一期刊的「網站 > 外掛 > 上傳新外掛」，上傳 `psgZenodo-0.9.2.0.tar.gz`。
+2. 核對安裝檔：`sha256sum -c psgZenodo-0.9.3.0.tar.gz.sha256`
+3. 以**網站管理員**身分進入任一期刊的「網站 > 外掛 > 上傳新外掛」，上傳 `psgZenodo-0.9.3.0.tar.gz`。
    （或解壓到 `plugins/generic/psgZenodo`，再執行 `php lib/pkp/tools/installPluginVersion.php plugins/generic/psgZenodo/version.xml`。）
 4. 檢查環境：
 

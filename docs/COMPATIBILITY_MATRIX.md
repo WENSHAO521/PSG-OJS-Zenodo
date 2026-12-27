@@ -6,10 +6,17 @@
 
 | OJS | 狀態 | 本外掛 | 官方 pkp/zenodo |
 |---|---|---|---|
-| 3.5.0-7（2026-12-04） | 目前最新 3.5 | 主要目標，測試結果見 `TEST_REPORT.md` | 不能安裝（已執行） |
-| 3.5.0-0 至 3.5.0-6 | 舊修補版 | 未測試，診斷頁會提示 | 不能安裝（官方說明） |
+| 3.5.0-7（2026-12-04） | 目前最新 3.5 | 支援，全部測試通過 | 不能安裝（已執行） |
+| 3.5.0-3 至 3.5.0-6 | 舊修補版 | 支援，全部測試通過 | 不能安裝（官方說明） |
+| 3.5.0-0 至 3.5.0-2 | 舊修補版 | 支援，全部測試通過；見下方說明 | 不能安裝（官方說明） |
+| 更新的 3.5.x | 尚未發行 | 可啟用，但會顯示「未測試」，且不能切換到正式環境 | — |
 | `main`（內部版號 3.6.0.0） | **未發行**。GitHub 里程碑目標日為 2026-12-31，2026-10-17 的快照完成 67% | 未支援。相容層會拒絕啟用業務功能 | 158 項測試通過（已執行） |
 | 3.4 及更早 | — | 不支援 | 不能安裝 |
+
+舊版本的兩個 OJS 自身問題（與本外掛無關）：
+
+- 3.5.0-0 至 3.5.0-2：OJS 全新安裝的最後一步會下載機構名單（ROR）。名單格式已變，安裝會中斷。測試時讓這一步連不上網路，OJS 就會略過。已安裝好的網站不受影響。
+- 3.5.0-0 等早期版本：期刊把 DOI 建立時機設為「從不」時，發表文章仍會建立期刊 DOI。走 Zenodo 渠道的文章由本外掛擋下，不受影響。
 
 官方維護者在 issue #11 明確表示不會回移到舊版，因此 3.5 的支援必須由本專案自行維護。
 
@@ -36,7 +43,7 @@
 | 發表前檢查 | `Publication::validatePublish` | 官方鉤子 |
 | 發表、撤回、編輯、新版本、刪除 | `Publication::publish`、`::unpublish`、`::edit`、`::version`、`::delete::before` | 官方鉤子 |
 | 後台頁 | `LoadHandler`、`TemplateManager::display`、`TemplateManager::setupBackendPage` | 官方鉤子 |
-| REST API | `APIHandler::endpoints::plugin` | 官方鉤子 |
+| REST API | 3.5.0-4 起：`APIHandler::endpoints::plugin`；3.5.0-0 至 3.5.0-3 沒有這個鉤子，改在 `Dispatcher::dispatch` 回應本外掛自己的網址（`classes/compat/PluginApi.php`） | 官方鉤子 |
 | 背景工作 | `PKP\jobs\BaseJob` | 官方佇列 |
 | 排程 | `PKP\plugins\interfaces\HasTaskScheduler` | 官方介面 |
 | 資料表 | `Plugin::getInstallMigration()` | 官方機制 |

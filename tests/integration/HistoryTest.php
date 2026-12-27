@@ -55,6 +55,11 @@ class HistoryTest extends ZenodoTestCase
             $this->addGalley($submission, $this->pdf('The text of ' . $submission->getId()));
         }
         $submission = $this->publishInOjs($submission);
+        if (!$doi && $submission->getCurrentPublication()->getData('doiId')) {
+            // The first releases of OJS 3.5 give a DOI at publication even when the journal says "never"
+            Repo::publication()->edit($submission->getCurrentPublication(), ['doiId' => null]);
+            $submission = Repo::submission()->get($submission->getId());
+        }
         if ($doi) {
             // After publishing, because OJS marks a DOI as out of date when its article changes
             Repo::doi()->edit(Repo::doi()->get($doiId), ['status' => Doi::STATUS_REGISTERED]);
