@@ -38,35 +38,60 @@ class Diagnostics
     }
 
     /**
+     * @param ?string[] $only The checks to make, or all
+     *
      * @return array<int, array{check: string, result: string, value: string}> Names are locale keys psgZenodo.check.*
      */
-    public function run(int $contextId): array
+    public function run(int $contextId, ?array $only = null): array
     {
-        $environment = $this->settings->environment($contextId);
-        $layer = $this->compatibility->layer();
-        $missing = array_values(array_filter(self::EXTENSIONS, fn (string $extension) => !extension_loaded($extension)));
-        $schema = SchemaMigration::currentVersion();
-        $maintained = $this->settings->get(0, 'maintainedAt');
-        $isMaintained = $maintained && Carbon::parse($maintained)->greaterThan(now()->subHours(2));
-        $waiting = SyncJob::whereIn('status', ['queued', 'retry_scheduled'])->where('available_at', '<', now()->subHour())->count();
-        $dead = SyncJob::where('context_id', $contextId)->where('status', 'dead')->count();
-        $token = $this->vault->describe($contextId, $environment);
+        $checks = $this->checks($contextId);
+        return array_map(
+            fn (string $name) => $checks[$name]($name),
+            array_values(array_intersect(array_keys($checks), $only ?? array_keys($checks)))
+        );
+    }
 
+    /**
+     * @return array<string, callable>
+     */
+    private function checks(int $contextId): array
+    {
+        $environment = $contextId ? $this->settings->environment($contextId) : Environment::Sandbox;
+        $layer = $this->compatibility->layer();
         return [
-            $this->result('php', PHP_VERSION_ID >= 80200, PHP_VERSION),
-            $this->result('extensions', !$missing, implode(', ', $missing ?: self::EXTENSIONS)),
-            $this->result('ojsVersion', $layer !== null, $this->compatibility->ojsVersion(), $this->compatibility->isTested() ? self::OK : self::WARNING),
-            $this->result('schema', $schema === SchemaMigration::latestVersion(), $schema . ' / ' . SchemaMigration::latestVersion()),
-            $this->result('constraints', $this->areRowsConsistent(), ''),
-            $this->result('crossrefGuard', $layer !== null && $layer->isDoiRepositoryExtended(), ''),
-            $this->result('appKey', PKPAppKey::hasKey(), ''),
-            $this->result('token', $token !== null, $token ? "{$environment->value}: {$token['source']}" : $environment->value, failure: self::WARNING),
-            $this->result('apiHost', true, (string) parse_url($environment->apiBase(), PHP_URL_HOST), $this->isStandardHost() ? self::OK : self::WARNING),
-            $this->result('maintenance', $isMaintained, $maintained ? Carbon::parse($maintained)->toDateTimeString() : '', failure: self::WARNING),
-            $this->result('queue', $waiting === 0, (string) $waiting, failure: self::WARNING),
-            $this->result('deadJobs', $dead === 0, (string) $dead, failure: self::WARNING),
-            $this->result('pdfText', (bool) Config::getVar('search', 'index[application/pdf]'), '', failure: self::WARNING),
-            $this->result('sandboxWriteback', !$this->settings->allowsSandboxWriteback(), '', failure: self::WARNING),
+            'php' => fn ($name) => $this->result($name, PHP_VERSION_ID >= 80200, PHP_VERSION),
+            'extensions' => function ($name) {
+                $missing = array_values(array_filter(self::EXTENSIONS, fn (string $extension) => !extension_loaded($extension)));
+                return $this->result($name, !$missing, implode(', ', $missing ?: self::EXTENSIONS));
+            },
+            'ojsVersion' => fn ($name) => $this->result($name, $layer !== null, $this->compatibility->ojsVersion(), $this->compatibility->isTested() ? self::OK : self::WARNING),
+            'schema' => function ($name) {
+                $schema = SchemaMigration::currentVersion();
+                return $this->result($name, $schema === SchemaMigration::latestVersion(), $schema . ' / ' . SchemaMigration::latestVersion());
+            },
+            'constraints' => fn ($name) => $this->result($name, $this->areRowsConsistent(), ''),
+            'crossrefGuard' => fn ($name) => $this->result($name, $layer !== null && $layer->isDoiRepositoryExtended(), ''),
+            'appKey' => fn ($name) => $this->result($name, PKPAppKey::hasKey(), ''),
+            'token' => function ($name) use ($contextId, $environment) {
+                $token = $this->vault->describe($contextId, $environment);
+                return $this->result($name, $token !== null, $token ? "{$environment->value}: {$token['source']}" : $environment->value, failure: self::WARNING);
+            },
+            'apiHost' => fn ($name) => $this->result($name, true, (string) parse_url($environment->apiBase(), PHP_URL_HOST), $this->isStandardHost() ? self::OK : self::WARNING),
+            'maintenance' => function ($name) {
+                $maintained = $this->settings->get(0, 'maintainedAt');
+                $isMaintained = $maintained && Carbon::parse($maintained)->greaterThan(now()->subHours(2));
+                return $this->result($name, $isMaintained, $maintained ? Carbon::parse($maintained)->toDateTimeString() : '', failure: self::WARNING);
+            },
+            'queue' => function ($name) {
+                $waiting = SyncJob::whereIn('status', ['queued', 'retry_scheduled'])->where('available_at', '<', now()->subHour())->count();
+                return $this->result($name, $waiting === 0, (string) $waiting, failure: self::WARNING);
+            },
+            'deadJobs' => function ($name) use ($contextId) {
+                $dead = SyncJob::where('context_id', $contextId)->where('status', 'dead')->count();
+                return $this->result($name, $dead === 0, (string) $dead, failure: self::WARNING);
+            },
+            'pdfText' => fn ($name) => $this->result($name, (bool) Config::getVar('search', 'index[application/pdf]'), '', failure: self::WARNING),
+            'sandboxWriteback' => fn ($name) => $this->result($name, !$this->settings->allowsSandboxWriteback(), '', failure: self::WARNING),
         ];
     }
 

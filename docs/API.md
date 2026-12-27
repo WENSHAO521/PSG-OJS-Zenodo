@@ -1,0 +1,31 @@
+# API
+
+## POSI 資料介面
+
+`GET /<期刊>/api/v1/psgZenodoPosi`
+
+| 參數 | 說明 |
+|---|---|
+| `count` | 每頁筆數，最多 100 |
+| `offset` | 起始位置 |
+| `changedSince` | ISO 8601 日期；文章、記錄或公告在此之後有變更的 |
+
+標頭 `X-Posi-Key`：期刊設定金鑰時必填。關閉或金鑰錯誤一律回 404。
+
+回應：`{"total": 12, "offset": 0, "count": 100, "items": [...]}`，每筆含 `submission_id`、`title`、`issn`、`date_published` 以及：
+
+| 欄位 | 內容 |
+|---|---|
+| `doi`、`doi_provider`、`doi_registration_agency` | `crossref`、`zenodo`、`other` 或 `null`；測試 DOI 一律不輸出 |
+| `doi_verification_status` | `verified`（實際查到可解析）、`unresolved`、`registered`（OJS 記載已註冊）、`unverified` |
+| `doi_verified_at`、`repository_verified_at` | ISO 8601 |
+| `repository_provider`、`repository_record_id`、`repository_record_url` | 只有正式環境且已發布的記錄 |
+| `repository_status`、`repository_version` | |
+| `repository_concept_doi`、`repository_version_doi` | |
+| `repository_file_checksum` | `[{"file", "sha256", "repository"}]` |
+| `correction_status`、`retraction_status` | 公告類型或 `null` |
+
+## 後台 API
+
+`/<期刊>/api/v1/psgZenodo/...` 供本外掛的介面使用，需要登入。變更類請求要帶 `X-Csrf-Token`。路由與權限定義在 `api/v1/PsgZenodoController.php`，不保證跨版本相容。
+任何回應都不含權杖。
