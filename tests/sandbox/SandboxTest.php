@@ -51,8 +51,22 @@ class SandboxTest extends ZenodoTestCase
     public function testTheToken(): void
     {
         $result = app(ConnectionTester::class)->test($this->journal->getId(), Environment::Sandbox);
-        $this->assertSame('ok', $result['status'], (string) $result['error']);
+        // Says at which step Zenodo refused, never the token
+        $this->assertSame('ok', $result['status'], json_encode($result));
         $this->assertSame('yes', $result['capabilities']['write']);
+    }
+
+    /** What the real Zenodo answers to a token that it does not know */
+    public function testAnUnknownTokenIsReportedAsInvalid(): void
+    {
+        $token = getenv('PSG_ZENODO_SANDBOX_TOKEN');
+        putenv('PSG_ZENODO_SANDBOX_TOKEN=' . str_repeat('x', 60));
+        try {
+            $result = app(ConnectionTester::class)->test($this->journal->getId(), Environment::Sandbox);
+        } finally {
+            putenv("PSG_ZENODO_SANDBOX_TOKEN={$token}");
+        }
+        $this->assertSame(['invalid', 'no'], [$result['status'], $result['capabilities']['read']], json_encode($result));
     }
 
     public function testAReservationCanBeGivenUp(): void
