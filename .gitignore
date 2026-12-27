@@ -4,3 +4,4 @@
 .settings
 .DS_Store
 .php-cs-fixer.cache
+node_modules

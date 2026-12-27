@@ -159,15 +159,15 @@
 						label,
 						isWarnable: true,
 						callback: (close) => {
-							close();
+							// First: closing the dialog calls its close() below, which answers no
 							resolve(true);
+							close();
 						},
 					},
 					{
 						label: t('ui.cancel'),
 						callback: (close) => {
 							close();
-							resolve(false);
 						},
 					},
 				],

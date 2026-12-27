@@ -1,0 +1,74 @@
+<?php
+
+/**
+ * @file plugins/generic/psgZenodo/tests/e2e/UiTest.php
+ *
+ * Copyright (c) 2026 Panorama Scholarly Group Limited
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @brief The plugin's pages with OJS's own scripts, used in jsdom. Needs PSG_E2E_URL, node, and "npm install" in tests/e2e/ui.
+ */
+
+namespace APP\plugins\generic\psgZenodo\tests\e2e;
+
+use APP\facades\Repo;
+use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
+use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
+use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+#[CoversNothing]
+class UiTest extends ZenodoTestCase
+{
+    protected function setUp(): void
+    {
+        if (!getenv('PSG_E2E_URL') || !is_dir(__DIR__ . '/ui/node_modules/jsdom')) {
+            $this->markTestSkipped('PSG_E2E_URL is not set, or jsdom is not installed');
+        }
+        parent::setUp();
+        DB::commit();
+    }
+
+    public static function parts(): array
+    {
+        return [
+            'every page, in English' => ['pages', 'en'],
+            'every page, in Chinese' => ['pages', 'zh_Hans'],
+            'policies and settings' => ['settings', 'en'],
+            'older articles' => ['history', 'en'],
+            'an article in the workflow' => ['workflow', 'en'],
+        ];
+    }
+
+    #[DataProvider('parts')]
+    public function testPart(string $part, string $locale): void
+    {
+        $this->createSection($this->journal, 'News');
+        $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Zenodo);
+        $draft = $this->createArticle();
+        // An older article with the journal's own DOI
+        $older = $this->createSection($this->journal, 'Older');
+        $published = $this->createArticle(sectionId: $older);
+        $doiId = Repo::doi()->add(Repo::doi()->newDataObject(['doi' => '10.63802/ui.' . $published->getId(), 'contextId' => $this->journal->getId()]));
+        Repo::publication()->edit($published->getCurrentPublication(), ['doiId' => $doiId]);
+        $published = Repo::submission()->get($published->getId());
+        $this->addGalley($published, $this->pdf('text'));
+        $this->publishInOjs($published);
+        Repo::doi()->edit(Repo::doi()->get($doiId), ['status' => \PKP\doi\Doi::STATUS_REGISTERED]);
+
+        $argument = json_encode([
+            'part' => $part,
+            'locale' => $locale,
+            'journal' => $this->journal->getPath(),
+            'user' => 'admin',
+            'pass' => 'admin',
+            'draftId' => $draft->getId(),
+            'publishedId' => $published->getId(),
+            'sectionId' => $this->sectionId,
+        ]);
+        exec('timeout 60 node ' . escapeshellarg(__DIR__ . '/ui/run.mjs') . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
+        $this->assertSame(0, $status, implode("\n", array_slice($output, 0, 40)));
+    }
+}

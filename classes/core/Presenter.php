@@ -202,7 +202,8 @@ class Presenter
             $record->doi ? null : 'reserve',
             'prepare',
             $needsCheck ? 'confirmDoi' : null,
-            'publish',
+            // The record follows the article: Zenodo does not make public what OJS has not published
+            $record->ojs_status === 'published' ? 'publish' : null,
             'cancel',
         ]));
     }
