@@ -15,8 +15,8 @@ use APP\core\Application;
 
 class CompatibilityManager
 {
-    /** The OJS versions the integration tests were run on. See docs/TEST_REPORT.md. */
-    public const TESTED_VERSIONS = ['3.5.0.7'];
+    /** The OJS versions that the continuous integration runs all tests on. See docs/TEST_REPORT.md. */
+    public const TESTED_VERSIONS = ['3.5.0.0', '3.5.0.1', '3.5.0.2', '3.5.0.3', '3.5.0.4', '3.5.0.5', '3.5.0.6', '3.5.0.7'];
 
     /** @var CompatibilityLayer[] */
     private array $layers;

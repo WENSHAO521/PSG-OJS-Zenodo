@@ -17,6 +17,22 @@ env:
   OJS_TAG: 3_5_0-7
 
 jobs:
+  # Every release of OJS 3.5 for main and when started by hand, and the newest one for other changes
+  versions:
+    runs-on: ubuntu-24.04
+    outputs:
+      all: ${{ steps.list.outputs.all }}
+      older: ${{ steps.list.outputs.older }}
+    steps:
+      - id: list
+        env:
+          EVERY: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
+        run: |
+          older='[]'
+          [[ $EVERY == true ]] && older='["3_5_0-0","3_5_0-1","3_5_0-2","3_5_0-3","3_5_0-4","3_5_0-5","3_5_0-6"]'
+          echo "older=$older" >>"$GITHUB_OUTPUT"
+          echo "all=$(jq -c --arg tag "$OJS_TAG" '. + [$tag]' <<<"$older")" >>"$GITHUB_OUTPUT"
+
   syntax:
     runs-on: ubuntu-24.04
     strategy:
@@ -34,14 +50,16 @@ jobs:
       - run: bash -n tools/package.sh tests/ci/setup-ojs.sh tests/e2e/package.sh
 
   tests:
+    needs: versions
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        tag: ${{ fromJSON(needs.versions.outputs.all) }}
+        php: ['8.3']
+        driver: [mysqli, postgres9]
         include:
-          - {php: '8.2', driver: mysqli}
-          - {php: '8.3', driver: mysqli}
-          - {php: '8.3', driver: postgres9}
+          - {tag: 3_5_0-7, php: '8.2', driver: mysqli}
     services:
       mariadb:
         image: mariadb:10.11
@@ -61,7 +79,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, curl, fileinfo, ftp, gd, intl, mbstring, mysqli, pdo_mysql, pdo_pgsql, pgsql, xml, xsl, zip
           tools: composer
-      - run: plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" ${{ matrix.driver }}
+      - run: plugin/tests/ci/setup-ojs.sh ojs "${{ matrix.tag }}" ${{ matrix.driver }}
       - run: php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/unit
         working-directory: ojs
       - run: php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/integration
@@ -93,8 +111,13 @@ jobs:
         working-directory: plugin/tests/e2e/ui
 
   pages-and-package:
+    needs: versions
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.versions.outputs.all) }}
     services:
       mariadb:
         image: mariadb:10.11
@@ -103,6 +126,7 @@ jobs:
         options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
     env:
       PSG_BUILD_JS: '1'
+      OJS_TAG: ${{ matrix.tag }}
     steps:
       - uses: actions/checkout@v5
         with: {path: plugin}
@@ -138,8 +162,9 @@ jobs:
           php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/e2e
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: pictures, path: pictures/}
+        with: {name: 'pictures-${{ matrix.tag }}', path: pictures/}
       - uses: actions/upload-artifact@v4
+        if: matrix.tag == '3_5_0-7'
         with: {name: package, path: dist/}
 
   # Started by hand: puts the pictures on the branch "pictures", where they can be looked at without a download
@@ -152,7 +177,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
-        with: {name: pictures, path: pictures}
+        with: {name: 'pictures-3_5_0-7', path: pictures}
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
