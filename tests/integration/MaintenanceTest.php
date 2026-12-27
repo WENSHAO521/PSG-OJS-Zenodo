@@ -1,0 +1,205 @@
+<?php
+
+/**
+ * @file plugins/generic/psgZenodo/tests/integration/MaintenanceTest.php
+ *
+ * Copyright (c) 2026 Panorama Scholarly Group Limited
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @brief What the scheduled task finds and puts right, communities, and DOIs that do not resolve.
+ */
+
+namespace APP\plugins\generic\psgZenodo\tests\integration;
+
+use APP\facades\Repo;
+use APP\plugins\generic\psgZenodo\classes\community\CommunityService;
+use APP\plugins\generic\psgZenodo\classes\core\Diagnostics;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
+use APP\plugins\generic\psgZenodo\classes\migration\SchemaMigration;
+use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
+use APP\plugins\generic\psgZenodo\classes\models\ManualTask;
+use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
+use APP\plugins\generic\psgZenodo\classes\posi\PosiFeed;
+use APP\plugins\generic\psgZenodo\classes\queue\MaintenanceTask;
+use APP\plugins\generic\psgZenodo\classes\security\TokenVault;
+use APP\plugins\generic\psgZenodo\classes\state\AutomationMode;
+use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
+use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
+use APP\plugins\generic\psgZenodo\classes\state\Environment;
+use APP\plugins\generic\psgZenodo\classes\state\Operation;
+use APP\plugins\generic\psgZenodo\classes\sync\Reconciler;
+use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+
+#[CoversClass(MaintenanceTask::class)]
+#[CoversClass(Reconciler::class)]
+#[CoversClass(CommunityService::class)]
+#[CoversClass(SchemaMigration::class)]
+#[CoversClass(Diagnostics::class)]
+#[CoversClass(PosiFeed::class)]
+class MaintenanceTest extends ZenodoTestCase
+{
+    private function maintain(): void
+    {
+        $this->assertTrue((new MaintenanceTask())->execute());
+    }
+
+    private function useProduction(): void
+    {
+        $this->zenodo->prefix = '10.5281';
+        $this->settings()->set($this->journal->getId(), 'productionUnlocked', true);
+        $this->settings()->set($this->journal->getId(), 'environment', 'production');
+        app(TokenVault::class)->store($this->journal->getId(), Environment::Production, $this->zenodo->token);
+    }
+
+    public function testAnInterruptedJobIsTakenUpAgain(): void
+    {
+        $this->routeToZenodo();
+        $record = $this->record($this->createArticle());
+        $job = app(\APP\plugins\generic\psgZenodo\classes\queue\SyncQueue::class)->add(Operation::Reserve, $record);
+        $job->fill(['status' => 'running', 'attempts' => 1, 'lock_token' => 'x', 'locked_until' => now()->subMinute()])->save();
+        $this->maintain();
+        $this->assertSame('retry_scheduled', $job->refresh()->status->value);
+        $this->attempt($job);
+        $this->assertSame('succeeded', $job->refresh()->status->value);
+        $this->assertNotNull($this->settings()->get(0, 'maintainedAt'));
+    }
+
+    public function testAChangeThatNoHookSawIsFound(): void
+    {
+        [$submission, $record] = $this->depositedArticle();
+        // As an import or another plugin would, past OJS's own functions
+        DB::table('publication_settings')->where('publication_id', $record->publication_id)->where('setting_name', 'title')->where('locale', 'en')->update(['setting_value' => 'Changed behind our back']);
+        $this->assertSame('verified', $record->refresh()->workflow_status->value);
+        $this->maintain();
+        $this->assertSame('synchronization_required', $record->refresh()->workflow_status->value);
+        $this->assertSame(0, SyncJob::where('record_id', $record->getKey())->whereNotNull('active_key')->count(), 'Nothing is sent by itself in manual mode');
+    }
+
+    public function testADoiThatResolvesIsVerifiedAndOneThatDoesNotIsReported(): void
+    {
+        $this->useProduction();
+        $this->allowWriteback(false);
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $this->perform(Operation::Reserve, $record);
+        $doi = $record->refresh()->doi;
+        $this->addGalley($submission, $this->pdf($doi));
+        $this->publishInOjs($submission);
+        $this->perform(Operation::Publish, $record);
+        $record->refresh();
+        $this->assertSame(['published', 'registered', 'doi_verification_pending'], [$record->record_status->value, $record->doi_status->value, $record->workflow_status->value]);
+
+        $verify = SyncJob::where('record_id', $record->getKey())->where('operation', 'verify')->sole();
+        $verify->fill(['available_at' => now()->subSecond()])->save();
+        $this->attempt($verify);
+        $this->assertSame('unresolved', $record->refresh()->doi_status->value);
+        $this->assertSame(0, ManualTask::where('record_id', $record->getKey())->count(), 'A new DOI gets a day');
+        Carbon::setTestNow(now()->addHours(25));
+        $verify->refresh()->fill(['available_at' => now()->subSecond()])->save();
+        $this->attempt($verify);
+        $this->assertSame([ManualTasks::DOI_UNRESOLVED], ManualTask::where('record_id', $record->getKey())->where('status', 'open')->pluck('type')->all());
+
+        $this->registeredDois = [$doi => 'DataCite'];
+        $this->perform(Operation::Verify, $record);
+        $verify->refresh();
+        if ($verify->status->isActive()) {
+            $verify->fill(['available_at' => now()->subSecond()])->save();
+            $this->attempt($verify);
+        }
+        $record->refresh();
+        $this->assertSame(['resolving', 'verified', 'DataCite'], [$record->doi_status->value, $record->workflow_status->value, $record->registration_agency]);
+        $this->assertSame(0, ManualTask::where('record_id', $record->getKey())->where('status', 'open')->count());
+
+        // What POSI gets
+        $item = app(PosiFeed::class)->item(Repo::submission()->get($submission->getId()), $this->journal);
+        $this->assertSame([], array_diff(PosiFeed::FIELDS, array_keys($item)));
+        $this->assertSame([$doi, 'zenodo', 'DataCite', 'verified'], [$item['doi'], $item['doi_provider'], $item['doi_registration_agency'], $item['doi_verification_status']]);
+        $this->assertSame(hash('sha256', $this->pdf($doi)), $item['repository_file_checksum'][0]['sha256']);
+    }
+
+    //
+    // Communities
+    //
+
+    private function recordInCommunities(string ...$slugs): DepositRecord
+    {
+        $this->setPolicy(PolicyScope::Journal, $this->journal->getId(), DoiRoute::Inherit, AutomationMode::Inherit, ['communities' => $slugs]);
+        return $this->depositedArticle()[1];
+    }
+
+    public function testCommunitiesAnswerForThemselvesAndTheDoiStays(): void
+    {
+        $this->zenodo->addCommunity('psg-group', 'open', true);
+        $this->zenodo->addCommunity('psg-journal', 'review');
+        $record = $this->recordInCommunities('psg-group', 'psg-journal', 'no-such-community');
+        $states = fn () => $record->communities()->get()->mapWithKeys(fn ($row) => [$row->slug => $row->status->value])->all();
+        $this->assertSame(['psg-group' => 'accepted', 'psg-journal' => 'submitted', 'no-such-community' => 'failed'], $states());
+        $this->assertSame('verified', $record->refresh()->workflow_status->value);
+
+        $request = $record->communities()->where('slug', 'psg-journal')->sole();
+        $this->zenodo->decide($request->request_id, 'declined');
+        $doi = $record->doi;
+        $this->perform(Operation::Communities, $record);
+        $this->assertSame('declined', $states()['psg-journal']);
+        $this->assertSame([ManualTasks::COMMUNITY_DECLINED], ManualTask::where('record_id', $record->getKey())->pluck('type')->all());
+        $record->refresh();
+        $this->assertSame([$doi, 'registered', 'verified'], [$record->doi, $record->doi_status->value, $record->workflow_status->value]);
+
+        app(CommunityService::class)->resubmit($record, $request->refresh());
+        $this->perform(Operation::Communities, $record);
+        $request->refresh();
+        $this->assertSame('submitted', $request->status->value);
+        $this->zenodo->decide($request->request_id, 'accepted');
+        $this->perform(Operation::Communities, $record);
+        $this->assertSame('accepted', $states()['psg-journal']);
+    }
+
+    public function testATemporaryErrorOfACommunityIsTriedAgain(): void
+    {
+        $this->zenodo->addCommunity('psg-group', 'open', true);
+        $this->zenodo->fail('POST', '#/communities$#', 503);
+        $record = $this->recordInCommunities('psg-group');
+        $this->assertSame('accepted', $record->communities()->sole()->status->value);
+    }
+
+    //
+    // Database and diagnostics
+    //
+
+    public function testUpgradingTwiceKeepsTheData(): void
+    {
+        [, $record] = $this->depositedArticle();
+        (new SchemaMigration())->up();
+        (new SchemaMigration())->down();
+        $this->assertNotNull(DepositRecord::find($record->getKey()));
+        foreach (SchemaMigration::TABLES as $table) {
+            $this->assertTrue(Schema::hasTable($table), $table);
+        }
+        $this->assertSame(SchemaMigration::latestVersion(), SchemaMigration::currentVersion());
+    }
+
+    public function testTheDatabaseRefusesTwoRecordsForOneArticleVersion(): void
+    {
+        $this->routeToZenodo();
+        $record = $this->record($this->createArticle());
+        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        DB::table('psg_zenodo_records')->insert(collect($record->getAttributes())->except('record_id')->all());
+    }
+
+    public function testDiagnosticsNameEveryProblem(): void
+    {
+        $checks = array_column(app(Diagnostics::class)->run($this->journal->getId()), 'result', 'check');
+        $this->assertSame('ok', $checks['ojsVersion']);
+        $this->assertSame('ok', $checks['schema']);
+        $this->assertSame('ok', $checks['crossrefGuard']);
+        $this->assertSame('warning', $checks['sandboxWriteback']);
+        app(TokenVault::class)->forget($this->journal->getId(), Environment::Sandbox);
+        $checks = array_column(app(Diagnostics::class)->run($this->journal->getId()), 'result', 'check');
+        $this->assertSame('warning', $checks['token']);
+    }
+}

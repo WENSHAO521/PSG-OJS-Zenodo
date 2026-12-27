@@ -28,6 +28,9 @@ class FakeZenodo
     /** Drafts are left out of the search this many times, like an index that is behind */
     public int $searchDelay = 0;
 
+    /** What arrives is not what was sent */
+    public bool $corruptsUploads = false;
+
     public string $token = 'test-token-0123456789abcdef';
     public string $prefix = '10.5072';
 
@@ -301,6 +304,7 @@ class FakeZenodo
             return [204, [], ''];
         }
         if ($operation === 'content' && $method === 'PUT') {
+            $body .= $this->corruptsUploads ? '?' : '';
             $file['checksum'] = 'md5:' . md5($body);
             $file['size'] = strlen($body);
             return $this->json(200, $file);

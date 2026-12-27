@@ -196,6 +196,15 @@ abstract class ZenodoTestCase extends PKPTestCase
         ], $request);
     }
 
+    /**
+     * Go on as a request to the journal's own address, which some parts of OJS rely on.
+     */
+    protected function requestInJournal(): void
+    {
+        $this->mockRequest($this->journal->getPath() . '/index', $this->manager->getId());
+        Registry::set('user', $this->manager);
+    }
+
     protected function createSection(Journal $journal, string $title): int
     {
         return Repo::section()->add(Repo::section()->newDataObject([

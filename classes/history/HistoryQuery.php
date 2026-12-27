@@ -56,8 +56,10 @@ class HistoryQuery
 
     private function filter(Builder $query, string $name, string $value, ?string $ownPrefix): void
     {
+        $year = sprintf('%04d', max(1, min(9999, (int) $value)));
+        $like = '%' . addcslashes(mb_strtolower($value), '%_\\') . '%';
         match ($name) {
-            'year' => $query->whereBetween('p.date_published', [((int) $value) . '-01-01', ((int) $value) . '-12-31']),
+            'year' => $query->whereBetween('p.date_published', ["{$year}-01-01", "{$year}-12-31"]),
             'volume' => $query->where('i.volume', (int) $value),
             'issueId' => $query->where('p.issue_id', (int) $value),
             'sectionId' => $query->where('p.section_id', (int) $value),
@@ -82,16 +84,16 @@ class HistoryQuery
             'versions' => $value === 'many'
                 ? $query->where('p.version', '>', 1)
                 : $query->where('p.version', '=', 1),
-            'search' => ctype_digit($value)
+            'search' => ctype_digit($value) && strlen($value) < 12
                 ? $query->where('s.submission_id', (int) $value)
                 : $query->where(fn (Builder $q) => $q
-                    ->where('d.doi', 'like', '%' . addcslashes($value, '%_\\') . '%')
+                    ->whereRaw('lower(d.doi) like ?', [$like])
                     ->orWhereExists(fn (Builder $titles) => $titles
                         ->select(DB::raw(1))
                         ->from('publication_settings as ps')
                         ->whereColumn('ps.publication_id', 'p.publication_id')
                         ->where('ps.setting_name', 'title')
-                        ->where('ps.setting_value', 'like', '%' . addcslashes($value, '%_\\') . '%'))),
+                        ->whereRaw('lower(ps.setting_value) like ?', [$like]))),
         };
     }
 

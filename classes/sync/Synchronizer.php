@@ -207,7 +207,8 @@ class Synchronizer
         $hash = FileCollector::hash($files);
         $isNewContent = $record->files_hash !== $hash;
         $record->fill(['file_status' => FileStatus::Verified, 'files_hash' => $hash]);
-        if ($isNewContent || $record->doi_check === null) {
+        // An additional copy keeps the DOI under which the article was published, often long after the file was made
+        if ($record->isPrimary() && ($isNewContent || $record->doi_check === null)) {
             $record->fill([
                 'doi_check' => $this->doiText->check($files, $record->doi),
                 'doi_checked_at' => now(),
@@ -237,7 +238,7 @@ class Synchronizer
             throw new NeedsReview('doiNotInOjs', ['doi' => (string) $record->doi]);
         }
         $isDoiChecked = in_array($record->doi_check, [DoiTextCheck::FOUND, 'confirmed'], true);
-        if (!$isDoiChecked && $this->settings->get($record->context_id, 'requireDoiCheck')) {
+        if ($record->isPrimary() && !$isDoiChecked && $this->settings->get($record->context_id, 'requireDoiCheck')) {
             throw new NeedsReview('doiCheck_' . $record->doi_check, ['doi' => $record->doi]);
         }
 
