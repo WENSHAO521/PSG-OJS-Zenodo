@@ -1,36 +1,44 @@
 name: Release
 
-# A person publishes a release on GitHub with a tag such as v0.9.0.0. This builds the package from that tag,
-# adds it, and fills in the text if there is none. A tag that was pushed without a release gets a draft.
+# Started by hand on main. It publishes the version in version.xml, once every test of that commit has passed:
+# builds the package, makes the tag, and takes the text from .github/releases or the changelog.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
+
+concurrency: release
 
 jobs:
   release:
     runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
-      - name: The tag, version.xml and the changelog must agree
+      - name: Only main, only once, and only with something to say
         run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::Releases are made from main"; exit 1; }
           version=$(sed -n 's:.*<release>\(.*\)</release>.*:\1:p' version.xml)
-          [[ "v$version" == "$GITHUB_REF_NAME" ]] || { echo "::error::The tag is $GITHUB_REF_NAME and version.xml says $version"; exit 1; }
-          if [[ -f .github/releases/$GITHUB_REF_NAME.md ]]; then
-            cp ".github/releases/$GITHUB_REF_NAME.md" notes.md
+          [[ $version =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "::error::No version in version.xml"; exit 1; }
+          if gh release view "v$version" >/dev/null 2>&1; then echo "::error::v$version is published already"; exit 1; fi
+          if [[ -f .github/releases/v$version.md ]]; then
+            cp ".github/releases/v$version.md" notes.md
           else
             sed -n "/^## $version/,/^## /{/^## /d;p}" CHANGELOG.md >notes.md
           fi
-          [[ -s notes.md ]]
-      - run: tools/package.sh dist
-      - env:
-          GH_TOKEN: ${{ github.token }}
+          [[ -s notes.md ]] || { echo "::error::Nothing about $version in the changelog"; exit 1; }
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+      - name: Every test of this commit has passed
         run: |
-          if body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body 2>/dev/null); then
-            [[ -n $body ]] || gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
-            gh release upload "$GITHUB_REF_NAME" dist/*
-            exit 0
-          fi
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --prerelease --verify-tag --title "PSG-OJS-Zenodo $GITHUB_REF_NAME" --notes-file notes.md
+          result=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --branch main --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"')
+          echo "CI: $result"
+          [[ $result == "completed success" ]] || { echo "::error::The tests of this commit have not all passed yet. Try again when CI is green."; exit 1; }
+      - run: tools/package.sh dist
+      - name: Publish
+        run: |
+          # Versions before 1.0 are for tests
+          [[ $VERSION == 0.* ]] && flag=--prerelease || flag=--latest
+          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" "$flag" --title "PSG-OJS-Zenodo v$VERSION" --notes-file notes.md
