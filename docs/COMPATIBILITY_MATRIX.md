@@ -47,14 +47,14 @@
 替代做法只有修改核心，這是需求明文禁止的。為控制風險：
 
 - 覆寫的方法簽名由契約測試逐一核對。
-- 啟動時若擴展沒有生效，會停用 Zenodo 路由，並在診斷頁報錯。
+- 擴展沒有生效時，診斷頁會報錯，且不能切換到正式環境。
 - 所有覆寫在路由為 Crossref 時一律呼叫原方法。
 
 ## 執行環境
 
 | 項目 | 要求 | 已測 |
 |---|---|---|
-| PHP | 8.2 以上（OJS 3.5 的要求） | 8.3.6 |
+| PHP | 8.2 以上（OJS 3.5 的要求） | 8.2、8.3（整合測試）；8.4（僅語法檢查） |
 | MariaDB／MySQL | 依 OJS 要求 | MariaDB 10.11 |
-| PostgreSQL | 依 OJS 要求 | 見 `TEST_REPORT.md` |
-| 佇列 | `job_runner`、排程處理或常駐 worker 任一 | 見 `TEST_REPORT.md` |
+| PostgreSQL | 依 OJS 要求 | PostgreSQL 16 |
+| 佇列 | `job_runner`、排程處理或常駐 worker 任一 | `job_runner` 與 `jobs.php work` |

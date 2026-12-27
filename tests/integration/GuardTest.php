@@ -12,6 +12,8 @@
 namespace APP\plugins\generic\psgZenodo\tests\integration;
 
 use APP\facades\Repo;
+use APP\plugins\generic\psgZenodo\classes\compat\Ojs35DoiDao;
+use APP\plugins\generic\psgZenodo\classes\compat\Ojs35DoiRepository;
 use APP\plugins\generic\psgZenodo\classes\doi\DoiProtectedException;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
@@ -235,6 +237,21 @@ class GuardTest extends ZenodoTestCase
     {
         for ($count = 0; $count < 20 && DB::table('jobs')->whereNull('reserved_at')->exists(); $count++) {
             app('pkpJobQueue')->runJobInQueue();
+        }
+    }
+
+    /**
+     * What is overridden has to be there in OJS. PHP itself refuses a changed signature, but not a method that was removed.
+     */
+    public function testOverriddenMethodsExistInOjs(): void
+    {
+        foreach ([Ojs35DoiRepository::class, Ojs35DoiDao::class] as $class) {
+            $reflection = new \ReflectionClass($class);
+            foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC | \ReflectionMethod::IS_PROTECTED) as $method) {
+                if ($method->getDeclaringClass()->getName() === $class && !$method->isConstructor()) {
+                    $this->assertTrue($reflection->getParentClass()->hasMethod($method->getName()), "{$class}::{$method->getName()}");
+                }
+            }
         }
     }
 }
