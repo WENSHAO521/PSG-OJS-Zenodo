@@ -6,7 +6,7 @@
  * Copyright (c) 2026 Panorama Scholarly Group Limited
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
- * @brief The same way as WorkflowTest, but with the real sandbox.zenodo.org. Needs PSG_ZENODO_SANDBOX_TOKEN. It leaves two published test records there.
+ * @brief The same way as WorkflowTest, but with the real sandbox.zenodo.org. Needs PSG_ZENODO_SANDBOX_TOKEN. It leaves three published test records there, two without a community.
  */
 
 namespace APP\plugins\generic\psgZenodo\tests\sandbox;
@@ -14,10 +14,13 @@ namespace APP\plugins\generic\psgZenodo\tests\sandbox;
 use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\api\ClientFactory;
+use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\security\ConnectionTester;
 use APP\plugins\generic\psgZenodo\classes\security\TokenVault;
+use APP\plugins\generic\psgZenodo\classes\state\AutomationMode;
+use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
@@ -202,5 +205,39 @@ class SandboxTest extends ZenodoTestCase
 
         $this->finish(Operation::Cancel, $record);
         $this->assertSame($doi, $this->article($submission)->getDoi(), 'The article keeps its DOI');
+    }
+
+    /** A community of the token's owner, whose name the workflow looks up, and one that does not exist */
+    public function testACommunityIsOfferedThePublishedRecord(): void
+    {
+        $slug = (string) getenv('PSG_ZENODO_SANDBOX_COMMUNITY');
+        if ($slug === '') {
+            $this->markTestSkipped('The owner of the token has no community in the sandbox');
+        }
+        $missing = 'psg-ojs-zenodo-missing-' . bin2hex(random_bytes(6));
+        $this->routeToZenodo();
+        $this->setPolicy(PolicyScope::Journal, $this->journal->getId(), DoiRoute::Inherit, AutomationMode::Inherit, ['communities' => [$slug, $missing]]);
+        $submission = $this->createArticle(data: ['title' => ['en' => 'PSG-OJS-Zenodo automated test record (community)']]);
+        $record = $this->record($submission);
+        $this->finish(Operation::Reserve, $record);
+        $this->addGalley($submission, $this->pdf("https://doi.org/{$record->doi}"));
+        $submission = $this->publishInOjs($submission);
+        $this->finish(Operation::Publish, $record);
+        $this->finish(Operation::Communities, $record);
+
+        $row = $record->communities()->where('slug', $slug)->sole();
+        fwrite(STDERR, "\nPublished in the sandbox: https://sandbox.zenodo.org/records/{$record->zenodo_record_id}\nAnswer of the community: {$row->status->value}\n");
+        $this->assertContains($row->status->value, ['submitted', 'accepted'], (string) $row->last_error);
+        $this->assertSame('failed', $record->communities()->where('slug', $missing)->sole()->status->value);
+
+        $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
+        $remote = $client->getRecord($record->zenodo_record_id);
+        $this->assertSame($row->status->value === 'accepted', in_array($row->community_id, $remote['parent']['communities']['ids'] ?? [], true));
+        if ($row->status->value === 'submitted') {
+            $this->assertSame('submitted', $client->getRequest($row->request_id)['status']);
+        }
+        // Neither answer has anything to do with the DOI
+        $this->assertSame([$record->doi, 'registered'], [$remote['pids']['doi']['identifier'], $record->doi_status->value]);
+        $this->assertSame($record->doi, $this->article($submission)->getDoi());
     }
 }

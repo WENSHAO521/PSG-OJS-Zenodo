@@ -1,9 +1,13 @@
 name: Zenodo Sandbox
 
-# Started by hand. It publishes two test records on sandbox.zenodo.org, never on zenodo.org.
+# Started by hand. It publishes up to three test records on sandbox.zenodo.org, never on zenodo.org.
 # The token is the repository secret ZENODO_SANDBOX_TOKEN.
 on:
   workflow_dispatch:
+    inputs:
+      filter:
+        description: Run only the tests with this in their name
+        default: ''
 
 permissions:
   contents: read
@@ -30,6 +34,17 @@ jobs:
             [[ $code == 200 ]] || refused=1
           done
           [[ -z $refused ]] || { echo "::error::sandbox.zenodo.org does not accept the token. It has to be made on sandbox.zenodo.org, not on zenodo.org"; exit 1; }
+      - name: Find a community of the owner of the token
+        env:
+          TOKEN: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+        run: |
+          printf 'Authorization: Bearer %s' "$TOKEN" | curl -sf -H @- "https://sandbox.zenodo.org/api/user/communities?size=25&sort=newest" >communities.json
+          # The logs are public, and a name can say more than its owner wants
+          jq -r '.hits.hits[].slug' communities.json | while read -r slug; do echo "::add-mask::$slug"; done
+          jq -r '"Communities: \(.hits.total)", (.hits.hits[] | [.access.visibility, .access.record_submission_policy, .access.review_policy, .created[0:10]] | @tsv)' communities.json
+          slug=$(jq -r '.hits.hits | sort_by(.created) | last | .slug // ""' communities.json)
+          [[ -z $slug || $slug =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::Unexpected name"; exit 1; }
+          echo "PSG_ZENODO_SANDBOX_COMMUNITY=$slug" >>"$GITHUB_ENV"
       - uses: actions/checkout@v5
         with: {path: plugin}
       - uses: shivammathur/setup-php@v2
@@ -41,7 +56,8 @@ jobs:
       - name: Test with the real sandbox
         env:
           PSG_ZENODO_SANDBOX_TOKEN: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+          FILTER: ${{ inputs.filter }}
         working-directory: ojs
         run: |
           [[ $PSG_ZENODO_SANDBOX_TOKEN ]] || { echo "::error::The secret ZENODO_SANDBOX_TOKEN is not set"; exit 1; }
-          php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage --testdox plugins/generic/psgZenodo/tests/sandbox
+          php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage --testdox ${FILTER:+--filter "$FILTER"} plugins/generic/psgZenodo/tests/sandbox
