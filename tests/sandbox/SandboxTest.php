@@ -13,12 +13,12 @@ namespace APP\plugins\generic\psgZenodo\tests\sandbox;
 
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\api\ClientFactory;
-use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
-use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
+use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\security\ConnectionTester;
 use APP\plugins\generic\psgZenodo\classes\security\TokenVault;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
+use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;

@@ -6,11 +6,13 @@
  *
  * @brief Takes pictures of the plugin's pages in Chrome, for a person to look at. Started by UiTest.php in the CI.
  */
+import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 
-const {journal, user, pass, draftId, publishedId} = JSON.parse(process.argv[2]);
-const base = `${process.env.PSG_E2E_URL}/index.php/${journal}/en`;
-const folder = process.env.PSG_PICTURES;
+const {journal, user, pass, draftId, publishedId, locale, labels} = JSON.parse(process.argv[2]);
+const base = `${process.env.PSG_E2E_URL}/index.php/${journal}/${locale}`;
+const folder = `${process.env.PSG_PICTURES}/${locale}`;
+mkdirSync(folder, {recursive: true});
 
 const browser = await chromium.launch({channel: 'chrome'});
 const page = await browser.newPage({viewport: {width: 1400, height: 900}});
@@ -38,10 +40,10 @@ for (let index = 0; index < (await tabs.count()); index++) {
 await page.goto(`${base}/dashboard/editorial?workflowSubmissionId=${draftId}`);
 await page.getByRole('link', {name: 'Zenodo', exact: true}).or(page.getByRole('button', {name: 'Zenodo', exact: true})).last().click();
 await page.locator('.psgZenodo--panel dl').waitFor();
-await page.getByRole('button', {name: 'Reserve DOI'}).click();
-await page.getByText('DOI reserved and in OJS').waitFor({timeout: 30000});
+await page.getByRole('button', {name: labels.reserve, exact: true}).click();
+await page.getByText(labels.reserved, {exact: true}).first().waitFor({timeout: 30000});
 await page.screenshot({path: `${folder}/workflow.png`});
-await page.getByRole('button', {name: 'Cancel reservation'}).click();
+await page.getByRole('button', {name: labels.cancel, exact: true}).click();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/confirm.png`});
 

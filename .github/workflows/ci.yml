@@ -139,3 +139,23 @@ jobs:
         with: {name: pictures, path: pictures/}
       - uses: actions/upload-artifact@v4
         with: {name: package, path: dist/}
+
+  # Started by hand: puts the pictures on the branch "pictures", where they can be looked at without a download
+  pictures:
+    if: github.event_name == 'workflow_dispatch'
+    needs: pages-and-package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {name: pictures, path: pictures}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan pictures
+          git rm -rfq --cached .
+          git add -f pictures
+          git commit -qm "Pictures of $GITHUB_SHA"
+          git push --force origin pictures

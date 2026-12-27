@@ -11,6 +11,7 @@
 
 namespace APP\plugins\generic\psgZenodo\tests\e2e;
 
+use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
@@ -38,10 +39,13 @@ class UiTest extends ZenodoTestCase
         return [
             'every page, in English' => ['pages', 'en'],
             'every page, in Chinese' => ['pages', 'zh_Hans'],
+            'every page, in Traditional characters' => ['pages', 'zh_Hant'],
+            'every page, in Korean' => ['pages', 'ko'],
             'policies and settings' => ['settings', 'en'],
             'older articles' => ['history', 'en'],
             'an article in the workflow' => ['workflow', 'en'],
             'pictures of the pages' => ['pictures', 'en'],
+            'pictures in Traditional Chinese' => ['pictures', 'zh_Hant'],
         ];
     }
 
@@ -50,6 +54,14 @@ class UiTest extends ZenodoTestCase
     {
         if ($part === 'pictures' && !getenv('PSG_PICTURES')) {
             $this->markTestSkipped('PSG_PICTURES is not set');
+        }
+        if (!in_array($locale, $this->journal->getSupportedLocales(), true)) {
+            $locales = [...$this->journal->getSupportedLocales(), $locale];
+            $this->journal = app()->get('context')->edit(
+                $this->journal,
+                ['supportedLocales' => $locales, 'supportedFormLocales' => $locales],
+                Application::get()->getRequest()
+            );
         }
         $this->createSection($this->journal, 'News');
         $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Zenodo);
@@ -75,6 +87,11 @@ class UiTest extends ZenodoTestCase
             'draftId' => $draft->getId(),
             'publishedId' => $published->getId(),
             'sectionId' => $this->sectionId,
+            'labels' => [
+                'reserve' => __('plugins.generic.psgZenodo.action.reserve', [], $locale),
+                'cancel' => __('plugins.generic.psgZenodo.action.cancel', [], $locale),
+                'reserved' => __('plugins.generic.psgZenodo.status.doi_assigned', [], $locale),
+            ],
         ]);
         exec('timeout 60 node ' . escapeshellarg(__DIR__ . '/ui/' . ($part === 'pictures' ? 'pictures.mjs' : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
         $this->assertSame(0, $status, implode("\n", array_slice($output, 0, 40)));
