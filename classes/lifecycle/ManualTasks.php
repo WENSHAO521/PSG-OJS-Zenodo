@@ -23,7 +23,6 @@ class ManualTasks
     public const RETRACTION = 'retraction';
     public const ARTICLE_DELETED = 'articleDeleted';
     public const COMMUNITY_DECLINED = 'communityDeclined';
-    public const EXTERNAL_VERSION = 'externalVersion';
 
     /**
      * Open a task, unless the same one is open already.

@@ -1,0 +1,894 @@
+/**
+ * @file plugins/generic/psgZenodo/js/admin.js
+ *
+ * Copyright (c) 2026 Panorama Scholarly Group Limited
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @brief The plugin's page: one component for each section.
+ */
+(function () {
+	const {t, url, call, notify, date, size, confirmAction, confirmRecordAction} = window.psgZenodo;
+	const ROUTES = ['inherit', 'crossref', 'zenodo', 'existing', 'manual', 'none'];
+	const MODES = ['inherit', 'manual', 'assisted', 'automatic'];
+	const helpers = {t, date, size};
+
+	/** Lists that come from the API in pages */
+	const list = (path) => ({
+		data: () => ({items: null, total: 0, offset: 0, count: 50, filters: {}, busy: false}),
+		mounted() {
+			this.load();
+		},
+		methods: {
+			async load(offset = 0) {
+				this.busy = true;
+				const page = await call('GET', path, {query: {...this.filters, offset}});
+				this.busy = false;
+				if (page) {
+					this.items = page.items;
+					this.total = page.total;
+					this.offset = page.offset;
+					this.count = page.count;
+					this.onLoad?.(page);
+				}
+			},
+		},
+	});
+
+	const Pager = {
+		props: {total: Number, offset: Number, count: Number},
+		emits: ['go'],
+		methods: helpers,
+		template: `
+			<nav v-if="total > count" class="psgZenodo__pager" :aria-label="t('ui.pages')">
+				<pkp-button :is-disabled="offset === 0" @click="$emit('go', Math.max(0, offset - count))">{{ t('ui.previous') }}</pkp-button>
+				<span>{{ t('ui.range', {from: offset + 1, to: Math.min(offset + count, total), total}) }}</span>
+				<pkp-button :is-disabled="offset + count >= total" @click="$emit('go', offset + count)">{{ t('ui.next') }}</pkp-button>
+			</nav>`,
+	};
+
+	//
+	// Overview
+	//
+
+	const Dashboard = {
+		emits: ['open'],
+		data: () => ({state: null}),
+		async mounted() {
+			this.state = await call('GET', 'dashboard');
+		},
+		methods: helpers,
+		template: `
+			<pkp-spinner v-if="!state"></pkp-spinner>
+			<template v-else>
+				<p v-if="!state.active" class="psgZenodo__notice">{{ t('ui.inactiveNotice') }}</p>
+				<ul class="psgZenodo__counts">
+					<li v-for="(value, name) in state.counts" :key="name" :class="{'psgZenodo__count--attention': value > 0 && ['failed', 'review', 'unresolved', 'files', 'outdated'].includes(name)}">
+						<strong>{{ value }}</strong>
+						<span>{{ t('ui.count.' + name) }}</span>
+					</li>
+				</ul>
+				<p>
+					{{ t('ui.connection') }} ({{ t('environment.' + state.environment) }}):
+					<psg-state group="connection" :value="state.connection.status"></psg-state>
+				</p>
+
+				<h2>{{ t('ui.openTasks') }}</h2>
+				<p v-if="!state.tasks.length">{{ t('ui.noTasks') }}</p>
+				<ul v-else class="psgZenodo__list">
+					<li v-for="task in state.tasks" :key="task.id">
+						{{ task.text }}
+						<span class="psgZenodo__muted">{{ task.title }} (#{{ task.submissionId }})</span>
+					</li>
+				</ul>
+				<pkp-button v-if="state.tasks.length" is-link @click="$emit('open', 'tasks')">{{ t('ui.allTasks') }}</pkp-button>
+
+				<h2>{{ t('ui.problems') }}</h2>
+				<p v-if="!state.problems.length">{{ t('ui.noProblems') }}</p>
+				<ul v-else class="psgZenodo__list">
+					<li v-for="record in state.problems" :key="record.id">
+						<button type="button" class="psgZenodo__link" @click="$emit('open', 'records', record.id)">{{ record.title }}</button>
+						<psg-state group="status" :value="record.status"></psg-state>
+						<span class="psgZenodo__error">{{ record.error }}</span>
+					</li>
+				</ul>
+			</template>`,
+	};
+
+	//
+	// Connection, production and settings
+	//
+
+	const Connections = {
+		props: {can: Object},
+		emits: ['changed'],
+		data: () => ({connections: null, production: null, tokens: {}, forGroup: {}, busy: '', confirmPath: ''}),
+		mounted() {
+			this.load();
+		},
+		methods: {
+			...helpers,
+			async load() {
+				const [connections, production] = await Promise.all([call('GET', 'connections'), call('GET', 'production')]);
+				this.connections = connections?.connections ?? [];
+				this.production = production;
+			},
+			async save(environment) {
+				this.busy = environment;
+				const body = {token: this.tokens[environment], group: !!this.forGroup[environment]};
+				// The token leaves the page's memory as soon as it was sent
+				this.tokens[environment] = '';
+				const connection = await call('PUT', `connections/${environment}`, {body});
+				this.busy = '';
+				if (connection) {
+					notify(t('ui.tokenSaved'));
+					this.load();
+				}
+			},
+			async remove(environment) {
+				if (await confirmAction(t('ui.removeToken'), t('ui.confirm.removeToken'), t('ui.removeToken'))) {
+					await call('DELETE', `connections/${environment}`, {body: {group: !!this.forGroup[environment]}});
+					this.load();
+				}
+			},
+			async test(environment) {
+				this.busy = environment;
+				await call('POST', `connections/${environment}/test`);
+				this.busy = '';
+				this.load();
+			},
+			async accept() {
+				if (await confirmAction(t('ui.acceptSandbox'), t('ui.confirm.acceptSandbox'), t('ui.acceptSandbox'))) {
+					this.production = (await call('POST', 'production/accept')) ?? this.production;
+				}
+			},
+			async unlock() {
+				if (await confirmAction(t('ui.unlock'), t('ui.confirm.unlock'), t('ui.unlock'))) {
+					const production = await call('POST', 'production/unlock', {body: {confirm: this.confirmPath}});
+					if (production) {
+						this.production = production;
+						this.$emit('changed');
+					}
+				}
+			},
+			async lock() {
+				const production = await call('POST', 'production/lock');
+				if (production) {
+					this.production = production;
+					this.$emit('changed');
+				}
+			},
+		},
+		template: `
+			<pkp-spinner v-if="!connections"></pkp-spinner>
+			<template v-else>
+				<section v-for="connection in connections" :key="connection.environment" class="psgZenodo__card">
+					<h2>{{ t('environment.' + connection.environment) }}</h2>
+					<dl class="psgZenodo__facts">
+						<dt>{{ t('ui.state') }}</dt>
+						<dd><psg-state group="connection" :value="connection.status"></psg-state> <span v-if="connection.checkedAt" class="psgZenodo__muted">{{ date(connection.checkedAt) }}</span></dd>
+						<template v-if="connection.hasToken">
+							<dt>{{ t('ui.tokenSource') }}</dt>
+							<dd>{{ t('connection.source.' + connection.source) }}<template v-if="connection.isGroupToken">, {{ t('scope.group') }}</template></dd>
+							<dt>{{ t('ui.fingerprint') }}</dt>
+							<dd><code>{{ connection.fingerprint }}</code></dd>
+						</template>
+						<template v-for="(value, name) in connection.capabilities || {}" :key="name">
+							<dt>{{ t('connection.can.' + name) }}</dt>
+							<dd>{{ t('connection.answer.' + value) }}</dd>
+						</template>
+					</dl>
+					<p v-if="connection.error" class="psgZenodo__error">{{ connection.error }}</p>
+					<form v-if="can.manage" class="psgZenodo__form" autocomplete="off" @submit.prevent="save(connection.environment)">
+						<label>{{ connection.hasToken ? t('ui.replaceToken') : t('ui.token') }}
+							<input v-model="tokens[connection.environment]" type="password" autocomplete="off" required minlength="20" maxlength="255" />
+						</label>
+						<label v-if="can.administer" class="psgZenodo__check"><input v-model="forGroup[connection.environment]" type="checkbox" /> {{ t('ui.groupToken') }}</label>
+						<div class="psgZenodo__actions">
+							<pkp-button type="submit" :is-disabled="busy === connection.environment">{{ t('ui.saveToken') }}</pkp-button>
+							<pkp-button :is-disabled="!connection.hasToken || busy === connection.environment" @click="test(connection.environment)">{{ t('ui.test') }}</pkp-button>
+							<pkp-button v-if="connection.source === 'database'" is-warnable @click="remove(connection.environment)">{{ t('ui.removeToken') }}</pkp-button>
+						</div>
+						<p class="psgZenodo__muted">{{ t('ui.testExplained') }}</p>
+					</form>
+				</section>
+
+				<section v-if="production" class="psgZenodo__card">
+					<h2>{{ t('ui.production') }}</h2>
+					<p>{{ t('ui.workingIn') }} <strong>{{ t('environment.' + production.environment) }}</strong></p>
+					<template v-if="production.environment === 'sandbox'">
+						<ul class="psgZenodo__steps">
+							<li v-for="(isMet, name) in production.conditions" :key="name" :class="{'psgZenodo__step--done': isMet}">
+								<span aria-hidden="true">{{ isMet ? '✓' : '○' }}</span> {{ t('gate.' + name) }}
+								<span class="-screenReader">{{ isMet ? t('ui.done') : t('ui.notDone') }}</span>
+							</li>
+						</ul>
+						<div class="psgZenodo__actions">
+							<pkp-button v-if="can.manage" :is-disabled="!production.conditions.sandboxRun || production.conditions.sandboxAccepted" @click="accept">{{ t('ui.acceptSandbox') }}</pkp-button>
+						</div>
+						<form v-if="can.administer && production.isOpen" class="psgZenodo__form" @submit.prevent="unlock">
+							<label>{{ t('ui.confirmPath') }} <input v-model="confirmPath" type="text" required /></label>
+							<pkp-button type="submit" is-warnable>{{ t('ui.unlock') }}</pkp-button>
+						</form>
+						<p v-else-if="production.isOpen">{{ t('ui.askAdministrator') }}</p>
+					</template>
+					<pkp-button v-else-if="can.manage" @click="lock">{{ t('ui.lock') }}</pkp-button>
+				</section>
+			</template>`,
+	};
+
+	const SettingsForm = {
+		props: {can: Object},
+		emits: ['changed'],
+		data: () => ({state: null, form: null, busy: false, posiKey: ''}),
+		mounted() {
+			this.load();
+		},
+		methods: {
+			...helpers,
+			async load() {
+				this.show(await call('GET', 'settings'));
+			},
+			show(state) {
+				if (state) {
+					this.state = state;
+					this.form = {...state.settings, auditorUserGroupIds: [...state.settings.auditorUserGroupIds]};
+				}
+			},
+			async save() {
+				this.busy = true;
+				const state = await call('PUT', 'settings', {body: this.form});
+				this.busy = false;
+				if (state) {
+					this.show(state);
+					notify(t('ui.saved'));
+					this.$emit('changed');
+				}
+			},
+			async newPosiKey(remove = false) {
+				const answer = await call('PUT', 'posiKey', {body: {remove}});
+				if (answer) {
+					this.posiKey = answer.key ?? '';
+					this.state.hasPosiKey = !!answer.key;
+				}
+			},
+		},
+		template: `
+			<pkp-spinner v-if="!form"></pkp-spinner>
+			<form v-else class="psgZenodo__form" @submit.prevent="save">
+				<fieldset :disabled="!can.manage">
+					<label class="psgZenodo__check"><input v-model="form.active" type="checkbox" /> {{ t('setting.active') }}</label>
+
+					<h2>{{ t('ui.automation') }}</h2>
+					<p class="psgZenodo__muted">{{ t('ui.automationExplained') }}</p>
+					<label class="psgZenodo__check"><input v-model="form.autoReserve" type="checkbox" /> {{ t('setting.autoReserve') }}</label>
+					<label>{{ t('setting.reserveAt') }}
+						<select v-model="form.reserveAt">
+							<option value="accept">{{ t('setting.reserveAt.accept') }}</option>
+							<option value="production">{{ t('setting.reserveAt.production') }}</option>
+						</select>
+					</label>
+					<label class="psgZenodo__check"><input v-model="form.autoPublish" type="checkbox" /> {{ t('setting.autoPublish') }}</label>
+					<label class="psgZenodo__check"><input v-model="form.autoRetry" type="checkbox" /> {{ t('setting.autoRetry') }}</label>
+					<label>{{ t('setting.maxAttempts') }} <input v-model.number="form.maxAttempts" type="number" min="1" max="20" /></label>
+
+					<h2>{{ t('ui.safeguards') }}</h2>
+					<label class="psgZenodo__check"><input v-model="form.requireDoiCheck" type="checkbox" /> {{ t('setting.requireDoiCheck') }}</label>
+					<label class="psgZenodo__check"><input v-model="form.blockPublishWithoutDoi" type="checkbox" /> {{ t('setting.blockPublishWithoutDoi') }}</label>
+
+					<h2>{{ t('ui.files') }}</h2>
+					<label class="psgZenodo__check"><input v-model="form.includeSupplementary" type="checkbox" /> {{ t('setting.includeSupplementary') }}</label>
+					<label class="psgZenodo__check"><input v-model="form.includeJats" type="checkbox" /> {{ t('setting.includeJats') }}</label>
+
+					<h2>{{ t('ui.auditors') }}</h2>
+					<p class="psgZenodo__muted">{{ t('ui.auditorsExplained') }}</p>
+					<label v-for="group in state.userGroups" :key="group.id" class="psgZenodo__check"><input v-model="form.auditorUserGroupIds" type="checkbox" :value="group.id" /> {{ group.name }}</label>
+
+					<h2>POSI</h2>
+					<label class="psgZenodo__check"><input v-model="form.posiEnabled" type="checkbox" /> {{ t('setting.posiEnabled') }}</label>
+					<p v-if="form.posiEnabled" class="psgZenodo__muted">{{ t('ui.posiAddress') }} <code>{{ state.posiUrl }}</code></p>
+					<div class="psgZenodo__actions">
+						<pkp-button @click="newPosiKey()">{{ state.hasPosiKey ? t('ui.replacePosiKey') : t('ui.makePosiKey') }}</pkp-button>
+						<pkp-button v-if="state.hasPosiKey" is-warnable @click="newPosiKey(true)">{{ t('ui.removePosiKey') }}</pkp-button>
+					</div>
+					<p v-if="posiKey" class="psgZenodo__notice">{{ t('ui.posiKeyOnce') }} <code>{{ posiKey }}</code></p>
+				</fieldset>
+				<pkp-button v-if="can.manage" type="submit" is-primary :is-disabled="busy">{{ t('ui.save') }}</pkp-button>
+			</form>`,
+	};
+
+	//
+	// Policies
+	//
+
+	const PolicyRow = {
+		props: {scope: String, scopeId: Number, name: String, policy: Object, mayEdit: Boolean},
+		emits: ['saved'],
+		data() {
+			return {route: this.policy.route, mode: this.policy.mode, communities: this.policy.communities.join(', '), busy: false};
+		},
+		computed: {
+			isChanged() {
+				return this.route !== this.policy.route || this.mode !== this.policy.mode || this.communities !== this.policy.communities.join(', ');
+			},
+		},
+		methods: {
+			...helpers,
+			routes: () => ROUTES,
+			modes: () => MODES,
+			async save() {
+				this.busy = true;
+				const communities = this.communities.split(/[\s,]+/).filter(Boolean);
+				for (const community of communities) {
+					if (!(await call('GET', `communities/${encodeURIComponent(community)}`))) {
+						this.busy = false;
+						return;
+					}
+				}
+				const policies = await call('PUT', `policies/${this.scope}/${this.scopeId}`, {body: {route: this.route, mode: this.mode, communities}});
+				this.busy = false;
+				if (policies) {
+					notify(t('ui.saved'));
+					this.$emit('saved', policies);
+				}
+			},
+		},
+		template: `
+			<tr>
+				<th scope="row">{{ name }}</th>
+				<td><select v-model="route" :disabled="!mayEdit" :aria-label="t('ui.channel') + ': ' + name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
+				<td><select v-model="mode" :disabled="!mayEdit" :aria-label="t('ui.mode') + ': ' + name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
+				<td><input v-model="communities" type="text" :disabled="!mayEdit" :aria-label="t('ui.communities') + ': ' + name" /></td>
+				<td><template v-if="policy.effective">{{ t('route.' + policy.effective.route) }} <span class="psgZenodo__muted">{{ policy.effective.source ? t('scope.' + policy.effective.source) : t('scope.default') }}</span></template></td>
+				<td><pkp-button v-if="mayEdit" size-variant="compact" :is-disabled="!isChanged || busy" @click="save">{{ t('ui.save') }}</pkp-button></td>
+			</tr>`,
+	};
+
+	const Policies = {
+		components: {PolicyRow},
+		props: {can: Object, journalId: Number},
+		data: () => ({policies: null, version: 0}),
+		async mounted() {
+			this.policies = await call('GET', 'policies');
+		},
+		methods: {
+			...helpers,
+			show(policies) {
+				this.policies = policies;
+				// The rows keep their own copies, so they are made again
+				this.version++;
+			},
+		},
+		template: `
+			<pkp-spinner v-if="!policies"></pkp-spinner>
+			<template v-else>
+				<p>{{ t('ui.routingExplained') }}</p>
+				<div class="psgZenodo__scroll">
+					<table class="psgZenodo__table" :key="version">
+						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
+						<tbody>
+							<policy-row scope="group" :scope-id="0" :name="t('scope.group')" :policy="policies.group" :may-edit="can.administer" @saved="show"></policy-row>
+							<policy-row scope="journal" :scope-id="journalId" :name="t('scope.journal')" :policy="policies.journal" :may-edit="can.manage" @saved="show"></policy-row>
+							<policy-row v-for="section in policies.sections" :key="section.id" scope="section" :scope-id="section.id" :name="section.title" :policy="section" :may-edit="can.manage" @saved="show"></policy-row>
+						</tbody>
+					</table>
+				</div>
+				<p class="psgZenodo__muted">{{ t('ui.communitiesExplained') }}</p>
+			</template>`,
+	};
+
+	//
+	// Records
+	//
+
+	const RecordDetails = {
+		props: {recordId: Number, can: Object},
+		emits: ['close'],
+		data: () => ({record: null, busy: false, timer: null}),
+		watch: {recordId: {immediate: true, handler: 'load'}},
+		beforeUnmount() {
+			window.clearTimeout(this.timer);
+		},
+		methods: {
+			...helpers,
+			async load() {
+				this.record = await call('GET', `records/${this.recordId}`);
+			},
+			async act(action) {
+				const body = await confirmRecordAction(action, this.record);
+				if (!body) {
+					return;
+				}
+				this.busy = true;
+				const record = await call('POST', `records/${this.recordId}/${action}`, {body});
+				this.busy = false;
+				if (record) {
+					this.record = record;
+					notify(t(action === 'confirmDoi' ? 'ui.saved' : 'ui.queued'));
+					this.timer = window.setTimeout(this.load, 4000);
+				}
+			},
+			async resubmit(community) {
+				this.record = (await call('POST', `records/${this.recordId}/communities/${community.id}/resubmit`)) ?? this.record;
+			},
+		},
+		template: `
+			<section class="psgZenodo__card" aria-live="polite">
+				<pkp-spinner v-if="!record"></pkp-spinner>
+				<template v-else>
+					<div class="psgZenodo__heading"><h2>{{ record.title }}</h2><pkp-button is-link @click="$emit('close')">{{ t('ui.close') }}</pkp-button></div>
+					<p v-if="record.error" class="psgZenodo__error" role="alert">{{ record.error }}</p>
+					<dl class="psgZenodo__facts">
+						<dt>{{ t('ui.article') }}</dt><dd>#{{ record.submissionId }} {{ record.section }} <span class="psgZenodo__muted">{{ t('purpose.' + record.purpose) }}</span></dd>
+						<dt>{{ t('ui.doi') }}</dt><dd><psg-doi :doi="record.doi" :is-registered="['registered', 'resolving', 'unresolved'].includes(record.doiStatus)" :is-test="record.environment === 'sandbox'"></psg-doi> {{ t('provider.' + record.provider) }} <span class="psgZenodo__muted">{{ record.agency }}</span></dd>
+						<dt>{{ t('ui.conceptDoi') }}</dt><dd>{{ record.conceptDoi }}</dd>
+						<dt>{{ t('ui.zenodoRecord') }}</dt><dd><a v-if="record.url" :href="record.url" target="_blank" rel="noopener">{{ record.recordId || record.draftId }}</a></dd>
+						<dt>{{ t('ui.state') }}</dt><dd><psg-state group="status" :value="record.status"></psg-state></dd>
+						<dt>{{ t('ui.doiState') }}</dt><dd><psg-state group="doiStatus" :value="record.doiStatus"></psg-state> <psg-state v-if="record.doiCheck" group="doiCheck" :value="record.doiCheck"></psg-state></dd>
+						<dt>{{ t('ui.fileState') }}</dt><dd><psg-state group="fileStatus" :value="record.fileStatus"></psg-state></dd>
+						<dt>{{ t('ui.recordState') }}</dt><dd><psg-state group="recordStatus" :value="record.recordStatus"></psg-state></dd>
+						<dt>{{ t('ui.ojsState') }}</dt><dd><psg-state group="ojsStatus" :value="record.ojsStatus"></psg-state></dd>
+						<dt>{{ t('ui.communityState') }}</dt><dd><psg-state group="communityStatus" :value="record.communityStatus"></psg-state></dd>
+						<dt>{{ t('ui.lifecycle') }}</dt><dd><psg-state group="lifecycle" :value="record.lifecycle"></psg-state></dd>
+						<dt>{{ t('ui.verifiedAt') }}</dt><dd>{{ date(record.verifiedAt) }}</dd>
+					</dl>
+					<div v-if="can.manage" class="psgZenodo__actions">
+						<pkp-button v-for="action in record.actions" :key="action" :is-warnable="action === 'cancel'" :is-disabled="busy" @click="act(action)">{{ t('action.' + action) }}</pkp-button>
+					</div>
+
+					<template v-if="record.files.length">
+						<h3>{{ t('ui.files') }}</h3>
+						<div class="psgZenodo__scroll"><table class="psgZenodo__table">
+							<thead><tr><th scope="col">{{ t('ui.fileName') }}</th><th scope="col">{{ t('ui.fileSize') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">SHA-256</th><th scope="col">{{ t('ui.remoteChecksum') }}</th></tr></thead>
+							<tbody><tr v-for="file in record.files" :key="file.name"><td>{{ file.name }}</td><td>{{ size(file.size) }}</td><td><psg-state group="fileStatus" :value="file.status"></psg-state></td><td><code>{{ file.sha256 }}</code></td><td><code>{{ file.remoteChecksum }}</code></td></tr></tbody>
+						</table></div>
+					</template>
+					<template v-if="record.versions.length">
+						<h3>{{ t('ui.versions') }}</h3>
+						<ul class="psgZenodo__list"><li v-for="version in record.versions" :key="version.recordId">{{ version.label }} {{ version.versionDoi }} <span class="psgZenodo__muted">{{ date(version.publishedAt) }}</span></li></ul>
+					</template>
+					<template v-if="record.communities.length">
+						<h3>{{ t('ui.communities') }}</h3>
+						<ul class="psgZenodo__list"><li v-for="community in record.communities" :key="community.id">{{ community.slug }} <psg-state group="communityStatus" :value="community.status"></psg-state> <span class="psgZenodo__error">{{ community.error }}</span> <pkp-button v-if="can.manage && ['declined', 'failed', 'expired', 'cancelled'].includes(community.status)" is-link @click="resubmit(community)">{{ t('ui.resubmit') }}</pkp-button></li></ul>
+					</template>
+					<template v-if="record.notices.length">
+						<h3>{{ t('ui.notices') }}</h3>
+						<ul class="psgZenodo__list"><li v-for="notice in record.notices" :key="notice.id">{{ notice.effectiveAt }} {{ t('notice.' + notice.type) }}<template v-if="notice.status !== 'active'"> ({{ t('notice.withdrawn') }})</template>: {{ notice.statement }} {{ notice.doi }}</li></ul>
+					</template>
+					<h3>{{ t('ui.history') }}</h3>
+					<ol class="psgZenodo__history"><li v-for="entry in record.history" :key="entry.id"><time :datetime="entry.at">{{ date(entry.at) }}</time> <template v-if="entry.to"><psg-state group="status" :value="entry.to"></psg-state></template> <span>{{ entry.message }}</span> <span v-if="entry.kind === 'api'" class="psgZenodo__muted">{{ entry.httpStatus || t('ui.noAnswerShort') }}</span></li></ol>
+				</template>
+			</section>`,
+	};
+
+	const Records = {
+		components: {Pager, RecordDetails},
+		mixins: [list('records')],
+		props: {can: Object, initialId: Number},
+		data() {
+			return {filters: {search: '', status: '', fileStatus: ''}, selected: this.initialId ?? null};
+		},
+		methods: {
+			...helpers,
+			statuses: () => [
+				'pending', 'draft_created', 'doi_reserved', 'doi_assigned', 'metadata_ready', 'files_ready', 'ready_to_publish', 'publishing',
+				'published', 'doi_verification_pending', 'verified', 'synchronization_required', 'retry_scheduled', 'failed',
+				'manual_review_required', 'cancelled', 'retracted',
+			],
+		},
+		template: `
+			<record-details v-if="selected" :record-id="selected" :can="can" @close="selected = null; load(offset)"></record-details>
+			<form class="psgZenodo__filters" @submit.prevent="load()">
+				<label>{{ t('ui.search') }} <input v-model="filters.search" type="search" /></label>
+				<label>{{ t('ui.state') }} <select v-model="filters.status"><option value="">{{ t('ui.all') }}</option><option v-for="status in statuses()" :key="status" :value="status">{{ t('status.' + status) }}</option></select></label>
+				<label>{{ t('ui.fileState') }} <select v-model="filters.fileStatus"><option value="">{{ t('ui.all') }}</option><option v-for="status in ['pending', 'verified', 'mismatch', 'changed', 'blocked']" :key="status" :value="status">{{ t('fileStatus.' + status) }}</option></select></label>
+				<pkp-button type="submit">{{ t('ui.filter') }}</pkp-button>
+			</form>
+			<pkp-spinner v-if="!items"></pkp-spinner>
+			<p v-else-if="!items.length">{{ t('ui.noRecords') }}</p>
+			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
+				<thead><tr><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.section') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.zenodoRecord') }}</th><th scope="col">{{ t('ui.fileState') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">{{ t('ui.updatedAt') }}</th></tr></thead>
+				<tbody><tr v-for="record in items" :key="record.id">
+					<td><button type="button" class="psgZenodo__link" @click="selected = record.id">{{ record.title }}</button> <span class="psgZenodo__muted">#{{ record.submissionId }}</span></td>
+					<td>{{ record.section }}</td>
+					<td>{{ record.doi }} <span class="psgZenodo__muted">{{ t('provider.' + record.provider) }}</span></td>
+					<td><a v-if="record.url" :href="record.url" target="_blank" rel="noopener">{{ record.recordId || record.draftId }}</a></td>
+					<td><psg-state group="fileStatus" :value="record.fileStatus"></psg-state></td>
+					<td><psg-state group="status" :value="record.status"></psg-state></td>
+					<td>{{ date(record.updatedAt) }}</td>
+				</tr></tbody>
+			</table></div>
+			<pager :total="total" :offset="offset" :count="count" @go="load"></pager>`,
+	};
+
+	//
+	// Published articles
+	//
+
+	const History = {
+		components: {Pager},
+		mixins: [list('history')],
+		props: {can: Object},
+		emits: ['open'],
+		data: () => ({
+			filters: {search: '', year: '', volume: '', issueId: '', sectionId: '', provider: '', doiRegistered: '', deposit: '', fileStatus: '', lifecycle: '', versions: ''},
+			issues: [],
+			sections: [],
+			picked: [],
+			plan: null,
+			assignments: null,
+			dois: {},
+		}),
+		computed: {
+			runnable() {
+				return (this.plan ?? []).filter((item) => item.operation && !item.errors.length);
+			},
+			matches() {
+				return (this.assignments ?? []).filter((item) => item.result === 'match');
+			},
+		},
+		methods: {
+			...helpers,
+			onLoad(page) {
+				this.issues = page.issues;
+				this.sections = page.sections;
+				this.picked = [];
+				this.plan = null;
+			},
+			pickAll(event) {
+				this.picked = event.target.checked ? this.items.map((item) => item.submissionId) : [];
+			},
+			async preview() {
+				this.busy = true;
+				this.plan = (await call('POST', 'history/plan', {body: {ids: this.picked}}))?.items ?? null;
+				this.busy = false;
+			},
+			async run(publish) {
+				const count = this.runnable.length;
+				const message = t(publish ? 'ui.confirm.batchPublish' : 'ui.confirm.batch', {count});
+				if (!(await confirmAction(t('ui.runBatch'), message, t('ui.runBatch')))) {
+					return;
+				}
+				this.finish(await call('POST', 'history/run', {body: {ids: this.runnable.map((item) => item.submissionId), publish, confirm: true}}));
+			},
+			finish(result) {
+				if (result) {
+					notify(t('ui.batchQueued', {queued: result.queued, skipped: result.skipped}));
+					this.$emit('open', 'queue', result.batchId);
+				}
+			},
+			async checkDois() {
+				this.busy = true;
+				for (let start = 0; start < this.picked.length; start += 20) {
+					const result = await call('POST', 'history/checkDois', {body: {ids: this.picked.slice(start, start + 20)}});
+					(result?.items ?? []).forEach((item) => (this.dois[item.submissionId] = item));
+				}
+				this.busy = false;
+			},
+			async readFile(event) {
+				const [file] = event.target.files;
+				event.target.value = '';
+				if (file) {
+					this.assignments = (await call('POST', 'history/import', {body: {csv: await file.text()}}))?.items ?? null;
+				}
+			},
+			async runAssignments() {
+				const recordIds = Object.fromEntries(this.matches.map((item) => [item.submissionId, item.zenodoRecordId]));
+				this.finish(await call('POST', 'history/run', {body: {ids: this.matches.map((item) => item.submissionId), recordIds}}));
+			},
+			exportUrl() {
+				return url('history/export', this.filters);
+			},
+		},
+		template: `
+			<p>{{ t('ui.historyExplained') }}</p>
+			<form class="psgZenodo__filters" @submit.prevent="load()">
+				<label>{{ t('ui.search') }} <input v-model="filters.search" type="search" /></label>
+				<label>{{ t('ui.year') }} <input v-model="filters.year" type="number" min="1600" max="2100" /></label>
+				<label>{{ t('ui.volume') }} <input v-model="filters.volume" type="number" min="0" /></label>
+				<label>{{ t('ui.issue') }} <select v-model="filters.issueId"><option value="">{{ t('ui.all') }}</option><option v-for="issue in issues" :key="issue.id" :value="issue.id">{{ issue.title }}</option></select></label>
+				<label>{{ t('ui.section') }} <select v-model="filters.sectionId"><option value="">{{ t('ui.all') }}</option><option v-for="section in sections" :key="section.id" :value="section.id">{{ section.title }}</option></select></label>
+				<label>{{ t('ui.provider') }} <select v-model="filters.provider"><option value="">{{ t('ui.all') }}</option><option v-for="provider in ['crossref', 'zenodo', 'other', 'none']" :key="provider" :value="provider">{{ t('provider.' + provider) }}</option></select></label>
+				<label>{{ t('ui.registration') }} <select v-model="filters.doiRegistered"><option value="">{{ t('ui.all') }}</option><option value="yes">{{ t('ui.registeredInOjs') }}</option><option value="no">{{ t('ui.notRegisteredInOjs') }}</option></select></label>
+				<label>{{ t('ui.deposit') }} <select v-model="filters.deposit"><option value="">{{ t('ui.all') }}</option><option v-for="state in ['none', 'draft', 'published', 'problem']" :key="state" :value="state">{{ t('ui.deposit.' + state) }}</option></select></label>
+				<label>{{ t('ui.fileState') }} <select v-model="filters.fileStatus"><option value="">{{ t('ui.all') }}</option><option v-for="status in ['verified', 'mismatch', 'changed', 'blocked']" :key="status" :value="status">{{ t('fileStatus.' + status) }}</option></select></label>
+				<label>{{ t('ui.lifecycle') }} <select v-model="filters.lifecycle"><option value="">{{ t('ui.all') }}</option><option value="corrected">{{ t('lifecycle.corrected') }}</option><option value="retracted">{{ t('lifecycle.retracted') }}</option></select></label>
+				<label>{{ t('ui.versions') }} <select v-model="filters.versions"><option value="">{{ t('ui.all') }}</option><option value="one">{{ t('ui.oneVersion') }}</option><option value="many">{{ t('ui.manyVersions') }}</option></select></label>
+				<pkp-button type="submit">{{ t('ui.filter') }}</pkp-button>
+			</form>
+			<div class="psgZenodo__actions">
+				<a class="pkpButton" :href="exportUrl()" download>{{ t('ui.exportCsv') }}</a>
+				<label v-if="can.manage" class="psgZenodo__upload">{{ t('ui.importCsv') }} <input type="file" accept=".csv,text/csv" @change="readFile" /></label>
+			</div>
+			<p class="psgZenodo__muted">{{ t('ui.csvExplained') }}</p>
+
+			<section v-if="assignments" class="psgZenodo__card" aria-live="polite">
+				<h2>{{ t('ui.importPreview') }}</h2>
+				<ul class="psgZenodo__list"><li v-for="item in assignments" :key="item.submissionId">#{{ item.submissionId }} {{ item.title }} → {{ item.zenodoRecordId }}: {{ t('plan.' + item.result) }}</li></ul>
+				<div class="psgZenodo__actions"><pkp-button is-primary :is-disabled="!matches.length" @click="runAssignments">{{ t('ui.matchCount', {count: matches.length}) }}</pkp-button><pkp-button is-link @click="assignments = null">{{ t('ui.close') }}</pkp-button></div>
+			</section>
+
+			<section v-if="plan" class="psgZenodo__card" aria-live="polite">
+				<h2>{{ t('ui.dryRun') }}</h2>
+				<p>{{ t('ui.dryRunExplained', {count: runnable.length, total: plan.length}) }}</p>
+				<div class="psgZenodo__scroll"><table class="psgZenodo__table">
+					<thead><tr><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.whatHappens') }}</th><th scope="col">{{ t('ui.files') }}</th><th scope="col">{{ t('ui.remarks') }}</th></tr></thead>
+					<tbody><tr v-for="item in plan" :key="item.submissionId">
+						<td>#{{ item.submissionId }} {{ item.title }}</td>
+						<td>{{ item.doi }}</td>
+						<td>{{ t('plan.' + item.reason) }}</td>
+						<td><template v-if="item.files">{{ item.files }} ({{ size(item.size) }})</template></td>
+						<td><span v-for="error in item.errors" :key="error" class="psgZenodo__error">{{ t(error) }} </span><span v-for="warning in item.warnings" :key="warning" class="psgZenodo__muted">{{ t(warning) }} </span></td>
+					</tr></tbody>
+				</table></div>
+				<div class="psgZenodo__actions">
+					<pkp-button is-primary :is-disabled="!runnable.length" @click="run(false)">{{ t('ui.runPrepare') }}</pkp-button>
+					<pkp-button is-warnable :is-disabled="!runnable.some((item) => item.operation === 'prepare')" @click="run(true)">{{ t('ui.runPublish') }}</pkp-button>
+					<pkp-button is-link @click="plan = null">{{ t('ui.close') }}</pkp-button>
+				</div>
+			</section>
+
+			<pkp-spinner v-if="!items"></pkp-spinner>
+			<p v-else-if="!items.length">{{ t('ui.noArticles') }}</p>
+			<template v-else>
+				<div v-if="can.manage" class="psgZenodo__actions">
+					<pkp-button :is-disabled="!picked.length || busy" @click="preview">{{ t('ui.preview', {count: picked.length}) }}</pkp-button>
+					<pkp-button :is-disabled="!picked.length || busy" @click="checkDois">{{ t('ui.checkDois') }}</pkp-button>
+				</div>
+				<div class="psgZenodo__scroll"><table class="psgZenodo__table">
+					<thead><tr><th scope="col"><input v-if="can.manage" type="checkbox" :aria-label="t('ui.pickAll')" :checked="picked.length === items.length" @change="pickAll" /></th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.datePublished') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.deposit') }}</th><th scope="col">{{ t('ui.fileState') }}</th></tr></thead>
+					<tbody><tr v-for="item in items" :key="item.submissionId">
+						<td><input v-if="can.manage" v-model="picked" type="checkbox" :value="item.submissionId" :aria-label="item.title" /></td>
+						<td>{{ item.title }} <span class="psgZenodo__muted">#{{ item.submissionId }}</span> <psg-state v-if="item.lifecycle !== 'current'" group="lifecycle" :value="item.lifecycle"></psg-state></td>
+						<td>{{ item.datePublished }}</td>
+						<td>{{ item.doi }} <span class="psgZenodo__muted">{{ t('provider.' + item.provider) }}</span>
+							<template v-if="dois[item.submissionId]"> <psg-state group="doiStatus" :value="dois[item.submissionId].result"></psg-state> {{ dois[item.submissionId].agency }}</template>
+							<div v-for="conflict in item.conflicts" :key="conflict" class="psgZenodo__error">{{ t('conflict.' + conflict) }}</div></td>
+						<td><template v-if="item.record"><button type="button" class="psgZenodo__link" @click="$emit('open', 'records', item.record.id)"><psg-state group="status" :value="item.record.status"></psg-state></button></template></td>
+						<td><psg-state v-if="item.record" group="fileStatus" :value="item.record.fileStatus"></psg-state></td>
+					</tr></tbody>
+				</table></div>
+				<pager :total="total" :offset="offset" :count="count" @go="load"></pager>
+			</template>`,
+	};
+
+	//
+	// Queue, notices, tasks, audit log, diagnostics
+	//
+
+	const Queue = {
+		components: {Pager},
+		mixins: [list('jobs')],
+		props: {can: Object, initialId: String},
+		data() {
+			return {filters: {status: this.initialId ? '' : 'active', batchId: this.initialId ?? ''}, timer: null};
+		},
+		beforeUnmount() {
+			window.clearTimeout(this.timer);
+		},
+		methods: {
+			...helpers,
+			onLoad() {
+				window.clearTimeout(this.timer);
+				if (this.items.some((job) => ['queued', 'running'].includes(job.status))) {
+					this.timer = window.setTimeout(() => this.load(this.offset), 6000);
+				}
+			},
+			async act(job, action) {
+				if (await call('POST', `jobs/${job.id}/${action}`)) {
+					this.load(this.offset);
+				}
+			},
+			async retryFailed() {
+				const result = await call('POST', 'jobs/retryFailed', {body: {batchId: this.filters.batchId}});
+				if (result) {
+					notify(t('ui.retried', {count: result.count}));
+					this.load();
+				}
+			},
+		},
+		template: `
+			<form class="psgZenodo__filters" @submit.prevent="load()">
+				<label>{{ t('ui.state') }} <select v-model="filters.status" @change="load()"><option value="">{{ t('ui.all') }}</option><option v-for="state in ['active', 'failed', 'done']" :key="state" :value="state">{{ t('ui.jobs.' + state) }}</option></select></label>
+				<label>{{ t('ui.batch') }} <input v-model="filters.batchId" type="text" /></label>
+				<pkp-button type="submit">{{ t('ui.filter') }}</pkp-button>
+				<pkp-button v-if="can.manage" @click="retryFailed">{{ t('ui.retryFailed') }}</pkp-button>
+			</form>
+			<pkp-spinner v-if="!items"></pkp-spinner>
+			<p v-else-if="!items.length">{{ t('ui.noJobs') }}</p>
+			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
+				<thead><tr><th scope="col">{{ t('ui.job') }}</th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">{{ t('ui.attempts') }}</th><th scope="col">{{ t('ui.remarks') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
+				<tbody><tr v-for="job in items" :key="job.id">
+					<td>{{ job.id }} {{ t('operation.' + job.operation) }} <span class="psgZenodo__muted">{{ date(job.createdAt) }}</span></td>
+					<td>{{ job.title }} <span class="psgZenodo__muted">#{{ job.submissionId }}</span></td>
+					<td><psg-state group="jobStatus" :value="job.status"></psg-state></td>
+					<td>{{ job.attempts }} / {{ job.maxAttempts }} <span v-if="job.status === 'retry_scheduled'" class="psgZenodo__muted">{{ date(job.nextAttemptAt) }}</span></td>
+					<td>{{ job.error }}</td>
+					<td><template v-if="can.manage"><pkp-button v-if="job.canRetry" size-variant="compact" @click="act(job, 'retry')">{{ t('ui.retry') }}</pkp-button> <pkp-button v-if="job.canCancel" size-variant="compact" is-warnable @click="act(job, 'cancel')">{{ t('ui.cancelJob') }}</pkp-button></template></td>
+				</tr></tbody>
+			</table></div>
+			<pager :total="total" :offset="offset" :count="count" @go="load"></pager>`,
+	};
+
+	const Notices = {
+		components: {Pager},
+		mixins: [list('notices')],
+		props: {can: Object},
+		data: () => ({form: null, reasons: {}}),
+		methods: {
+			...helpers,
+			types: () => [
+				'metadata_correction', 'minor_correction', 'major_correction', 'new_version', 'correction_notice', 'retraction_notice',
+				'expression_of_concern', 'withdrawal', 'republication',
+			],
+			start() {
+				this.form = {submissionId: '', type: 'correction_notice', statement: '', effectiveAt: new Date().toISOString().slice(0, 10), noticeSubmissionId: '', noticeDoi: ''};
+			},
+			async save() {
+				if (await call('POST', 'notices', {body: this.form})) {
+					this.form = null;
+					notify(t('ui.saved'));
+					this.load();
+				}
+			},
+			async withdraw(notice) {
+				if (await call('POST', `notices/${notice.id}/withdraw`, {body: {reason: this.reasons[notice.id]}})) {
+					this.load(this.offset);
+				}
+			},
+		},
+		template: `
+			<p>{{ t('ui.noticesExplained') }}</p>
+			<pkp-button v-if="can.manage && !form" is-primary @click="start">{{ t('ui.addNotice') }}</pkp-button>
+			<form v-if="form" class="psgZenodo__form psgZenodo__card" @submit.prevent="save">
+				<label>{{ t('ui.articleNumber') }} <input v-model="form.submissionId" type="number" min="1" required /></label>
+				<label>{{ t('ui.noticeType') }} <select v-model="form.type"><option v-for="type in types()" :key="type" :value="type">{{ t('notice.' + type) }}</option></select></label>
+				<label>{{ t('ui.effectiveAt') }} <input v-model="form.effectiveAt" type="date" required /></label>
+				<label>{{ t('ui.statement') }} <textarea v-model="form.statement" rows="4" maxlength="5000"></textarea></label>
+				<label>{{ t('ui.noticeArticle') }} <input v-model="form.noticeSubmissionId" type="number" min="1" /></label>
+				<label>{{ t('ui.noticeDoi') }} <input v-model="form.noticeDoi" type="text" /></label>
+				<div class="psgZenodo__actions"><pkp-button type="submit" is-primary>{{ t('ui.save') }}</pkp-button><pkp-button is-link @click="form = null">{{ t('ui.cancel') }}</pkp-button></div>
+			</form>
+			<pkp-spinner v-if="!items"></pkp-spinner>
+			<p v-else-if="!items.length">{{ t('ui.noNotices') }}</p>
+			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
+				<thead><tr><th scope="col">{{ t('ui.effectiveAt') }}</th><th scope="col">{{ t('ui.noticeType') }}</th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.statement') }}</th><th scope="col">{{ t('ui.noticeDoi') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
+				<tbody><tr v-for="notice in items" :key="notice.id">
+					<td>{{ notice.effectiveAt }}</td>
+					<td>{{ t('notice.' + notice.type) }} <span v-if="notice.status !== 'active'" class="psgZenodo__muted">{{ t('notice.withdrawn') }}</span></td>
+					<td>{{ notice.title }} <span class="psgZenodo__muted">#{{ notice.submissionId }}</span></td>
+					<td>{{ notice.statement }}</td>
+					<td>{{ notice.doi }}</td>
+					<td><form v-if="can.manage && notice.status === 'active'" class="psgZenodo__inline" @submit.prevent="withdraw(notice)"><input v-model="reasons[notice.id]" type="text" required :placeholder="t('ui.reason')" :aria-label="t('ui.reason')" /><pkp-button type="submit" size-variant="compact">{{ t('ui.withdrawNotice') }}</pkp-button></form></td>
+				</tr></tbody>
+			</table></div>
+			<pager :total="total" :offset="offset" :count="count" @go="load"></pager>`,
+	};
+
+	const Tasks = {
+		components: {Pager},
+		mixins: [list('tasks')],
+		props: {can: Object},
+		emits: ['open'],
+		data: () => ({filters: {status: 'open'}, resolutions: {}}),
+		methods: {
+			...helpers,
+			async close(task) {
+				if (await call('POST', `tasks/${task.id}/close`, {body: {resolution: this.resolutions[task.id]}})) {
+					this.load(this.offset);
+				}
+			},
+		},
+		template: `
+			<p>{{ t('ui.tasksExplained') }}</p>
+			<form class="psgZenodo__filters"><label>{{ t('ui.state') }} <select v-model="filters.status" @change="load()"><option value="open">{{ t('ui.tasks.open') }}</option><option value="done">{{ t('ui.tasks.done') }}</option></select></label></form>
+			<pkp-spinner v-if="!items"></pkp-spinner>
+			<p v-else-if="!items.length">{{ t('ui.noTasks') }}</p>
+			<ul v-else class="psgZenodo__list">
+				<li v-for="task in items" :key="task.id">
+					<p>{{ task.text }}</p>
+					<button v-if="task.recordId" type="button" class="psgZenodo__link" @click="$emit('open', 'records', task.recordId)">{{ task.title || '#' + task.submissionId }}</button>
+					<span class="psgZenodo__muted">{{ date(task.createdAt) }}</span>
+					<p v-if="task.resolution">{{ task.resolution }}</p>
+					<form v-if="can.manage && task.status === 'open'" class="psgZenodo__inline" @submit.prevent="close(task)"><input v-model="resolutions[task.id]" type="text" required maxlength="900" :placeholder="t('ui.whatWasDone')" :aria-label="t('ui.whatWasDone')" /><pkp-button type="submit" size-variant="compact">{{ t('ui.closeTask') }}</pkp-button></form>
+				</li>
+			</ul>
+			<pager :total="total" :offset="offset" :count="count" @go="load"></pager>`,
+	};
+
+	const Audit = {
+		components: {Pager},
+		mixins: [list('audit')],
+		data: () => ({filters: {outcome: '', action: ''}}),
+		methods: {...helpers, exportUrl: () => url('audit/export')},
+		template: `
+			<form class="psgZenodo__filters" @submit.prevent="load()">
+				<label>{{ t('ui.outcome') }} <select v-model="filters.outcome"><option value="">{{ t('ui.all') }}</option><option v-for="outcome in ['success', 'refused', 'failure']" :key="outcome" :value="outcome">{{ t('outcome.' + outcome) }}</option></select></label>
+				<label>{{ t('ui.auditAction') }} <input v-model="filters.action" type="text" /></label>
+				<pkp-button type="submit">{{ t('ui.filter') }}</pkp-button>
+				<a class="pkpButton" :href="exportUrl()" download>{{ t('ui.exportCsv') }}</a>
+			</form>
+			<pkp-spinner v-if="!items"></pkp-spinner>
+			<p v-else-if="!items.length">{{ t('ui.noEntries') }}</p>
+			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
+				<thead><tr><th scope="col">{{ t('ui.time') }}</th><th scope="col">{{ t('ui.user') }}</th><th scope="col">{{ t('ui.auditAction') }}</th><th scope="col">{{ t('ui.object') }}</th><th scope="col">{{ t('ui.outcome') }}</th><th scope="col">{{ t('ui.details') }}</th></tr></thead>
+				<tbody><tr v-for="entry in items" :key="entry.id"><td>{{ date(entry.at) }}</td><td>{{ entry.user || t('ui.system') }}</td><td><code>{{ entry.action }}</code></td><td>{{ entry.object }}</td><td><psg-state group="outcome" :value="entry.outcome"></psg-state></td><td><code v-if="entry.detail">{{ JSON.stringify(entry.detail) }}</code></td></tr></tbody>
+			</table></div>
+			<pager :total="total" :offset="offset" :count="count" @go="load"></pager>`,
+	};
+
+	const Diagnostics = {
+		data: () => ({checks: null}),
+		async mounted() {
+			this.checks = (await call('GET', 'diagnostics'))?.checks ?? [];
+		},
+		methods: helpers,
+		template: `
+			<pkp-spinner v-if="!checks"></pkp-spinner>
+			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
+				<thead><tr><th scope="col">{{ t('ui.check') }}</th><th scope="col">{{ t('ui.result') }}</th><th scope="col">{{ t('ui.details') }}</th></tr></thead>
+				<tbody><tr v-for="check in checks" :key="check.check"><th scope="row">{{ t('check.' + check.check) }}</th><td><psg-state group="check.result" :value="check.result"></psg-state></td><td>{{ check.value }} <span v-if="check.result !== 'ok'" class="psgZenodo__muted">{{ t('check.help.' + check.check) }}</span></td></tr></tbody>
+			</table></div>`,
+	};
+
+	//
+	// The page
+	//
+
+	const PAGES = {
+		dashboard: Dashboard, records: Records, history: History, queue: Queue, notices: Notices, tasks: Tasks, routing: Policies,
+		connections: Connections, settings: SettingsForm, audit: Audit, diagnostics: Diagnostics,
+	};
+
+	const PsgZenodoAdmin = {
+		data: () => ({page: 'dashboard', initialId: null, info: null, visit: 0}),
+		computed: {
+			component() {
+				return PAGES[this.page];
+			},
+			pages: () => Object.keys(PAGES),
+			attributes() {
+				const names = Object.keys(this.component.props ?? {});
+				const all = {can: this.info.can, initialId: this.initialId ?? undefined, journalId: window.psgZenodo.journalId};
+				return Object.fromEntries(Object.entries(all).filter(([name]) => names.includes(name)));
+			},
+		},
+		mounted() {
+			const wanted = window.location.hash.slice(1);
+			if (PAGES[wanted]) {
+				this.page = wanted;
+			}
+			this.loadInfo();
+		},
+		methods: {
+			...helpers,
+			async loadInfo() {
+				this.info = await call('GET', 'settings');
+			},
+			open(page, id = null) {
+				this.page = page;
+				this.initialId = id;
+				this.visit++;
+				window.history.replaceState(null, '', `#${page}`);
+			},
+		},
+		template: `
+			<div class="psgZenodo">
+				<h1 class="app__pageHeading">{{ t('ui.title') }}</h1>
+				<p v-if="info" class="psgZenodo__environment" :class="'psgZenodo__environment--' + info.environment">{{ t('ui.environmentBanner.' + info.environment) }}</p>
+				<nav class="psgZenodo__nav" :aria-label="t('ui.title')">
+					<button v-for="name in pages" :key="name" type="button" :aria-current="name === page ? 'page' : undefined" @click="open(name)">{{ t('ui.page.' + name) }}</button>
+				</nav>
+				<div v-if="info" class="psgZenodo__page">
+					<component :is="component" :key="page + visit" v-bind="attributes" @open="open" @changed="loadInfo"></component>
+				</div>
+				<pkp-spinner v-else></pkp-spinner>
+			</div>`,
+	};
+
+	// Vue warns about listeners that a page does not declare
+	Object.values(PAGES).forEach((component) => {
+		component.emits = [...new Set([...(component.emits ?? []), 'open', 'changed'])];
+	});
+
+	window.pkp.registry.registerComponent('PsgZenodoAdmin', PsgZenodoAdmin);
+})();

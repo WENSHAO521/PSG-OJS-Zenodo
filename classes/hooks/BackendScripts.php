@@ -31,6 +31,7 @@ class BackendScripts
         $version = $this->plugin->getCurrentVersion()?->getVersionString(false);
         $data = [
             'api' => $request->getDispatcher()->url($request, Application::ROUTE_API, $request->getContext()->getPath(), 'psgZenodo'),
+            'journalId' => $request->getContext()->getId(),
             'texts' => InterfaceTexts::all(),
         ];
         $templateMgr->addJavaScript(

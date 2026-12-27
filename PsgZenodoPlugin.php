@@ -56,7 +56,7 @@ class PsgZenodoPlugin extends GenericPlugin implements HasTaskScheduler
         }
         app(InterfaceSubscriber::class)->register($this);
         Hook::add('APIHandler::endpoints::plugin', function (string $hookName, APIRouter $router): bool {
-            $router->registerPluginApiControllers([new PsgZenodoController($this), new PosiController()]);
+            $router->registerPluginApiControllers([new PsgZenodoController(), new PosiController()]);
             return Hook::CONTINUE;
         });
         return $isRegistered;

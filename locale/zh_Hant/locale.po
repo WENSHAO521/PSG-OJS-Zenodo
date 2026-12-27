@@ -1,0 +1,1504 @@
+# Traditional Chinese texts of the PSG Zenodo plugin.
+# Copyright (c) 2026 Panorama Scholarly Group Limited
+# Distributed under the GNU GPL v3.
+msgid ""
+msgstr ""
+"Project-Id-Version: PSG-OJS-Zenodo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_Hant\n"
+
+msgid "plugins.generic.psgZenodo.displayName"
+msgstr "PSG Zenodo 整合外掛"
+
+msgid "plugins.generic.psgZenodo.description"
+msgstr "在排版前為文章預留 Zenodo DOI、寫回 OJS、發布並核驗 Zenodo 記錄，並把 Crossref 與 Zenodo 的 DOI 嚴格分開。以 PKP 官方 Zenodo 外掛為基礎。"
+
+msgid "plugins.generic.psgZenodo.menu"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.open"
+msgstr "開啟"
+
+msgid "plugins.generic.psgZenodo.agencyName"
+msgstr "DataCite（Zenodo）"
+
+msgid "plugins.generic.psgZenodo.doi.protected"
+msgstr "Zenodo 已為這篇文章預留或註冊這個 DOI，因此不能在這裡變更或移除。期刊管理員可以在 Zenodo 頁面取消預留。"
+
+msgid "plugins.generic.psgZenodo.doi.refused.zenodo"
+msgstr "「{$itemTitle}」的 DOI 由 Zenodo 提供，因此沒有建立期刊前綴的 DOI。"
+
+msgid "plugins.generic.psgZenodo.doi.refused.none"
+msgstr "「{$itemTitle}」的政策是不分配 DOI，因此沒有建立。"
+
+msgid "plugins.generic.psgZenodo.doi.refused.manual"
+msgstr "「{$itemTitle}」沿用既有或人工輸入的 DOI，因此沒有建立新的。"
+
+msgid "plugins.generic.psgZenodo.publish.noDoi"
+msgstr "這篇文章的 DOI 應由 Zenodo 提供，但尚未預留。請先在出版選單的「Zenodo」預留，讓 PDF 能標示 DOI。"
+
+msgid "plugins.generic.psgZenodo.community.unknown"
+msgstr "Zenodo 沒有這個名稱的社群。"
+
+msgid "plugins.generic.psgZenodo.history.metadataUpdated"
+msgstr "已更新 Zenodo 上的元資料。"
+
+msgid "plugins.generic.psgZenodo.history.waitingForDraft"
+msgstr "建立草稿的回應遺失。會先在 Zenodo 找出那份草稿，再做其他動作。"
+
+msgid "plugins.generic.psgZenodo.history.doiNotYet"
+msgstr "doi.org 目前還查不到這個 DOI。發布後可能需要一段時間。"
+
+msgid "plugins.generic.psgZenodo.maintenance.name"
+msgstr "Zenodo：等待中的工作與檢查"
+
+msgid "plugins.generic.psgZenodo.maintenance.interrupted"
+msgstr "工作中途被打斷。重新執行時會先查明 Zenodo 上已完成的部分。"
+
+msgid "plugins.generic.psgZenodo.notice.public.metadata_correction"
+msgstr "元資料更正於 {$date}"
+
+msgid "plugins.generic.psgZenodo.notice.public.minor_correction"
+msgstr "更正（{$date}）"
+
+msgid "plugins.generic.psgZenodo.notice.public.major_correction"
+msgstr "重大更正（{$date}）"
+
+msgid "plugins.generic.psgZenodo.notice.public.new_version"
+msgstr "新版本（{$date}）"
+
+msgid "plugins.generic.psgZenodo.notice.public.correction_notice"
+msgstr "更正公告（{$date}）"
+
+msgid "plugins.generic.psgZenodo.notice.public.retraction_notice"
+msgstr "已撤稿：本文於 {$date} 撤稿"
+
+msgid "plugins.generic.psgZenodo.notice.public.expression_of_concern"
+msgstr "關注聲明（{$date}）"
+
+msgid "plugins.generic.psgZenodo.notice.public.withdrawal"
+msgstr "已撤回：本文於 {$date} 撤回"
+
+msgid "plugins.generic.psgZenodo.notice.public.republication"
+msgstr "重新發表（{$date}）"
+
+msgid "plugins.generic.psgZenodo.review.notRouted"
+msgstr "依目前政策，這篇文章不使用 Zenodo DOI。"
+
+msgid "plugins.generic.psgZenodo.review.hasDoi"
+msgstr "文章已有 DOI {$doi}，不會再分配其他 DOI。"
+
+msgid "plugins.generic.psgZenodo.review.hasOtherDoi"
+msgstr "文章在 OJS 的 DOI 是 {$doi}，但 Zenodo 預留的是 {$reserved}。請決定以哪個為準。"
+
+msgid "plugins.generic.psgZenodo.review.doiUsedElsewhere"
+msgstr "DOI {$doi} 在 OJS 已屬於另一篇文章。"
+
+msgid "plugins.generic.psgZenodo.review.unexpectedDoi"
+msgstr "Zenodo 給出的 DOI {$doi} 與目前環境不符，因此沒有寫入 OJS。"
+
+msgid "plugins.generic.psgZenodo.review.noDoi"
+msgstr "這筆記錄沒有 DOI。"
+
+msgid "plugins.generic.psgZenodo.review.doiDiffers"
+msgstr "Zenodo 記錄的 DOI 是 {$remote}，但預期是 {$doi}。"
+
+msgid "plugins.generic.psgZenodo.review.doiNotInOjs"
+msgstr "OJS 的文章沒有 DOI {$doi}。"
+
+msgid "plugins.generic.psgZenodo.review.doiRegistered"
+msgstr "DOI {$doi} 已正式註冊，不能收回。"
+
+msgid "plugins.generic.psgZenodo.review.alreadyPublished"
+msgstr "記錄已在 Zenodo 發布，DOI {$doi} 已永久註冊。"
+
+msgid "plugins.generic.psgZenodo.review.notPublished"
+msgstr "記錄尚未在 Zenodo 發布。"
+
+msgid "plugins.generic.psgZenodo.review.notPublishedInOjs"
+msgstr "文章尚未在 OJS 發表。Zenodo 記錄會在 OJS 發表之後才發布。"
+
+msgid "plugins.generic.psgZenodo.review.articleDeleted"
+msgstr "文章已在 OJS 刪除。"
+
+msgid "plugins.generic.psgZenodo.review.draftGone"
+msgstr "預留 DOI {$doi} 的草稿已不在 Zenodo，系統沒有另外建立記錄。如果這個 DOI 還沒有使用，請取消預留後重新預留。"
+
+msgid "plugins.generic.psgZenodo.review.recordGone"
+msgstr "在 Zenodo 找不到 {$doi} 已發布的記錄，請聯絡 Zenodo 支援。"
+
+msgid "plugins.generic.psgZenodo.review.metadata"
+msgstr "以下欄位缺少或無法使用：{$fields}"
+
+msgid "plugins.generic.psgZenodo.review.metadataRefused"
+msgstr "Zenodo 拒絕元資料：{$errors}"
+
+msgid "plugins.generic.psgZenodo.review.publishRefused"
+msgstr "Zenodo 拒絕發布記錄：{$errors}"
+
+msgid "plugins.generic.psgZenodo.review.files"
+msgstr "檔案無法存儲：{$problems}"
+
+msgid "plugins.generic.psgZenodo.review.checksum"
+msgstr "Zenodo 上的 {$file} 與 OJS 的檔案不一致。"
+
+msgid "plugins.generic.psgZenodo.review.filesDiffer"
+msgstr "Zenodo 上的這些檔案與當初存入的不同：{$files}"
+
+msgid "plugins.generic.psgZenodo.review.foreignFiles"
+msgstr "Zenodo 草稿有不是來自 OJS 的檔案：{$files}。請在 Zenodo 移除，或保留並在 Zenodo 上發布草稿。"
+
+msgid "plugins.generic.psgZenodo.review.doiCheck_not_found"
+msgstr "在排版檔案中找不到 DOI {$doi}。請檢查 PDF，必要時更換，然後按確認。"
+
+msgid "plugins.generic.psgZenodo.review.doiCheck_other"
+msgstr "排版檔案標示的是另一個 Zenodo DOI，而不是 {$doi}。請檢查 PDF，必要時更換，然後按確認。"
+
+msgid "plugins.generic.psgZenodo.review.doiCheck_unknown"
+msgstr "無法讀取排版檔案的文字。請親自確認檔案標示了 DOI {$doi}，然後按確認。"
+
+msgid "plugins.generic.psgZenodo.review.noMatch"
+msgstr "找不到 DOI 為 {$doi} 的 Zenodo 記錄。"
+
+msgid "plugins.generic.psgZenodo.review.matchHasOtherDoi"
+msgstr "Zenodo 記錄的 DOI 是 {$remote}，文章的 DOI 是 {$doi}，因此沒有連結。"
+
+msgid "plugins.generic.psgZenodo.review.manyMatches"
+msgstr "多筆 Zenodo 記錄使用這個 DOI：{$records}。請用 CSV 檔指定一筆。"
+
+msgid "plugins.generic.psgZenodo.task.filesChanged"
+msgstr "記錄發布後，文章檔案有變更：{$files}。已發布記錄的檔案不能替換；如果讀者需要新檔案，請在 Zenodo 建立新版本。"
+
+msgid "plugins.generic.psgZenodo.task.unpublishedInOjs"
+msgstr "文章在 OJS 已取消發表，但 Zenodo 記錄仍然公開。請決定是否需要向讀者公告。"
+
+msgid "plugins.generic.psgZenodo.task.doiUnresolved"
+msgstr "發布一天後，DOI {$doi} 仍無法解析。請聯絡 Zenodo 支援。"
+
+msgid "plugins.generic.psgZenodo.task.retraction"
+msgstr "文章已撤稿。Zenodo 沒有「撤稿」狀態：更新記錄時會加上撤稿說明。如果記錄本身也要撤下，請聯絡 Zenodo 支援。"
+
+msgid "plugins.generic.psgZenodo.task.articleDeleted"
+msgstr "文章已在 OJS 刪除。Zenodo 記錄（{$doi}）保持原狀。"
+
+msgid "plugins.generic.psgZenodo.task.communityDeclined"
+msgstr "社群 {$community} 拒絕收錄這筆記錄。DOI 不受影響。"
+
+msgid "plugins.generic.psgZenodo.error.zenodo"
+msgstr "Zenodo：{$message}"
+
+msgid "plugins.generic.psgZenodo.error.forbidden"
+msgstr "你沒有執行這項操作的權限。"
+
+msgid "plugins.generic.psgZenodo.error.notFound"
+msgstr "在這本期刊中找不到。"
+
+msgid "plugins.generic.psgZenodo.error.notActive"
+msgstr "這本期刊尚未啟用本外掛，請見「設定」。"
+
+msgid "plugins.generic.psgZenodo.error.notRouted"
+msgstr "依目前政策，這篇文章不使用 Zenodo DOI。"
+
+msgid "plugins.generic.psgZenodo.error.actionNotPossible"
+msgstr "目前狀態無法執行這項操作。請重新載入頁面查看狀態。"
+
+msgid "plugins.generic.psgZenodo.error.confirmNeeded"
+msgstr "這項操作無法復原，必須確認。"
+
+msgid "plugins.generic.psgZenodo.error.confirmPath"
+msgstr "請輸入期刊路徑以確認。"
+
+msgid "plugins.generic.psgZenodo.error.gateClosed"
+msgstr "尚未符合正式環境的所有條件。"
+
+msgid "plugins.generic.psgZenodo.error.invalidToken"
+msgstr "這不像是 Zenodo 權杖。"
+
+msgid "plugins.generic.psgZenodo.error.noAppKey"
+msgstr "config.inc.php 沒有 app_key，無法安全保存權杖。"
+
+msgid "plugins.generic.psgZenodo.error.invalidValue"
+msgstr "無法使用這個值：{$name}"
+
+msgid "plugins.generic.psgZenodo.error.invalidPolicy"
+msgstr "無法儲存這項政策。"
+
+msgid "plugins.generic.psgZenodo.error.reasonNeeded"
+msgstr "請填寫原因。"
+
+msgid "plugins.generic.psgZenodo.error.channelLocked"
+msgstr "文章已有 DOI {$doi}。請先取消預留；已註冊的 DOI 會保留。"
+
+msgid "plugins.generic.psgZenodo.error.noCommunity"
+msgstr "Zenodo 沒有這個名稱的社群。"
+
+msgid "plugins.generic.psgZenodo.error.noArticles"
+msgstr "沒有選取文章。"
+
+msgid "plugins.generic.psgZenodo.error.tooManyArticles"
+msgstr "最多選取 {$limit} 篇文章。"
+
+msgid "plugins.generic.psgZenodo.error.csv.columns"
+msgstr "檔案必須有 submission_id 和 zenodo_record_id 兩個欄位。"
+
+msgid "plugins.generic.psgZenodo.error.csv.encoding"
+msgstr "檔案必須是 UTF-8 編碼。"
+
+msgid "plugins.generic.psgZenodo.error.csv.tooLong"
+msgstr "檔案列數過多，最多 200 列。"
+
+msgid "plugins.generic.psgZenodo.error.csv.values"
+msgstr "兩個欄位都只能是數字。"
+
+msgid "plugins.generic.psgZenodo.error.notice.type"
+msgstr "請選擇公告類型。"
+
+msgid "plugins.generic.psgZenodo.error.notice.date"
+msgstr "無法辨識日期。"
+
+msgid "plugins.generic.psgZenodo.error.notice.statement"
+msgstr "這類公告必須有給讀者的說明。"
+
+msgid "plugins.generic.psgZenodo.error.notice.noticeArticle"
+msgstr "期刊中沒有這個編號的其他文章。"
+
+msgid "plugins.generic.psgZenodo.error.notice.doi"
+msgstr "這不是 DOI。"
+
+msgid "plugins.generic.psgZenodo.status.not_configured"
+msgstr "未設定"
+
+msgid "plugins.generic.psgZenodo.status.not_eligible"
+msgstr "不適用"
+
+msgid "plugins.generic.psgZenodo.status.pending"
+msgstr "待處理"
+
+msgid "plugins.generic.psgZenodo.status.draft_created"
+msgstr "已建立草稿"
+
+msgid "plugins.generic.psgZenodo.status.doi_reserved"
+msgstr "DOI 已預留"
+
+msgid "plugins.generic.psgZenodo.status.doi_assigned"
+msgstr "DOI 已預留並寫入 OJS"
+
+msgid "plugins.generic.psgZenodo.status.metadata_ready"
+msgstr "元資料就緒"
+
+msgid "plugins.generic.psgZenodo.status.files_ready"
+msgstr "檔案就緒"
+
+msgid "plugins.generic.psgZenodo.status.ready_to_publish"
+msgstr "可以發布"
+
+msgid "plugins.generic.psgZenodo.status.publishing"
+msgstr "發布中"
+
+msgid "plugins.generic.psgZenodo.status.published"
+msgstr "已發布"
+
+msgid "plugins.generic.psgZenodo.status.doi_verification_pending"
+msgstr "已發布，DOI 核驗中"
+
+msgid "plugins.generic.psgZenodo.status.verified"
+msgstr "已發布並核驗"
+
+msgid "plugins.generic.psgZenodo.status.synchronization_required"
+msgstr "需要同步"
+
+msgid "plugins.generic.psgZenodo.status.retry_scheduled"
+msgstr "已安排重試"
+
+msgid "plugins.generic.psgZenodo.status.failed"
+msgstr "失敗"
+
+msgid "plugins.generic.psgZenodo.status.manual_review_required"
+msgstr "需要人工處理"
+
+msgid "plugins.generic.psgZenodo.status.cancelled"
+msgstr "已取消"
+
+msgid "plugins.generic.psgZenodo.status.retracted"
+msgstr "已撤稿"
+
+msgid "plugins.generic.psgZenodo.doiStatus.none"
+msgstr "無"
+
+msgid "plugins.generic.psgZenodo.doiStatus.reserved"
+msgstr "已預留，未註冊"
+
+msgid "plugins.generic.psgZenodo.doiStatus.assigned"
+msgstr "已預留並寫入 OJS，未註冊"
+
+msgid "plugins.generic.psgZenodo.doiStatus.registered"
+msgstr "已註冊"
+
+msgid "plugins.generic.psgZenodo.doiStatus.resolving"
+msgstr "已註冊且可解析"
+
+msgid "plugins.generic.psgZenodo.doiStatus.unresolved"
+msgstr "無法解析"
+
+msgid "plugins.generic.psgZenodo.doiStatus.unknown"
+msgstr "無法查詢"
+
+msgid "plugins.generic.psgZenodo.fileStatus.pending"
+msgstr "未上傳"
+
+msgid "plugins.generic.psgZenodo.fileStatus.uploading"
+msgstr "上傳中"
+
+msgid "plugins.generic.psgZenodo.fileStatus.uploaded"
+msgstr "已上傳"
+
+msgid "plugins.generic.psgZenodo.fileStatus.verified"
+msgstr "已上傳並核對"
+
+msgid "plugins.generic.psgZenodo.fileStatus.mismatch"
+msgstr "與 OJS 不一致"
+
+msgid "plugins.generic.psgZenodo.fileStatus.changed"
+msgstr "OJS 已變更"
+
+msgid "plugins.generic.psgZenodo.fileStatus.blocked"
+msgstr "無法上傳"
+
+msgid "plugins.generic.psgZenodo.recordStatus.none"
+msgstr "無"
+
+msgid "plugins.generic.psgZenodo.recordStatus.draft"
+msgstr "草稿"
+
+msgid "plugins.generic.psgZenodo.recordStatus.in_review"
+msgstr "審核中"
+
+msgid "plugins.generic.psgZenodo.recordStatus.published"
+msgstr "已發布"
+
+msgid "plugins.generic.psgZenodo.recordStatus.missing"
+msgstr "找不到"
+
+msgid "plugins.generic.psgZenodo.recordStatus.deleted"
+msgstr "已刪除"
+
+msgid "plugins.generic.psgZenodo.communityStatus.none"
+msgstr "無"
+
+msgid "plugins.generic.psgZenodo.communityStatus.pending"
+msgstr "尚未提交"
+
+msgid "plugins.generic.psgZenodo.communityStatus.submitted"
+msgstr "等待社群審核"
+
+msgid "plugins.generic.psgZenodo.communityStatus.accepted"
+msgstr "已收錄"
+
+msgid "plugins.generic.psgZenodo.communityStatus.declined"
+msgstr "已拒絕"
+
+msgid "plugins.generic.psgZenodo.communityStatus.cancelled"
+msgstr "已取消"
+
+msgid "plugins.generic.psgZenodo.communityStatus.expired"
+msgstr "已逾期"
+
+msgid "plugins.generic.psgZenodo.communityStatus.failed"
+msgstr "提交失敗"
+
+msgid "plugins.generic.psgZenodo.ojsStatus.unpublished"
+msgstr "OJS 未發表"
+
+msgid "plugins.generic.psgZenodo.ojsStatus.published"
+msgstr "OJS 已發表"
+
+msgid "plugins.generic.psgZenodo.ojsStatus.deleted"
+msgstr "OJS 已刪除"
+
+msgid "plugins.generic.psgZenodo.lifecycle.current"
+msgstr "現行"
+
+msgid "plugins.generic.psgZenodo.lifecycle.corrected"
+msgstr "已更正"
+
+msgid "plugins.generic.psgZenodo.lifecycle.expression_of_concern"
+msgstr "關注聲明"
+
+msgid "plugins.generic.psgZenodo.lifecycle.retracted"
+msgstr "已撤稿"
+
+msgid "plugins.generic.psgZenodo.lifecycle.withdrawn"
+msgstr "已撤回"
+
+msgid "plugins.generic.psgZenodo.provider.crossref"
+msgstr "Crossref"
+
+msgid "plugins.generic.psgZenodo.provider.zenodo"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.provider.zenodo_sandbox"
+msgstr "Zenodo Sandbox（測試）"
+
+msgid "plugins.generic.psgZenodo.provider.other"
+msgstr "其他 DOI"
+
+msgid "plugins.generic.psgZenodo.provider.none"
+msgstr "無 DOI"
+
+msgid "plugins.generic.psgZenodo.route.inherit"
+msgstr "繼承上一層"
+
+msgid "plugins.generic.psgZenodo.route.crossref"
+msgstr "OJS 與 Crossref"
+
+msgid "plugins.generic.psgZenodo.route.zenodo"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.route.existing"
+msgstr "沿用既有 DOI"
+
+msgid "plugins.generic.psgZenodo.route.manual"
+msgstr "人工輸入"
+
+msgid "plugins.generic.psgZenodo.route.none"
+msgstr "不分配 DOI"
+
+msgid "plugins.generic.psgZenodo.mode.inherit"
+msgstr "繼承上一層"
+
+msgid "plugins.generic.psgZenodo.mode.manual"
+msgstr "手動"
+
+msgid "plugins.generic.psgZenodo.mode.assisted"
+msgstr "輔助：由人確認發布"
+
+msgid "plugins.generic.psgZenodo.mode.automatic"
+msgstr "自動"
+
+msgid "plugins.generic.psgZenodo.scope.article"
+msgstr "文章層級設定"
+
+msgid "plugins.generic.psgZenodo.scope.published"
+msgstr "沿用發表當時的政策"
+
+msgid "plugins.generic.psgZenodo.scope.section"
+msgstr "欄目"
+
+msgid "plugins.generic.psgZenodo.scope.journal"
+msgstr "期刊"
+
+msgid "plugins.generic.psgZenodo.scope.group"
+msgstr "出版集團"
+
+msgid "plugins.generic.psgZenodo.scope.default"
+msgstr "OJS 預設"
+
+msgid "plugins.generic.psgZenodo.purpose.primary"
+msgstr "DOI 由 Zenodo 提供"
+
+msgid "plugins.generic.psgZenodo.purpose.supplementary"
+msgstr "補充存儲，文章保留原 DOI"
+
+msgid "plugins.generic.psgZenodo.operation.reserve"
+msgstr "預留 DOI"
+
+msgid "plugins.generic.psgZenodo.operation.prepare"
+msgstr "準備記錄"
+
+msgid "plugins.generic.psgZenodo.operation.publish"
+msgstr "發布記錄"
+
+msgid "plugins.generic.psgZenodo.operation.update"
+msgstr "更新元資料"
+
+msgid "plugins.generic.psgZenodo.operation.verify"
+msgstr "核驗記錄與 DOI"
+
+msgid "plugins.generic.psgZenodo.operation.communities"
+msgstr "社群"
+
+msgid "plugins.generic.psgZenodo.operation.cancel"
+msgstr "取消預留"
+
+msgid "plugins.generic.psgZenodo.operation.match"
+msgstr "匹配既有記錄"
+
+msgid "plugins.generic.psgZenodo.jobStatus.queued"
+msgstr "排隊中"
+
+msgid "plugins.generic.psgZenodo.jobStatus.running"
+msgstr "執行中"
+
+msgid "plugins.generic.psgZenodo.jobStatus.retry_scheduled"
+msgstr "已安排重試"
+
+msgid "plugins.generic.psgZenodo.jobStatus.succeeded"
+msgstr "完成"
+
+msgid "plugins.generic.psgZenodo.jobStatus.failed"
+msgstr "失敗"
+
+msgid "plugins.generic.psgZenodo.jobStatus.dead"
+msgstr "多次重試後停止"
+
+msgid "plugins.generic.psgZenodo.jobStatus.cancelled"
+msgstr "已取消"
+
+msgid "plugins.generic.psgZenodo.action.reserve"
+msgstr "預留 DOI"
+
+msgid "plugins.generic.psgZenodo.action.prepare"
+msgstr "準備記錄"
+
+msgid "plugins.generic.psgZenodo.action.confirmDoi"
+msgstr "我已核對檔案中的 DOI"
+
+msgid "plugins.generic.psgZenodo.action.publish"
+msgstr "在 Zenodo 發布"
+
+msgid "plugins.generic.psgZenodo.action.update"
+msgstr "更新元資料"
+
+msgid "plugins.generic.psgZenodo.action.verify"
+msgstr "立即核驗"
+
+msgid "plugins.generic.psgZenodo.action.communities"
+msgstr "更新社群"
+
+msgid "plugins.generic.psgZenodo.action.cancel"
+msgstr "取消預留"
+
+msgid "plugins.generic.psgZenodo.conflict.twoDois"
+msgstr "這篇文章在 OJS 與 Zenodo 的 DOI 不同。"
+
+msgid "plugins.generic.psgZenodo.conflict.doiAgainstPolicy"
+msgstr "政策是不分配 DOI，但文章已有 DOI。會予以保留。"
+
+msgid "plugins.generic.psgZenodo.conflict.crossrefDoiInZenodoSection"
+msgstr "政策是 Zenodo，但文章已有期刊前綴的 DOI。會予以保留。"
+
+msgid "plugins.generic.psgZenodo.conflict.zenodoDoiInCrossrefSection"
+msgstr "政策是 Crossref，但文章已有 Zenodo DOI。會予以保留，且不會送往 Crossref。"
+
+msgid "plugins.generic.psgZenodo.conflict.galleyDoisEnabled"
+msgstr "OJS 設定為替排版檔案分配 DOI。使用 Zenodo DOI 的文章不會為排版檔案另建 DOI。"
+
+msgid "plugins.generic.psgZenodo.conflict.sandboxDoi"
+msgstr "這是測試 DOI，永遠無法解析，不可留在已發表的文章中。"
+
+msgid "plugins.generic.psgZenodo.gate.versionTested"
+msgstr "本外掛已在這個 OJS 版本測試過"
+
+msgid "plugins.generic.psgZenodo.gate.crossrefGuard"
+msgstr "Zenodo DOI 與 Crossref 隔離生效"
+
+msgid "plugins.generic.psgZenodo.gate.productionToken"
+msgstr "正式環境權杖已通過測試"
+
+msgid "plugins.generic.psgZenodo.gate.policies"
+msgstr "期刊或欄目已設定政策"
+
+msgid "plugins.generic.psgZenodo.gate.sandboxRun"
+msgstr "已在 Sandbox 發布並核驗過一筆記錄"
+
+msgid "plugins.generic.psgZenodo.gate.sandboxAccepted"
+msgstr "管理員已驗收 Sandbox 結果"
+
+msgid "plugins.generic.psgZenodo.connection.ok"
+msgstr "正常"
+
+msgid "plugins.generic.psgZenodo.connection.missing"
+msgstr "沒有權杖"
+
+msgid "plugins.generic.psgZenodo.connection.untested"
+msgstr "未測試"
+
+msgid "plugins.generic.psgZenodo.connection.invalid"
+msgstr "權杖無效"
+
+msgid "plugins.generic.psgZenodo.connection.limited"
+msgstr "權杖權限不足"
+
+msgid "plugins.generic.psgZenodo.connection.unreachable"
+msgstr "無法連線到 Zenodo"
+
+msgid "plugins.generic.psgZenodo.connection.source.environment"
+msgstr "伺服器環境變數"
+
+msgid "plugins.generic.psgZenodo.connection.source.config"
+msgstr "config.inc.php"
+
+msgid "plugins.generic.psgZenodo.connection.source.database"
+msgstr "資料庫（加密）"
+
+msgid "plugins.generic.psgZenodo.connection.can.read"
+msgstr "可讀取"
+
+msgid "plugins.generic.psgZenodo.connection.can.write"
+msgstr "可建立草稿"
+
+msgid "plugins.generic.psgZenodo.connection.can.publish"
+msgstr "可發布"
+
+msgid "plugins.generic.psgZenodo.connection.answer.yes"
+msgstr "是"
+
+msgid "plugins.generic.psgZenodo.connection.answer.no"
+msgstr "否"
+
+msgid "plugins.generic.psgZenodo.connection.answer.unknown"
+msgstr "不發布就無法測試"
+
+msgid "plugins.generic.psgZenodo.environment.sandbox"
+msgstr "Sandbox（測試）"
+
+msgid "plugins.generic.psgZenodo.environment.production"
+msgstr "正式環境"
+
+msgid "plugins.generic.psgZenodo.outcome.success"
+msgstr "成功"
+
+msgid "plugins.generic.psgZenodo.outcome.refused"
+msgstr "拒絕"
+
+msgid "plugins.generic.psgZenodo.outcome.failure"
+msgstr "失敗"
+
+msgid "plugins.generic.psgZenodo.doiCheck.found"
+msgstr "檔案中已找到 DOI"
+
+msgid "plugins.generic.psgZenodo.doiCheck.confirmed"
+msgstr "已由人確認檔案中的 DOI"
+
+msgid "plugins.generic.psgZenodo.doiCheck.not_found"
+msgstr "檔案中找不到 DOI，請檢查 PDF。"
+
+msgid "plugins.generic.psgZenodo.doiCheck.other"
+msgstr "檔案標示的是另一個 Zenodo DOI，請檢查 PDF。"
+
+msgid "plugins.generic.psgZenodo.doiCheck.unknown"
+msgstr "無法讀取檔案文字，請確認檔案標示了 DOI。"
+
+msgid "plugins.generic.psgZenodo.metadata.title"
+msgstr "標題（至少三個字元）"
+
+msgid "plugins.generic.psgZenodo.metadata.creators"
+msgstr "至少一位有姓名的作者"
+
+msgid "plugins.generic.psgZenodo.metadata.publicationDate"
+msgstr "發表日期"
+
+msgid "plugins.generic.psgZenodo.metadata.publisher"
+msgstr "出版者（期刊設定）"
+
+msgid "plugins.generic.psgZenodo.metadata.description"
+msgstr "沒有摘要"
+
+msgid "plugins.generic.psgZenodo.metadata.license"
+msgstr "沒有授權條款"
+
+msgid "plugins.generic.psgZenodo.metadata.issn"
+msgstr "期刊沒有 ISSN"
+
+msgid "plugins.generic.psgZenodo.metadata.orcidUnverified"
+msgstr "未經本人驗證的 ORCID 不會送出"
+
+msgid "plugins.generic.psgZenodo.file.notPublished"
+msgstr "文章尚未發表。"
+
+msgid "plugins.generic.psgZenodo.file.none"
+msgstr "沒有排版檔案。"
+
+msgid "plugins.generic.psgZenodo.file.missing"
+msgstr "伺服器上缺少檔案："
+
+msgid "plugins.generic.psgZenodo.file.empty"
+msgstr "空檔案："
+
+msgid "plugins.generic.psgZenodo.file.contentMismatch"
+msgstr "內容與檔案類型不符："
+
+msgid "plugins.generic.psgZenodo.file.duplicate"
+msgstr "與其他檔案內容相同，已略過："
+
+msgid "plugins.generic.psgZenodo.file.supplementarySkipped"
+msgstr "補充檔案，依期刊設定略過："
+
+msgid "plugins.generic.psgZenodo.file.tooMany"
+msgstr "超過 Zenodo 的上限 100 個檔案。"
+
+msgid "plugins.generic.psgZenodo.file.tooLarge"
+msgstr "超過 Zenodo 的上限 50 GB。"
+
+msgid "plugins.generic.psgZenodo.plan.continue"
+msgstr "繼續準備既有的草稿"
+
+msgid "plugins.generic.psgZenodo.plan.update"
+msgstr "更新元資料"
+
+msgid "plugins.generic.psgZenodo.plan.verify"
+msgstr "核驗記錄、檔案與 DOI"
+
+msgid "plugins.generic.psgZenodo.plan.match"
+msgstr "連結到使用這個 DOI 的 Zenodo 記錄，不會變更該記錄。"
+
+msgid "plugins.generic.psgZenodo.plan.supplementary"
+msgstr "建立沿用文章原 DOI 的補充記錄，不產生新 DOI。"
+
+msgid "plugins.generic.psgZenodo.plan.newDoi"
+msgstr "建立記錄並預留 DOI"
+
+msgid "plugins.generic.psgZenodo.plan.noDoi"
+msgstr "不處理：沒有 DOI，且政策不是 Zenodo"
+
+msgid "plugins.generic.psgZenodo.plan.sandboxDoi"
+msgstr "不處理：文章使用測試 DOI"
+
+msgid "plugins.generic.psgZenodo.plan.unknownArticle"
+msgstr "期刊中沒有這篇文章"
+
+msgid "plugins.generic.psgZenodo.plan.hasRecord"
+msgstr "已經連結"
+
+msgid "plugins.generic.psgZenodo.notice.metadata_correction"
+msgstr "元資料更正"
+
+msgid "plugins.generic.psgZenodo.notice.minor_correction"
+msgstr "輕微更正"
+
+msgid "plugins.generic.psgZenodo.notice.major_correction"
+msgstr "重大更正"
+
+msgid "plugins.generic.psgZenodo.notice.new_version"
+msgstr "新版本"
+
+msgid "plugins.generic.psgZenodo.notice.correction_notice"
+msgstr "更正公告"
+
+msgid "plugins.generic.psgZenodo.notice.retraction_notice"
+msgstr "撤稿公告"
+
+msgid "plugins.generic.psgZenodo.notice.expression_of_concern"
+msgstr "關注聲明"
+
+msgid "plugins.generic.psgZenodo.notice.withdrawal"
+msgstr "撤回"
+
+msgid "plugins.generic.psgZenodo.notice.republication"
+msgstr "重新發表"
+
+msgid "plugins.generic.psgZenodo.notice.withdrawn"
+msgstr "已收回"
+
+msgid "plugins.generic.psgZenodo.setting.active"
+msgstr "在這本期刊使用本外掛"
+
+msgid "plugins.generic.psgZenodo.setting.autoReserve"
+msgstr "自動預留 DOI"
+
+msgid "plugins.generic.psgZenodo.setting.reserveAt"
+msgstr "時機"
+
+msgid "plugins.generic.psgZenodo.setting.reserveAt.accept"
+msgstr "文章錄用時"
+
+msgid "plugins.generic.psgZenodo.setting.reserveAt.production"
+msgstr "文章進入製作階段時"
+
+msgid "plugins.generic.psgZenodo.setting.autoPublish"
+msgstr "模式為「自動」時，自動發布與更新記錄"
+
+msgid "plugins.generic.psgZenodo.setting.autoRetry"
+msgstr "暫時性錯誤後自動重試"
+
+msgid "plugins.generic.psgZenodo.setting.maxAttempts"
+msgstr "最多嘗試次數"
+
+msgid "plugins.generic.psgZenodo.setting.requireDoiCheck"
+msgstr "必須在檔案中找到 DOI，或由人確認後，才可發布"
+
+msgid "plugins.generic.psgZenodo.setting.blockPublishWithoutDoi"
+msgstr "尚未預留 Zenodo DOI 的文章不可在 OJS 發表"
+
+msgid "plugins.generic.psgZenodo.setting.includeSupplementary"
+msgstr "一併存儲補充檔案"
+
+msgid "plugins.generic.psgZenodo.setting.includeJats"
+msgstr "一併存儲 JATS XML"
+
+msgid "plugins.generic.psgZenodo.setting.posiEnabled"
+msgstr "提供 POSI 資料介面"
+
+msgid "plugins.generic.psgZenodo.check.php"
+msgstr "PHP 版本"
+
+msgid "plugins.generic.psgZenodo.check.extensions"
+msgstr "PHP 擴充套件"
+
+msgid "plugins.generic.psgZenodo.check.ojsVersion"
+msgstr "OJS 版本"
+
+msgid "plugins.generic.psgZenodo.check.schema"
+msgstr "資料表"
+
+msgid "plugins.generic.psgZenodo.check.constraints"
+msgstr "記錄一致性"
+
+msgid "plugins.generic.psgZenodo.check.crossrefGuard"
+msgstr "與 Crossref 隔離"
+
+msgid "plugins.generic.psgZenodo.check.appKey"
+msgstr "應用程式金鑰"
+
+msgid "plugins.generic.psgZenodo.check.token"
+msgstr "權杖"
+
+msgid "plugins.generic.psgZenodo.check.apiHost"
+msgstr "Zenodo 伺服器"
+
+msgid "plugins.generic.psgZenodo.check.maintenance"
+msgstr "排程工作，上次執行"
+
+msgid "plugins.generic.psgZenodo.check.queue"
+msgstr "逾時一小時的工作"
+
+msgid "plugins.generic.psgZenodo.check.deadJobs"
+msgstr "已停止重試的工作"
+
+msgid "plugins.generic.psgZenodo.check.pdfText"
+msgstr "PDF 文字擷取"
+
+msgid "plugins.generic.psgZenodo.check.sandboxWriteback"
+msgstr "測試 DOI 不寫入 OJS"
+
+msgid "plugins.generic.psgZenodo.check.result.ok"
+msgstr "正常"
+
+msgid "plugins.generic.psgZenodo.check.result.warning"
+msgstr "注意"
+
+msgid "plugins.generic.psgZenodo.check.result.error"
+msgstr "問題"
+
+msgid "plugins.generic.psgZenodo.check.help.php"
+msgstr "需要 PHP 8.2 以上。"
+
+msgid "plugins.generic.psgZenodo.check.help.extensions"
+msgstr "請安裝這些 PHP 擴充套件。"
+
+msgid "plugins.generic.psgZenodo.check.help.ojsVersion"
+msgstr "本外掛未在這個版本測試。在不支援的版本上，它不會改變 OJS 的任何行為。"
+
+msgid "plugins.generic.psgZenodo.check.help.schema"
+msgstr "請依指南執行升級。"
+
+msgid "plugins.generic.psgZenodo.check.help.constraints"
+msgstr "有兩篇文章共用 DOI，或已發布記錄缺少編號。請見疑難排解指南。"
+
+msgid "plugins.generic.psgZenodo.check.help.crossrefGuard"
+msgstr "解決前請勿使用本外掛：Zenodo DOI 可能會送往 Crossref。"
+
+msgid "plugins.generic.psgZenodo.check.help.appKey"
+msgstr "config.inc.php 沒有 app_key 時，無法把權杖存入資料庫。"
+
+msgid "plugins.generic.psgZenodo.check.help.token"
+msgstr "請在「連線」設定權杖。"
+
+msgid "plugins.generic.psgZenodo.check.help.apiHost"
+msgstr "config.inc.php 把 Sandbox 指向其他伺服器。"
+
+msgid "plugins.generic.psgZenodo.check.help.maintenance"
+msgstr "請設定 OJS 的排程工作；否則重試與核驗不會執行。"
+
+msgid "plugins.generic.psgZenodo.check.help.queue"
+msgstr "OJS 的工作佇列似乎沒有執行。"
+
+msgid "plugins.generic.psgZenodo.check.help.deadJobs"
+msgstr "請查看佇列。"
+
+msgid "plugins.generic.psgZenodo.check.help.pdfText"
+msgstr "請在 config.inc.php 設定 index[application/pdf]，系統才能在 PDF 中找到 DOI。"
+
+msgid "plugins.generic.psgZenodo.check.help.sandboxWriteback"
+msgstr "allow_sandbox_doi_writeback 已開啟。正式網站請關閉。"
+
+msgid "plugins.generic.psgZenodo.ui.title"
+msgstr "Zenodo DOI 與存儲記錄"
+
+msgid "plugins.generic.psgZenodo.ui.panelTitle"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.page.dashboard"
+msgstr "總覽"
+
+msgid "plugins.generic.psgZenodo.ui.page.records"
+msgstr "存儲記錄"
+
+msgid "plugins.generic.psgZenodo.ui.page.history"
+msgstr "歷史文章"
+
+msgid "plugins.generic.psgZenodo.ui.page.queue"
+msgstr "佇列"
+
+msgid "plugins.generic.psgZenodo.ui.page.notices"
+msgstr "更正與撤稿"
+
+msgid "plugins.generic.psgZenodo.ui.page.tasks"
+msgstr "人工任務"
+
+msgid "plugins.generic.psgZenodo.ui.page.routing"
+msgstr "DOI 路由"
+
+msgid "plugins.generic.psgZenodo.ui.page.connections"
+msgstr "連線"
+
+msgid "plugins.generic.psgZenodo.ui.page.settings"
+msgstr "設定"
+
+msgid "plugins.generic.psgZenodo.ui.page.audit"
+msgstr "稽核紀錄"
+
+msgid "plugins.generic.psgZenodo.ui.page.diagnostics"
+msgstr "系統診斷"
+
+msgid "plugins.generic.psgZenodo.ui.environmentBanner.sandbox"
+msgstr "Sandbox：記錄與 DOI 僅供測試，永遠無法解析。"
+
+msgid "plugins.generic.psgZenodo.ui.environmentBanner.production"
+msgstr "正式環境：DOI 為真實註冊，已發布的記錄永久存在。"
+
+msgid "plugins.generic.psgZenodo.ui.sandboxNotice"
+msgstr "Sandbox：這是測試，DOI 並非真實。"
+
+msgid "plugins.generic.psgZenodo.ui.inactiveNotice"
+msgstr "這本期刊尚未啟用本外掛，OJS 照原樣運作。"
+
+msgid "plugins.generic.psgZenodo.ui.count.published"
+msgstr "已發布記錄"
+
+msgid "plugins.generic.psgZenodo.ui.count.reserved"
+msgstr "已預留 DOI"
+
+msgid "plugins.generic.psgZenodo.ui.count.waiting"
+msgstr "待處理工作"
+
+msgid "plugins.generic.psgZenodo.ui.count.failed"
+msgstr "失敗工作"
+
+msgid "plugins.generic.psgZenodo.ui.count.review"
+msgstr "待人工處理"
+
+msgid "plugins.generic.psgZenodo.ui.count.unresolved"
+msgstr "無法解析的 DOI"
+
+msgid "plugins.generic.psgZenodo.ui.count.files"
+msgstr "檔案異常"
+
+msgid "plugins.generic.psgZenodo.ui.count.outdated"
+msgstr "待同步記錄"
+
+msgid "plugins.generic.psgZenodo.ui.connection"
+msgstr "連線"
+
+msgid "plugins.generic.psgZenodo.ui.openTasks"
+msgstr "待辦任務"
+
+msgid "plugins.generic.psgZenodo.ui.noTasks"
+msgstr "沒有任務。"
+
+msgid "plugins.generic.psgZenodo.ui.allTasks"
+msgstr "所有任務"
+
+msgid "plugins.generic.psgZenodo.ui.problems"
+msgstr "異常記錄"
+
+msgid "plugins.generic.psgZenodo.ui.noProblems"
+msgstr "沒有異常記錄。"
+
+msgid "plugins.generic.psgZenodo.ui.state"
+msgstr "狀態"
+
+msgid "plugins.generic.psgZenodo.ui.doiState"
+msgstr "DOI 狀態"
+
+msgid "plugins.generic.psgZenodo.ui.fileState"
+msgstr "檔案狀態"
+
+msgid "plugins.generic.psgZenodo.ui.recordState"
+msgstr "Zenodo 記錄狀態"
+
+msgid "plugins.generic.psgZenodo.ui.ojsState"
+msgstr "OJS 狀態"
+
+msgid "plugins.generic.psgZenodo.ui.communityState"
+msgstr "社群狀態"
+
+msgid "plugins.generic.psgZenodo.ui.lifecycle"
+msgstr "更正與撤稿"
+
+msgid "plugins.generic.psgZenodo.ui.verifiedAt"
+msgstr "最近核驗"
+
+msgid "plugins.generic.psgZenodo.ui.updatedAt"
+msgstr "最近更新"
+
+msgid "plugins.generic.psgZenodo.ui.doi"
+msgstr "DOI"
+
+msgid "plugins.generic.psgZenodo.ui.conceptDoi"
+msgstr "所有版本的 DOI（Concept DOI）"
+
+msgid "plugins.generic.psgZenodo.ui.zenodoRecord"
+msgstr "Zenodo 記錄"
+
+msgid "plugins.generic.psgZenodo.ui.noDoiYet"
+msgstr "尚無"
+
+msgid "plugins.generic.psgZenodo.ui.channel"
+msgstr "DOI 渠道"
+
+msgid "plugins.generic.psgZenodo.ui.changeChannel"
+msgstr "變更這篇文章的設定"
+
+msgid "plugins.generic.psgZenodo.ui.mode"
+msgstr "模式"
+
+msgid "plugins.generic.psgZenodo.ui.reason"
+msgstr "原因"
+
+msgid "plugins.generic.psgZenodo.ui.level"
+msgstr "層級"
+
+msgid "plugins.generic.psgZenodo.ui.result"
+msgstr "結果"
+
+msgid "plugins.generic.psgZenodo.ui.communities"
+msgstr "社群"
+
+msgid "plugins.generic.psgZenodo.ui.communitiesExplained"
+msgstr "填寫 Zenodo 網址中的社群名稱，以逗號分隔。採用最接近文章且有填寫的一層。記錄發布後才會提交給社群，因此社群的決定不影響 DOI。"
+
+msgid "plugins.generic.psgZenodo.ui.routingExplained"
+msgstr "由最接近文章且不是「繼承」的一層決定。文章已有的 DOI 一律保留，這裡的變更也不影響已發表的文章。"
+
+msgid "plugins.generic.psgZenodo.ui.step.reserved"
+msgstr "DOI 已預留"
+
+msgid "plugins.generic.psgZenodo.ui.step.assigned"
+msgstr "DOI 已寫入 OJS"
+
+msgid "plugins.generic.psgZenodo.ui.step.ojsPublished"
+msgstr "文章已在 OJS 發表"
+
+msgid "plugins.generic.psgZenodo.ui.step.recordPublished"
+msgstr "記錄已在 Zenodo 發布"
+
+msgid "plugins.generic.psgZenodo.ui.step.registered"
+msgstr "DOI 已註冊"
+
+msgid "plugins.generic.psgZenodo.ui.step.resolves"
+msgstr "DOI 可解析"
+
+msgid "plugins.generic.psgZenodo.ui.done"
+msgstr "已完成"
+
+msgid "plugins.generic.psgZenodo.ui.notDone"
+msgstr "未完成"
+
+msgid "plugins.generic.psgZenodo.ui.token"
+msgstr "權杖"
+
+msgid "plugins.generic.psgZenodo.ui.replaceToken"
+msgstr "更換權杖"
+
+msgid "plugins.generic.psgZenodo.ui.saveToken"
+msgstr "儲存權杖"
+
+msgid "plugins.generic.psgZenodo.ui.removeToken"
+msgstr "移除權杖"
+
+msgid "plugins.generic.psgZenodo.ui.tokenSaved"
+msgstr "權杖已儲存，接著請測試連線。"
+
+msgid "plugins.generic.psgZenodo.ui.tokenSource"
+msgstr "權杖來源"
+
+msgid "plugins.generic.psgZenodo.ui.fingerprint"
+msgstr "指紋"
+
+msgid "plugins.generic.psgZenodo.ui.groupToken"
+msgstr "供整個集團使用：沒有自己權杖的期刊會使用它"
+
+msgid "plugins.generic.psgZenodo.ui.test"
+msgstr "測試連線"
+
+msgid "plugins.generic.psgZenodo.ui.testExplained"
+msgstr "測試會建立一份空白草稿並立即刪除，不會發布任何內容。"
+
+msgid "plugins.generic.psgZenodo.ui.production"
+msgstr "正式環境"
+
+msgid "plugins.generic.psgZenodo.ui.workingIn"
+msgstr "期刊目前使用："
+
+msgid "plugins.generic.psgZenodo.ui.acceptSandbox"
+msgstr "驗收 Sandbox 結果"
+
+msgid "plugins.generic.psgZenodo.ui.unlock"
+msgstr "切換到正式環境"
+
+msgid "plugins.generic.psgZenodo.ui.lock"
+msgstr "切回 Sandbox"
+
+msgid "plugins.generic.psgZenodo.ui.confirmPath"
+msgstr "輸入期刊路徑以確認"
+
+msgid "plugins.generic.psgZenodo.ui.askAdministrator"
+msgstr "網站管理員現在可以切換到正式環境。"
+
+msgid "plugins.generic.psgZenodo.ui.automation"
+msgstr "自動化"
+
+msgid "plugins.generic.psgZenodo.ui.automationExplained"
+msgstr "這些開關適用整本期刊，且只在欄目模式不是「手動」時生效。"
+
+msgid "plugins.generic.psgZenodo.ui.safeguards"
+msgstr "安全措施"
+
+msgid "plugins.generic.psgZenodo.ui.files"
+msgstr "檔案"
+
+msgid "plugins.generic.psgZenodo.ui.auditors"
+msgstr "稽核人員"
+
+msgid "plugins.generic.psgZenodo.ui.auditorsExplained"
+msgstr "這些群組的成員可以檢視本頁所有內容，但不能變更。"
+
+msgid "plugins.generic.psgZenodo.ui.posiAddress"
+msgstr "資料介面位址："
+
+msgid "plugins.generic.psgZenodo.ui.makePosiKey"
+msgstr "要求金鑰"
+
+msgid "plugins.generic.psgZenodo.ui.replacePosiKey"
+msgstr "產生新金鑰"
+
+msgid "plugins.generic.psgZenodo.ui.removePosiKey"
+msgstr "不要求金鑰"
+
+msgid "plugins.generic.psgZenodo.ui.posiKeyOnce"
+msgstr "請立即複製這把金鑰，之後不會再顯示。POSI 以 X-Posi-Key 標頭傳送："
+
+msgid "plugins.generic.psgZenodo.ui.confirm.removeToken"
+msgstr "在設定新權杖之前，這個環境的工作都會失敗。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.acceptSandbox"
+msgstr "你確認已檢視 Zenodo Sandbox 上的測試記錄，且內容正確。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.unlock"
+msgstr "從現在起 DOI 為真實註冊。已發布的記錄不能刪除，DOI 也不能收回。自動化會先關閉，可在「設定」重新開啟。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.publish"
+msgstr "這會在 Zenodo 發布記錄，並正式註冊 DOI {$doi}。此操作無法復原。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.publishTest"
+msgstr "這會在 Zenodo Sandbox 發布測試記錄。DOI {$doi} 並非真實。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.cancel"
+msgstr "Zenodo 上的草稿會刪除，DOI {$doi} 將永久失效。如果 PDF 已標示這個 DOI，必須更改。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.cancelTest"
+msgstr "Zenodo Sandbox 上的測試草稿會刪除。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.batch"
+msgstr "{$count} 篇文章會加入佇列。只準備草稿，不會發布。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.batchPublish"
+msgstr "{$count} 篇文章會加入佇列，並在 Zenodo 發布記錄。已發布的記錄不能刪除。"
+
+msgid "plugins.generic.psgZenodo.ui.queued"
+msgstr "已加入佇列。"
+
+msgid "plugins.generic.psgZenodo.ui.saved"
+msgstr "已儲存。"
+
+msgid "plugins.generic.psgZenodo.ui.save"
+msgstr "儲存"
+
+msgid "plugins.generic.psgZenodo.ui.cancel"
+msgstr "取消"
+
+msgid "plugins.generic.psgZenodo.ui.close"
+msgstr "關閉"
+
+msgid "plugins.generic.psgZenodo.ui.copy"
+msgstr "複製"
+
+msgid "plugins.generic.psgZenodo.ui.copied"
+msgstr "已複製"
+
+msgid "plugins.generic.psgZenodo.ui.noAnswer"
+msgstr "伺服器沒有有效回應，請再試一次。"
+
+msgid "plugins.generic.psgZenodo.ui.noAnswerShort"
+msgstr "無回應"
+
+msgid "plugins.generic.psgZenodo.ui.all"
+msgstr "全部"
+
+msgid "plugins.generic.psgZenodo.ui.search"
+msgstr "搜尋（標題、DOI 或編號）"
+
+msgid "plugins.generic.psgZenodo.ui.filter"
+msgstr "篩選"
+
+msgid "plugins.generic.psgZenodo.ui.previous"
+msgstr "上一頁"
+
+msgid "plugins.generic.psgZenodo.ui.next"
+msgstr "下一頁"
+
+msgid "plugins.generic.psgZenodo.ui.pages"
+msgstr "頁面"
+
+msgid "plugins.generic.psgZenodo.ui.range"
+msgstr "第 {$from} 至 {$to} 筆，共 {$total} 筆"
+
+msgid "plugins.generic.psgZenodo.ui.actions"
+msgstr "操作"
+
+msgid "plugins.generic.psgZenodo.ui.article"
+msgstr "文章"
+
+msgid "plugins.generic.psgZenodo.ui.articleNumber"
+msgstr "OJS 文章編號"
+
+msgid "plugins.generic.psgZenodo.ui.section"
+msgstr "欄目"
+
+msgid "plugins.generic.psgZenodo.ui.noRecords"
+msgstr "沒有記錄。"
+
+msgid "plugins.generic.psgZenodo.ui.fileName"
+msgstr "檔案"
+
+msgid "plugins.generic.psgZenodo.ui.fileSize"
+msgstr "大小"
+
+msgid "plugins.generic.psgZenodo.ui.remoteChecksum"
+msgstr "Zenodo 校驗值"
+
+msgid "plugins.generic.psgZenodo.ui.versions"
+msgstr "版本"
+
+msgid "plugins.generic.psgZenodo.ui.oneVersion"
+msgstr "單一版本"
+
+msgid "plugins.generic.psgZenodo.ui.manyVersions"
+msgstr "多個版本"
+
+msgid "plugins.generic.psgZenodo.ui.resubmit"
+msgstr "重新提交"
+
+msgid "plugins.generic.psgZenodo.ui.notices"
+msgstr "更正與撤稿"
+
+msgid "plugins.generic.psgZenodo.ui.history"
+msgstr "歷程"
+
+msgid "plugins.generic.psgZenodo.ui.historyExplained"
+msgstr "這本期刊已發表的文章。選取後先看預覽：只說明會做什麼，不會變更任何內容。"
+
+msgid "plugins.generic.psgZenodo.ui.year"
+msgstr "年份"
+
+msgid "plugins.generic.psgZenodo.ui.volume"
+msgstr "卷"
+
+msgid "plugins.generic.psgZenodo.ui.issue"
+msgstr "卷期"
+
+msgid "plugins.generic.psgZenodo.ui.provider"
+msgstr "DOI 類型"
+
+msgid "plugins.generic.psgZenodo.ui.registration"
+msgstr "OJS 中的 DOI 狀態"
+
+msgid "plugins.generic.psgZenodo.ui.registeredInOjs"
+msgstr "已註冊"
+
+msgid "plugins.generic.psgZenodo.ui.notRegisteredInOjs"
+msgstr "未註冊"
+
+msgid "plugins.generic.psgZenodo.ui.deposit"
+msgstr "Zenodo 存儲"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.none"
+msgstr "無"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.draft"
+msgstr "草稿"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.published"
+msgstr "已發布"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.problem"
+msgstr "異常"
+
+msgid "plugins.generic.psgZenodo.ui.datePublished"
+msgstr "發表日期"
+
+msgid "plugins.generic.psgZenodo.ui.exportCsv"
+msgstr "匯出 CSV"
+
+msgid "plugins.generic.psgZenodo.ui.importCsv"
+msgstr "匯入 CSV"
+
+msgid "plugins.generic.psgZenodo.ui.csvExplained"
+msgstr "若要把文章連結到既有的 Zenodo 記錄，請匯入含 submission_id 與 zenodo_record_id 欄位的 CSV。記錄的 DOI 與文章一致時才會連結。"
+
+msgid "plugins.generic.psgZenodo.ui.importPreview"
+msgstr "匯入預覽"
+
+msgid "plugins.generic.psgZenodo.ui.matchCount"
+msgstr "連結 {$count} 篇文章"
+
+msgid "plugins.generic.psgZenodo.ui.pickAll"
+msgstr "選取本頁全部"
+
+msgid "plugins.generic.psgZenodo.ui.noArticles"
+msgstr "找不到文章。"
+
+msgid "plugins.generic.psgZenodo.ui.preview"
+msgstr "預覽（{$count}）"
+
+msgid "plugins.generic.psgZenodo.ui.checkDois"
+msgstr "向 doi.org 查詢 DOI"
+
+msgid "plugins.generic.psgZenodo.ui.dryRun"
+msgstr "預覽：尚未變更任何內容"
+
+msgid "plugins.generic.psgZenodo.ui.dryRunExplained"
+msgstr "{$total} 篇中有 {$count} 篇可以執行。"
+
+msgid "plugins.generic.psgZenodo.ui.whatHappens"
+msgstr "將執行的動作"
+
+msgid "plugins.generic.psgZenodo.ui.remarks"
+msgstr "備註"
+
+msgid "plugins.generic.psgZenodo.ui.runBatch"
+msgstr "開始執行"
+
+msgid "plugins.generic.psgZenodo.ui.runPrepare"
+msgstr "執行，但不發布"
+
+msgid "plugins.generic.psgZenodo.ui.runPublish"
+msgstr "執行並發布"
+
+msgid "plugins.generic.psgZenodo.ui.batchQueued"
+msgstr "{$queued} 篇已加入佇列，略過 {$skipped} 篇。"
+
+msgid "plugins.generic.psgZenodo.ui.jobs.active"
+msgstr "等待或執行中"
+
+msgid "plugins.generic.psgZenodo.ui.jobs.failed"
+msgstr "失敗"
+
+msgid "plugins.generic.psgZenodo.ui.jobs.done"
+msgstr "已結束"
+
+msgid "plugins.generic.psgZenodo.ui.batch"
+msgstr "批次"
+
+msgid "plugins.generic.psgZenodo.ui.retryFailed"
+msgstr "重試所有失敗工作"
+
+msgid "plugins.generic.psgZenodo.ui.retried"
+msgstr "{$count} 項工作已重新加入佇列。"
+
+msgid "plugins.generic.psgZenodo.ui.noJobs"
+msgstr "沒有工作。"
+
+msgid "plugins.generic.psgZenodo.ui.job"
+msgstr "工作"
+
+msgid "plugins.generic.psgZenodo.ui.attempts"
+msgstr "嘗試次數"
+
+msgid "plugins.generic.psgZenodo.ui.retry"
+msgstr "重試"
+
+msgid "plugins.generic.psgZenodo.ui.cancelJob"
+msgstr "取消"
+
+msgid "plugins.generic.psgZenodo.ui.noticesExplained"
+msgstr "更新記錄元資料時，公告會加到 Zenodo 記錄。公告不會刪除：有誤的可以收回，但仍保留在清單。"
+
+msgid "plugins.generic.psgZenodo.ui.addNotice"
+msgstr "新增公告"
+
+msgid "plugins.generic.psgZenodo.ui.noticeType"
+msgstr "類型"
+
+msgid "plugins.generic.psgZenodo.ui.effectiveAt"
+msgstr "日期"
+
+msgid "plugins.generic.psgZenodo.ui.statement"
+msgstr "給讀者的說明"
+
+msgid "plugins.generic.psgZenodo.ui.noticeArticle"
+msgstr "公告本身若是 OJS 文章，填其編號"
+
+msgid "plugins.generic.psgZenodo.ui.noticeDoi"
+msgstr "公告若在他處發表，填其 DOI"
+
+msgid "plugins.generic.psgZenodo.ui.noNotices"
+msgstr "沒有公告。"
+
+msgid "plugins.generic.psgZenodo.ui.withdrawNotice"
+msgstr "收回"
+
+msgid "plugins.generic.psgZenodo.ui.tasksExplained"
+msgstr "Zenodo API 無法處理，或必須由人決定的事項。"
+
+msgid "plugins.generic.psgZenodo.ui.tasks.open"
+msgstr "未完成"
+
+msgid "plugins.generic.psgZenodo.ui.tasks.done"
+msgstr "已完成"
+
+msgid "plugins.generic.psgZenodo.ui.whatWasDone"
+msgstr "處理方式"
+
+msgid "plugins.generic.psgZenodo.ui.closeTask"
+msgstr "結案"
+
+msgid "plugins.generic.psgZenodo.ui.outcome"
+msgstr "結果"
+
+msgid "plugins.generic.psgZenodo.ui.auditAction"
+msgstr "操作"
+
+msgid "plugins.generic.psgZenodo.ui.object"
+msgstr "對象"
+
+msgid "plugins.generic.psgZenodo.ui.time"
+msgstr "時間"
+
+msgid "plugins.generic.psgZenodo.ui.user"
+msgstr "使用者"
+
+msgid "plugins.generic.psgZenodo.ui.system"
+msgstr "系統"
+
+msgid "plugins.generic.psgZenodo.ui.details"
+msgstr "詳細資料"
+
+msgid "plugins.generic.psgZenodo.ui.noEntries"
+msgstr "沒有紀錄。"
+
+msgid "plugins.generic.psgZenodo.ui.check"
+msgstr "檢查項目"

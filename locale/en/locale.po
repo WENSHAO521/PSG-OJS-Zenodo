@@ -1,0 +1,1504 @@
+# English texts of the PSG Zenodo plugin.
+# Copyright (c) 2026 Panorama Scholarly Group Limited
+# Distributed under the GNU GPL v3.
+msgid ""
+msgstr ""
+"Project-Id-Version: PSG-OJS-Zenodo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "plugins.generic.psgZenodo.displayName"
+msgstr "PSG Zenodo integration"
+
+msgid "plugins.generic.psgZenodo.description"
+msgstr "Reserves Zenodo DOIs for articles before typesetting, writes them to OJS, publishes and checks the Zenodo records, and keeps Crossref and Zenodo DOIs apart. Based on PKP's Zenodo plugin."
+
+msgid "plugins.generic.psgZenodo.menu"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.open"
+msgstr "Open"
+
+msgid "plugins.generic.psgZenodo.agencyName"
+msgstr "DataCite (Zenodo)"
+
+msgid "plugins.generic.psgZenodo.doi.protected"
+msgstr "Zenodo has reserved or registered this DOI for the article, so it can not be changed or removed here. A journal manager can give up a reservation on the Zenodo page."
+
+msgid "plugins.generic.psgZenodo.doi.refused.zenodo"
+msgstr "\"{$itemTitle}\" gets its DOI from Zenodo, so no DOI with the journal's prefix was created."
+
+msgid "plugins.generic.psgZenodo.doi.refused.none"
+msgstr "The policy for \"{$itemTitle}\" is to have no DOI, so none was created."
+
+msgid "plugins.generic.psgZenodo.doi.refused.manual"
+msgstr "\"{$itemTitle}\" keeps an existing DOI or one entered by hand, so none was created."
+
+msgid "plugins.generic.psgZenodo.publish.noDoi"
+msgstr "This article is to get its DOI from Zenodo, and none has been reserved yet. Reserve it under \"Zenodo\" in the publication menu so that the PDF can show it."
+
+msgid "plugins.generic.psgZenodo.community.unknown"
+msgstr "Zenodo has no community with this name."
+
+msgid "plugins.generic.psgZenodo.history.metadataUpdated"
+msgstr "The metadata on Zenodo was updated."
+
+msgid "plugins.generic.psgZenodo.history.waitingForDraft"
+msgstr "The answer to creating the draft was lost. Looking for it on Zenodo before anything else is done."
+
+msgid "plugins.generic.psgZenodo.history.doiNotYet"
+msgstr "doi.org does not know the DOI yet. This can take a while after publication."
+
+msgid "plugins.generic.psgZenodo.maintenance.name"
+msgstr "Zenodo: waiting jobs and checks"
+
+msgid "plugins.generic.psgZenodo.maintenance.interrupted"
+msgstr "The job was interrupted. What was done on Zenodo is found out when it runs again."
+
+msgid "plugins.generic.psgZenodo.notice.public.metadata_correction"
+msgstr "Metadata corrected on {$date}"
+
+msgid "plugins.generic.psgZenodo.notice.public.minor_correction"
+msgstr "Correction ({$date})"
+
+msgid "plugins.generic.psgZenodo.notice.public.major_correction"
+msgstr "Major correction ({$date})"
+
+msgid "plugins.generic.psgZenodo.notice.public.new_version"
+msgstr "New version ({$date})"
+
+msgid "plugins.generic.psgZenodo.notice.public.correction_notice"
+msgstr "Correction notice ({$date})"
+
+msgid "plugins.generic.psgZenodo.notice.public.retraction_notice"
+msgstr "RETRACTED: this article was retracted on {$date}"
+
+msgid "plugins.generic.psgZenodo.notice.public.expression_of_concern"
+msgstr "Expression of concern ({$date})"
+
+msgid "plugins.generic.psgZenodo.notice.public.withdrawal"
+msgstr "WITHDRAWN: this article was withdrawn on {$date}"
+
+msgid "plugins.generic.psgZenodo.notice.public.republication"
+msgstr "Republished ({$date})"
+
+msgid "plugins.generic.psgZenodo.review.notRouted"
+msgstr "The policies do not give this article a Zenodo DOI."
+
+msgid "plugins.generic.psgZenodo.review.hasDoi"
+msgstr "The article already has the DOI {$doi}. It gets no other."
+
+msgid "plugins.generic.psgZenodo.review.hasOtherDoi"
+msgstr "The article has the DOI {$doi} in OJS, but Zenodo reserved {$reserved}. Decide which one is right."
+
+msgid "plugins.generic.psgZenodo.review.doiUsedElsewhere"
+msgstr "The DOI {$doi} already belongs to another article in OJS."
+
+msgid "plugins.generic.psgZenodo.review.unexpectedDoi"
+msgstr "Zenodo gave the DOI {$doi}, which does not fit the environment. It was not written to OJS."
+
+msgid "plugins.generic.psgZenodo.review.noDoi"
+msgstr "There is no DOI for this record."
+
+msgid "plugins.generic.psgZenodo.review.doiDiffers"
+msgstr "The record on Zenodo has the DOI {$remote}, but {$doi} was expected."
+
+msgid "plugins.generic.psgZenodo.review.doiNotInOjs"
+msgstr "The article in OJS does not have the DOI {$doi}."
+
+msgid "plugins.generic.psgZenodo.review.doiRegistered"
+msgstr "The DOI {$doi} is registered and can not be taken back."
+
+msgid "plugins.generic.psgZenodo.review.alreadyPublished"
+msgstr "The record is published on Zenodo, so its DOI {$doi} is registered for good."
+
+msgid "plugins.generic.psgZenodo.review.notPublished"
+msgstr "The record has not been published on Zenodo."
+
+msgid "plugins.generic.psgZenodo.review.notPublishedInOjs"
+msgstr "The article has not been published in OJS yet. The Zenodo record follows it."
+
+msgid "plugins.generic.psgZenodo.review.articleDeleted"
+msgstr "The article was deleted in OJS."
+
+msgid "plugins.generic.psgZenodo.review.draftGone"
+msgstr "The draft with the reserved DOI {$doi} is no longer on Zenodo. No other record was made. If the DOI is not in use yet, cancel the reservation and reserve a new one."
+
+msgid "plugins.generic.psgZenodo.review.recordGone"
+msgstr "The published record of {$doi} can not be found on Zenodo. Ask Zenodo support."
+
+msgid "plugins.generic.psgZenodo.review.metadata"
+msgstr "These fields are missing or can not be used: {$fields}"
+
+msgid "plugins.generic.psgZenodo.review.metadataRefused"
+msgstr "Zenodo refused the metadata: {$errors}"
+
+msgid "plugins.generic.psgZenodo.review.publishRefused"
+msgstr "Zenodo refused to publish the record: {$errors}"
+
+msgid "plugins.generic.psgZenodo.review.files"
+msgstr "The files can not be deposited: {$problems}"
+
+msgid "plugins.generic.psgZenodo.review.checksum"
+msgstr "The copy of {$file} on Zenodo differs from the file in OJS."
+
+msgid "plugins.generic.psgZenodo.review.filesDiffer"
+msgstr "These files on Zenodo are not the ones that were deposited: {$files}"
+
+msgid "plugins.generic.psgZenodo.review.foreignFiles"
+msgstr "The draft on Zenodo has files that did not come from OJS: {$files}. Remove them there, or keep them and publish the draft on Zenodo."
+
+msgid "plugins.generic.psgZenodo.review.doiCheck_not_found"
+msgstr "The DOI {$doi} was not found in the galley files. Check the PDF, replace it if needed, then confirm."
+
+msgid "plugins.generic.psgZenodo.review.doiCheck_other"
+msgstr "The galley files show another Zenodo DOI and not {$doi}. Check the PDF, replace it if needed, then confirm."
+
+msgid "plugins.generic.psgZenodo.review.doiCheck_unknown"
+msgstr "The text of the galley files could not be read, so please check yourself that they show the DOI {$doi}, then confirm."
+
+msgid "plugins.generic.psgZenodo.review.noMatch"
+msgstr "No Zenodo record with the DOI {$doi} was found."
+
+msgid "plugins.generic.psgZenodo.review.matchHasOtherDoi"
+msgstr "The Zenodo record has the DOI {$remote}, and the article has {$doi}. They were not connected."
+
+msgid "plugins.generic.psgZenodo.review.manyMatches"
+msgstr "Several Zenodo records have this DOI: {$records}. Choose one with a CSV file."
+
+msgid "plugins.generic.psgZenodo.task.filesChanged"
+msgstr "The article's files changed after the record was published: {$files}. Files of a published record can not be replaced. Make a new version on Zenodo if readers need the new files."
+
+msgid "plugins.generic.psgZenodo.task.unpublishedInOjs"
+msgstr "The article is no longer published in OJS, but its Zenodo record is public and stays so. Decide whether readers need a notice."
+
+msgid "plugins.generic.psgZenodo.task.doiUnresolved"
+msgstr "The DOI {$doi} still does not lead anywhere a day after publication. Ask Zenodo support."
+
+msgid "plugins.generic.psgZenodo.task.retraction"
+msgstr "The article was retracted. Zenodo has no retracted state: the statement is added to the record when it is updated. If the record itself should be withdrawn, ask Zenodo support."
+
+msgid "plugins.generic.psgZenodo.task.articleDeleted"
+msgstr "The article was deleted in OJS. Its Zenodo record ({$doi}) was left as it is."
+
+msgid "plugins.generic.psgZenodo.task.communityDeclined"
+msgstr "The community {$community} declined the record. The DOI is not affected."
+
+msgid "plugins.generic.psgZenodo.error.zenodo"
+msgstr "Zenodo: {$message}"
+
+msgid "plugins.generic.psgZenodo.error.forbidden"
+msgstr "You do not have the rights for this."
+
+msgid "plugins.generic.psgZenodo.error.notFound"
+msgstr "Not found in this journal."
+
+msgid "plugins.generic.psgZenodo.error.notActive"
+msgstr "The journal has not turned the plugin on. See Settings."
+
+msgid "plugins.generic.psgZenodo.error.notRouted"
+msgstr "The policies do not give this article a Zenodo DOI."
+
+msgid "plugins.generic.psgZenodo.error.actionNotPossible"
+msgstr "This is not possible in the present state. Load the page again to see it."
+
+msgid "plugins.generic.psgZenodo.error.confirmNeeded"
+msgstr "This can not be undone and has to be confirmed."
+
+msgid "plugins.generic.psgZenodo.error.confirmPath"
+msgstr "Type the journal's path to confirm."
+
+msgid "plugins.generic.psgZenodo.error.gateClosed"
+msgstr "Not all conditions for production are met."
+
+msgid "plugins.generic.psgZenodo.error.invalidToken"
+msgstr "This does not look like a Zenodo token."
+
+msgid "plugins.generic.psgZenodo.error.noAppKey"
+msgstr "config.inc.php has no app_key, so the token can not be stored safely."
+
+msgid "plugins.generic.psgZenodo.error.invalidValue"
+msgstr "This value can not be used: {$name}"
+
+msgid "plugins.generic.psgZenodo.error.invalidPolicy"
+msgstr "This policy can not be saved."
+
+msgid "plugins.generic.psgZenodo.error.reasonNeeded"
+msgstr "Please give a reason."
+
+msgid "plugins.generic.psgZenodo.error.channelLocked"
+msgstr "The article has the DOI {$doi}. Cancel its reservation first; a registered DOI stays."
+
+msgid "plugins.generic.psgZenodo.error.noCommunity"
+msgstr "Zenodo has no community with this name."
+
+msgid "plugins.generic.psgZenodo.error.noArticles"
+msgstr "No articles were chosen."
+
+msgid "plugins.generic.psgZenodo.error.tooManyArticles"
+msgstr "Choose at most {$limit} articles."
+
+msgid "plugins.generic.psgZenodo.error.csv.columns"
+msgstr "The file needs the columns submission_id and zenodo_record_id."
+
+msgid "plugins.generic.psgZenodo.error.csv.encoding"
+msgstr "The file has to be in UTF-8."
+
+msgid "plugins.generic.psgZenodo.error.csv.tooLong"
+msgstr "The file has too many rows. Use at most 200."
+
+msgid "plugins.generic.psgZenodo.error.csv.values"
+msgstr "Both columns may have numbers only."
+
+msgid "plugins.generic.psgZenodo.error.notice.type"
+msgstr "Choose what kind of notice it is."
+
+msgid "plugins.generic.psgZenodo.error.notice.date"
+msgstr "The date can not be read."
+
+msgid "plugins.generic.psgZenodo.error.notice.statement"
+msgstr "This kind of notice needs a statement for the readers."
+
+msgid "plugins.generic.psgZenodo.error.notice.noticeArticle"
+msgstr "There is no other article with this number in the journal."
+
+msgid "plugins.generic.psgZenodo.error.notice.doi"
+msgstr "This is not a DOI."
+
+msgid "plugins.generic.psgZenodo.status.not_configured"
+msgstr "Not configured"
+
+msgid "plugins.generic.psgZenodo.status.not_eligible"
+msgstr "Not eligible"
+
+msgid "plugins.generic.psgZenodo.status.pending"
+msgstr "Pending"
+
+msgid "plugins.generic.psgZenodo.status.draft_created"
+msgstr "Draft created"
+
+msgid "plugins.generic.psgZenodo.status.doi_reserved"
+msgstr "DOI reserved"
+
+msgid "plugins.generic.psgZenodo.status.doi_assigned"
+msgstr "DOI reserved and in OJS"
+
+msgid "plugins.generic.psgZenodo.status.metadata_ready"
+msgstr "Metadata ready"
+
+msgid "plugins.generic.psgZenodo.status.files_ready"
+msgstr "Files ready"
+
+msgid "plugins.generic.psgZenodo.status.ready_to_publish"
+msgstr "Ready to publish"
+
+msgid "plugins.generic.psgZenodo.status.publishing"
+msgstr "Publishing"
+
+msgid "plugins.generic.psgZenodo.status.published"
+msgstr "Published"
+
+msgid "plugins.generic.psgZenodo.status.doi_verification_pending"
+msgstr "Published, DOI being checked"
+
+msgid "plugins.generic.psgZenodo.status.verified"
+msgstr "Published and checked"
+
+msgid "plugins.generic.psgZenodo.status.synchronization_required"
+msgstr "Update needed"
+
+msgid "plugins.generic.psgZenodo.status.retry_scheduled"
+msgstr "Will be tried again"
+
+msgid "plugins.generic.psgZenodo.status.failed"
+msgstr "Failed"
+
+msgid "plugins.generic.psgZenodo.status.manual_review_required"
+msgstr "Needs a person"
+
+msgid "plugins.generic.psgZenodo.status.cancelled"
+msgstr "Cancelled"
+
+msgid "plugins.generic.psgZenodo.status.retracted"
+msgstr "Retracted"
+
+msgid "plugins.generic.psgZenodo.doiStatus.none"
+msgstr "None"
+
+msgid "plugins.generic.psgZenodo.doiStatus.reserved"
+msgstr "Reserved, not registered"
+
+msgid "plugins.generic.psgZenodo.doiStatus.assigned"
+msgstr "Reserved and in OJS, not registered"
+
+msgid "plugins.generic.psgZenodo.doiStatus.registered"
+msgstr "Registered"
+
+msgid "plugins.generic.psgZenodo.doiStatus.resolving"
+msgstr "Registered and resolving"
+
+msgid "plugins.generic.psgZenodo.doiStatus.unresolved"
+msgstr "Does not resolve"
+
+msgid "plugins.generic.psgZenodo.doiStatus.unknown"
+msgstr "Could not be checked"
+
+msgid "plugins.generic.psgZenodo.fileStatus.pending"
+msgstr "Not uploaded"
+
+msgid "plugins.generic.psgZenodo.fileStatus.uploading"
+msgstr "Uploading"
+
+msgid "plugins.generic.psgZenodo.fileStatus.uploaded"
+msgstr "Uploaded"
+
+msgid "plugins.generic.psgZenodo.fileStatus.verified"
+msgstr "Uploaded and checked"
+
+msgid "plugins.generic.psgZenodo.fileStatus.mismatch"
+msgstr "Differs from OJS"
+
+msgid "plugins.generic.psgZenodo.fileStatus.changed"
+msgstr "Changed in OJS since"
+
+msgid "plugins.generic.psgZenodo.fileStatus.blocked"
+msgstr "Can not be uploaded"
+
+msgid "plugins.generic.psgZenodo.recordStatus.none"
+msgstr "None"
+
+msgid "plugins.generic.psgZenodo.recordStatus.draft"
+msgstr "Draft"
+
+msgid "plugins.generic.psgZenodo.recordStatus.in_review"
+msgstr "In review"
+
+msgid "plugins.generic.psgZenodo.recordStatus.published"
+msgstr "Published"
+
+msgid "plugins.generic.psgZenodo.recordStatus.missing"
+msgstr "Not found"
+
+msgid "plugins.generic.psgZenodo.recordStatus.deleted"
+msgstr "Deleted"
+
+msgid "plugins.generic.psgZenodo.communityStatus.none"
+msgstr "None"
+
+msgid "plugins.generic.psgZenodo.communityStatus.pending"
+msgstr "Not offered yet"
+
+msgid "plugins.generic.psgZenodo.communityStatus.submitted"
+msgstr "Waiting for the community"
+
+msgid "plugins.generic.psgZenodo.communityStatus.accepted"
+msgstr "Accepted"
+
+msgid "plugins.generic.psgZenodo.communityStatus.declined"
+msgstr "Declined"
+
+msgid "plugins.generic.psgZenodo.communityStatus.cancelled"
+msgstr "Cancelled"
+
+msgid "plugins.generic.psgZenodo.communityStatus.expired"
+msgstr "Expired"
+
+msgid "plugins.generic.psgZenodo.communityStatus.failed"
+msgstr "Could not be offered"
+
+msgid "plugins.generic.psgZenodo.ojsStatus.unpublished"
+msgstr "Not published in OJS"
+
+msgid "plugins.generic.psgZenodo.ojsStatus.published"
+msgstr "Published in OJS"
+
+msgid "plugins.generic.psgZenodo.ojsStatus.deleted"
+msgstr "Deleted in OJS"
+
+msgid "plugins.generic.psgZenodo.lifecycle.current"
+msgstr "Current"
+
+msgid "plugins.generic.psgZenodo.lifecycle.corrected"
+msgstr "Corrected"
+
+msgid "plugins.generic.psgZenodo.lifecycle.expression_of_concern"
+msgstr "Expression of concern"
+
+msgid "plugins.generic.psgZenodo.lifecycle.retracted"
+msgstr "Retracted"
+
+msgid "plugins.generic.psgZenodo.lifecycle.withdrawn"
+msgstr "Withdrawn"
+
+msgid "plugins.generic.psgZenodo.provider.crossref"
+msgstr "Crossref"
+
+msgid "plugins.generic.psgZenodo.provider.zenodo"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.provider.zenodo_sandbox"
+msgstr "Zenodo Sandbox (test)"
+
+msgid "plugins.generic.psgZenodo.provider.other"
+msgstr "Another DOI"
+
+msgid "plugins.generic.psgZenodo.provider.none"
+msgstr "No DOI"
+
+msgid "plugins.generic.psgZenodo.route.inherit"
+msgstr "Inherit"
+
+msgid "plugins.generic.psgZenodo.route.crossref"
+msgstr "OJS and Crossref"
+
+msgid "plugins.generic.psgZenodo.route.zenodo"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.route.existing"
+msgstr "Keep the existing DOI"
+
+msgid "plugins.generic.psgZenodo.route.manual"
+msgstr "Entered by hand"
+
+msgid "plugins.generic.psgZenodo.route.none"
+msgstr "No DOI"
+
+msgid "plugins.generic.psgZenodo.mode.inherit"
+msgstr "Inherit"
+
+msgid "plugins.generic.psgZenodo.mode.manual"
+msgstr "Manual"
+
+msgid "plugins.generic.psgZenodo.mode.assisted"
+msgstr "Assisted: a person publishes"
+
+msgid "plugins.generic.psgZenodo.mode.automatic"
+msgstr "Automatic"
+
+msgid "plugins.generic.psgZenodo.scope.article"
+msgstr "set for this article"
+
+msgid "plugins.generic.psgZenodo.scope.published"
+msgstr "as it was when published"
+
+msgid "plugins.generic.psgZenodo.scope.section"
+msgstr "Section"
+
+msgid "plugins.generic.psgZenodo.scope.journal"
+msgstr "Journal"
+
+msgid "plugins.generic.psgZenodo.scope.group"
+msgstr "Publishing group"
+
+msgid "plugins.generic.psgZenodo.scope.default"
+msgstr "OJS default"
+
+msgid "plugins.generic.psgZenodo.purpose.primary"
+msgstr "Zenodo supplies the DOI"
+
+msgid "plugins.generic.psgZenodo.purpose.supplementary"
+msgstr "Additional copy, the article keeps its DOI"
+
+msgid "plugins.generic.psgZenodo.operation.reserve"
+msgstr "Reserve DOI"
+
+msgid "plugins.generic.psgZenodo.operation.prepare"
+msgstr "Prepare record"
+
+msgid "plugins.generic.psgZenodo.operation.publish"
+msgstr "Publish record"
+
+msgid "plugins.generic.psgZenodo.operation.update"
+msgstr "Update metadata"
+
+msgid "plugins.generic.psgZenodo.operation.verify"
+msgstr "Check record and DOI"
+
+msgid "plugins.generic.psgZenodo.operation.communities"
+msgstr "Communities"
+
+msgid "plugins.generic.psgZenodo.operation.cancel"
+msgstr "Cancel reservation"
+
+msgid "plugins.generic.psgZenodo.operation.match"
+msgstr "Match existing record"
+
+msgid "plugins.generic.psgZenodo.jobStatus.queued"
+msgstr "Queued"
+
+msgid "plugins.generic.psgZenodo.jobStatus.running"
+msgstr "Running"
+
+msgid "plugins.generic.psgZenodo.jobStatus.retry_scheduled"
+msgstr "Will be tried again"
+
+msgid "plugins.generic.psgZenodo.jobStatus.succeeded"
+msgstr "Done"
+
+msgid "plugins.generic.psgZenodo.jobStatus.failed"
+msgstr "Failed"
+
+msgid "plugins.generic.psgZenodo.jobStatus.dead"
+msgstr "Given up after several attempts"
+
+msgid "plugins.generic.psgZenodo.jobStatus.cancelled"
+msgstr "Cancelled"
+
+msgid "plugins.generic.psgZenodo.action.reserve"
+msgstr "Reserve DOI"
+
+msgid "plugins.generic.psgZenodo.action.prepare"
+msgstr "Prepare record"
+
+msgid "plugins.generic.psgZenodo.action.confirmDoi"
+msgstr "I checked the DOI in the files"
+
+msgid "plugins.generic.psgZenodo.action.publish"
+msgstr "Publish on Zenodo"
+
+msgid "plugins.generic.psgZenodo.action.update"
+msgstr "Update metadata"
+
+msgid "plugins.generic.psgZenodo.action.verify"
+msgstr "Check now"
+
+msgid "plugins.generic.psgZenodo.action.communities"
+msgstr "Update communities"
+
+msgid "plugins.generic.psgZenodo.action.cancel"
+msgstr "Cancel reservation"
+
+msgid "plugins.generic.psgZenodo.conflict.twoDois"
+msgstr "OJS and Zenodo have different DOIs for this article."
+
+msgid "plugins.generic.psgZenodo.conflict.doiAgainstPolicy"
+msgstr "The policy is to have no DOI, but the article has one. It is kept."
+
+msgid "plugins.generic.psgZenodo.conflict.crossrefDoiInZenodoSection"
+msgstr "The policy is Zenodo, but the article has a DOI with the journal's prefix. It is kept."
+
+msgid "plugins.generic.psgZenodo.conflict.zenodoDoiInCrossrefSection"
+msgstr "The policy is Crossref, but the article has a Zenodo DOI. It is kept and never sent to Crossref."
+
+msgid "plugins.generic.psgZenodo.conflict.galleyDoisEnabled"
+msgstr "OJS is set to give galleys their own DOIs. Articles with a Zenodo DOI get none for their galleys."
+
+msgid "plugins.generic.psgZenodo.conflict.sandboxDoi"
+msgstr "This is a test DOI. It will never resolve and must not stay in a published article."
+
+msgid "plugins.generic.psgZenodo.gate.versionTested"
+msgstr "The plugin was tested with this version of OJS"
+
+msgid "plugins.generic.psgZenodo.gate.crossrefGuard"
+msgstr "Zenodo DOIs are kept away from Crossref"
+
+msgid "plugins.generic.psgZenodo.gate.productionToken"
+msgstr "The production token was tested"
+
+msgid "plugins.generic.psgZenodo.gate.policies"
+msgstr "The journal or a section has a policy"
+
+msgid "plugins.generic.psgZenodo.gate.sandboxRun"
+msgstr "A record was published and checked in the sandbox"
+
+msgid "plugins.generic.psgZenodo.gate.sandboxAccepted"
+msgstr "A manager accepted the results in the sandbox"
+
+msgid "plugins.generic.psgZenodo.connection.ok"
+msgstr "Working"
+
+msgid "plugins.generic.psgZenodo.connection.missing"
+msgstr "No token"
+
+msgid "plugins.generic.psgZenodo.connection.untested"
+msgstr "Not tested"
+
+msgid "plugins.generic.psgZenodo.connection.invalid"
+msgstr "Token refused"
+
+msgid "plugins.generic.psgZenodo.connection.limited"
+msgstr "Token has too few rights"
+
+msgid "plugins.generic.psgZenodo.connection.unreachable"
+msgstr "Zenodo can not be reached"
+
+msgid "plugins.generic.psgZenodo.connection.source.environment"
+msgstr "Server environment"
+
+msgid "plugins.generic.psgZenodo.connection.source.config"
+msgstr "config.inc.php"
+
+msgid "plugins.generic.psgZenodo.connection.source.database"
+msgstr "Database, encrypted"
+
+msgid "plugins.generic.psgZenodo.connection.can.read"
+msgstr "May read"
+
+msgid "plugins.generic.psgZenodo.connection.can.write"
+msgstr "May create drafts"
+
+msgid "plugins.generic.psgZenodo.connection.can.publish"
+msgstr "May publish"
+
+msgid "plugins.generic.psgZenodo.connection.answer.yes"
+msgstr "Yes"
+
+msgid "plugins.generic.psgZenodo.connection.answer.no"
+msgstr "No"
+
+msgid "plugins.generic.psgZenodo.connection.answer.unknown"
+msgstr "Can not be tested without publishing"
+
+msgid "plugins.generic.psgZenodo.environment.sandbox"
+msgstr "Sandbox (test)"
+
+msgid "plugins.generic.psgZenodo.environment.production"
+msgstr "Production"
+
+msgid "plugins.generic.psgZenodo.outcome.success"
+msgstr "Done"
+
+msgid "plugins.generic.psgZenodo.outcome.refused"
+msgstr "Refused"
+
+msgid "plugins.generic.psgZenodo.outcome.failure"
+msgstr "Failed"
+
+msgid "plugins.generic.psgZenodo.doiCheck.found"
+msgstr "DOI found in the files"
+
+msgid "plugins.generic.psgZenodo.doiCheck.confirmed"
+msgstr "DOI in the files confirmed by a person"
+
+msgid "plugins.generic.psgZenodo.doiCheck.not_found"
+msgstr "The DOI was not found in the files. Please check the PDF."
+
+msgid "plugins.generic.psgZenodo.doiCheck.other"
+msgstr "The files show another Zenodo DOI. Please check the PDF."
+
+msgid "plugins.generic.psgZenodo.doiCheck.unknown"
+msgstr "The text of the files could not be read. Please check that they show the DOI."
+
+msgid "plugins.generic.psgZenodo.metadata.title"
+msgstr "Title (at least three characters)"
+
+msgid "plugins.generic.psgZenodo.metadata.creators"
+msgstr "At least one author with a name"
+
+msgid "plugins.generic.psgZenodo.metadata.publicationDate"
+msgstr "Publication date"
+
+msgid "plugins.generic.psgZenodo.metadata.publisher"
+msgstr "Publisher (journal settings)"
+
+msgid "plugins.generic.psgZenodo.metadata.description"
+msgstr "No abstract"
+
+msgid "plugins.generic.psgZenodo.metadata.license"
+msgstr "No license"
+
+msgid "plugins.generic.psgZenodo.metadata.issn"
+msgstr "The journal has no ISSN"
+
+msgid "plugins.generic.psgZenodo.metadata.orcidUnverified"
+msgstr "ORCID iDs that their owners have not confirmed are left out"
+
+msgid "plugins.generic.psgZenodo.file.notPublished"
+msgstr "The article is not published."
+
+msgid "plugins.generic.psgZenodo.file.none"
+msgstr "There is no galley file."
+
+msgid "plugins.generic.psgZenodo.file.missing"
+msgstr "Missing from the server:"
+
+msgid "plugins.generic.psgZenodo.file.empty"
+msgstr "Empty:"
+
+msgid "plugins.generic.psgZenodo.file.contentMismatch"
+msgstr "The content does not fit the file type:"
+
+msgid "plugins.generic.psgZenodo.file.duplicate"
+msgstr "Same content as another file, left out:"
+
+msgid "plugins.generic.psgZenodo.file.supplementarySkipped"
+msgstr "Supplementary file, left out by the journal's settings:"
+
+msgid "plugins.generic.psgZenodo.file.tooMany"
+msgstr "More than 100 files, which is Zenodo's limit."
+
+msgid "plugins.generic.psgZenodo.file.tooLarge"
+msgstr "More than 50 GB, which is Zenodo's limit."
+
+msgid "plugins.generic.psgZenodo.plan.continue"
+msgstr "Prepare the draft that is already there"
+
+msgid "plugins.generic.psgZenodo.plan.update"
+msgstr "Update the metadata"
+
+msgid "plugins.generic.psgZenodo.plan.verify"
+msgstr "Check the record, its files and DOI"
+
+msgid "plugins.generic.psgZenodo.plan.match"
+msgstr "Connect to the Zenodo record that has this DOI. Nothing is changed there."
+
+msgid "plugins.generic.psgZenodo.plan.supplementary"
+msgstr "Create an additional record that keeps the article's DOI. No new DOI."
+
+msgid "plugins.generic.psgZenodo.plan.newDoi"
+msgstr "Create a record and reserve a DOI"
+
+msgid "plugins.generic.psgZenodo.plan.noDoi"
+msgstr "Nothing: no DOI, and the policy is not Zenodo"
+
+msgid "plugins.generic.psgZenodo.plan.sandboxDoi"
+msgstr "Nothing: the article has a test DOI"
+
+msgid "plugins.generic.psgZenodo.plan.unknownArticle"
+msgstr "No such article in this journal"
+
+msgid "plugins.generic.psgZenodo.plan.hasRecord"
+msgstr "Already connected"
+
+msgid "plugins.generic.psgZenodo.notice.metadata_correction"
+msgstr "Metadata correction"
+
+msgid "plugins.generic.psgZenodo.notice.minor_correction"
+msgstr "Minor correction"
+
+msgid "plugins.generic.psgZenodo.notice.major_correction"
+msgstr "Major correction"
+
+msgid "plugins.generic.psgZenodo.notice.new_version"
+msgstr "New version"
+
+msgid "plugins.generic.psgZenodo.notice.correction_notice"
+msgstr "Correction notice"
+
+msgid "plugins.generic.psgZenodo.notice.retraction_notice"
+msgstr "Retraction notice"
+
+msgid "plugins.generic.psgZenodo.notice.expression_of_concern"
+msgstr "Expression of concern"
+
+msgid "plugins.generic.psgZenodo.notice.withdrawal"
+msgstr "Withdrawal"
+
+msgid "plugins.generic.psgZenodo.notice.republication"
+msgstr "Republication"
+
+msgid "plugins.generic.psgZenodo.notice.withdrawn"
+msgstr "taken back"
+
+msgid "plugins.generic.psgZenodo.setting.active"
+msgstr "Use the plugin in this journal"
+
+msgid "plugins.generic.psgZenodo.setting.autoReserve"
+msgstr "Reserve DOIs automatically"
+
+msgid "plugins.generic.psgZenodo.setting.reserveAt"
+msgstr "When"
+
+msgid "plugins.generic.psgZenodo.setting.reserveAt.accept"
+msgstr "When an article is accepted"
+
+msgid "plugins.generic.psgZenodo.setting.reserveAt.production"
+msgstr "When an article goes to production"
+
+msgid "plugins.generic.psgZenodo.setting.autoPublish"
+msgstr "Publish and update records automatically, where the mode is \"Automatic\""
+
+msgid "plugins.generic.psgZenodo.setting.autoRetry"
+msgstr "Try again by itself after temporary errors"
+
+msgid "plugins.generic.psgZenodo.setting.maxAttempts"
+msgstr "Attempts at most"
+
+msgid "plugins.generic.psgZenodo.setting.requireDoiCheck"
+msgstr "Publish only after the DOI was found in the files or a person confirmed it"
+
+msgid "plugins.generic.psgZenodo.setting.blockPublishWithoutDoi"
+msgstr "Do not let an article be published in OJS before its Zenodo DOI is reserved"
+
+msgid "plugins.generic.psgZenodo.setting.includeSupplementary"
+msgstr "Deposit supplementary galleys too"
+
+msgid "plugins.generic.psgZenodo.setting.includeJats"
+msgstr "Deposit the JATS XML too"
+
+msgid "plugins.generic.psgZenodo.setting.posiEnabled"
+msgstr "Offer a feed for POSI"
+
+msgid "plugins.generic.psgZenodo.check.php"
+msgstr "PHP version"
+
+msgid "plugins.generic.psgZenodo.check.extensions"
+msgstr "PHP extensions"
+
+msgid "plugins.generic.psgZenodo.check.ojsVersion"
+msgstr "OJS version"
+
+msgid "plugins.generic.psgZenodo.check.schema"
+msgstr "Database tables"
+
+msgid "plugins.generic.psgZenodo.check.constraints"
+msgstr "Consistency of the records"
+
+msgid "plugins.generic.psgZenodo.check.crossrefGuard"
+msgstr "Separation from Crossref"
+
+msgid "plugins.generic.psgZenodo.check.appKey"
+msgstr "Application key"
+
+msgid "plugins.generic.psgZenodo.check.token"
+msgstr "Token"
+
+msgid "plugins.generic.psgZenodo.check.apiHost"
+msgstr "Zenodo server"
+
+msgid "plugins.generic.psgZenodo.check.maintenance"
+msgstr "Scheduled task, last run"
+
+msgid "plugins.generic.psgZenodo.check.queue"
+msgstr "Jobs overdue by an hour"
+
+msgid "plugins.generic.psgZenodo.check.deadJobs"
+msgstr "Jobs given up"
+
+msgid "plugins.generic.psgZenodo.check.pdfText"
+msgstr "Text of PDF files"
+
+msgid "plugins.generic.psgZenodo.check.sandboxWriteback"
+msgstr "Test DOIs kept out of OJS"
+
+msgid "plugins.generic.psgZenodo.check.result.ok"
+msgstr "Good"
+
+msgid "plugins.generic.psgZenodo.check.result.warning"
+msgstr "Attention"
+
+msgid "plugins.generic.psgZenodo.check.result.error"
+msgstr "Problem"
+
+msgid "plugins.generic.psgZenodo.check.help.php"
+msgstr "PHP 8.2 or later is needed."
+
+msgid "plugins.generic.psgZenodo.check.help.extensions"
+msgstr "Install these PHP extensions."
+
+msgid "plugins.generic.psgZenodo.check.help.ojsVersion"
+msgstr "The plugin was not tested with this version. On an unsupported version it changes nothing in OJS."
+
+msgid "plugins.generic.psgZenodo.check.help.schema"
+msgstr "Run the upgrade described in the guide."
+
+msgid "plugins.generic.psgZenodo.check.help.constraints"
+msgstr "Two articles share a DOI, or a published record has no number. See the troubleshooting guide."
+
+msgid "plugins.generic.psgZenodo.check.help.crossrefGuard"
+msgstr "Do not use the plugin until this is solved: Zenodo DOIs could reach Crossref."
+
+msgid "plugins.generic.psgZenodo.check.help.appKey"
+msgstr "Tokens can not be stored in the database without app_key in config.inc.php."
+
+msgid "plugins.generic.psgZenodo.check.help.token"
+msgstr "Set a token under Connection."
+
+msgid "plugins.generic.psgZenodo.check.help.apiHost"
+msgstr "config.inc.php sends the sandbox to another server."
+
+msgid "plugins.generic.psgZenodo.check.help.maintenance"
+msgstr "Set up OJS's scheduled tasks. Without them, retries and checks do not run."
+
+msgid "plugins.generic.psgZenodo.check.help.queue"
+msgstr "OJS's job queue does not seem to run."
+
+msgid "plugins.generic.psgZenodo.check.help.deadJobs"
+msgstr "See the queue."
+
+msgid "plugins.generic.psgZenodo.check.help.pdfText"
+msgstr "Set index[application/pdf] in config.inc.php, so that the DOI can be found in PDF files."
+
+msgid "plugins.generic.psgZenodo.check.help.sandboxWriteback"
+msgstr "allow_sandbox_doi_writeback is on. Turn it off on a live site."
+
+msgid "plugins.generic.psgZenodo.ui.title"
+msgstr "Zenodo DOIs and records"
+
+msgid "plugins.generic.psgZenodo.ui.panelTitle"
+msgstr "Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.page.dashboard"
+msgstr "Overview"
+
+msgid "plugins.generic.psgZenodo.ui.page.records"
+msgstr "Records"
+
+msgid "plugins.generic.psgZenodo.ui.page.history"
+msgstr "Published articles"
+
+msgid "plugins.generic.psgZenodo.ui.page.queue"
+msgstr "Queue"
+
+msgid "plugins.generic.psgZenodo.ui.page.notices"
+msgstr "Corrections and retractions"
+
+msgid "plugins.generic.psgZenodo.ui.page.tasks"
+msgstr "Tasks"
+
+msgid "plugins.generic.psgZenodo.ui.page.routing"
+msgstr "DOI channels"
+
+msgid "plugins.generic.psgZenodo.ui.page.connections"
+msgstr "Connection"
+
+msgid "plugins.generic.psgZenodo.ui.page.settings"
+msgstr "Settings"
+
+msgid "plugins.generic.psgZenodo.ui.page.audit"
+msgstr "Audit log"
+
+msgid "plugins.generic.psgZenodo.ui.page.diagnostics"
+msgstr "Diagnostics"
+
+msgid "plugins.generic.psgZenodo.ui.environmentBanner.sandbox"
+msgstr "Sandbox: records and DOIs are for tests only and never resolve."
+
+msgid "plugins.generic.psgZenodo.ui.environmentBanner.production"
+msgstr "Production: DOIs are real, and published records are permanent."
+
+msgid "plugins.generic.psgZenodo.ui.sandboxNotice"
+msgstr "Sandbox: this is a test and the DOI is not real."
+
+msgid "plugins.generic.psgZenodo.ui.inactiveNotice"
+msgstr "The plugin is not turned on for this journal. OJS works as without it."
+
+msgid "plugins.generic.psgZenodo.ui.count.published"
+msgstr "Published records"
+
+msgid "plugins.generic.psgZenodo.ui.count.reserved"
+msgstr "Reserved DOIs"
+
+msgid "plugins.generic.psgZenodo.ui.count.waiting"
+msgstr "Jobs waiting"
+
+msgid "plugins.generic.psgZenodo.ui.count.failed"
+msgstr "Jobs failed"
+
+msgid "plugins.generic.psgZenodo.ui.count.review"
+msgstr "Records that need a person"
+
+msgid "plugins.generic.psgZenodo.ui.count.unresolved"
+msgstr "DOIs that do not resolve"
+
+msgid "plugins.generic.psgZenodo.ui.count.files"
+msgstr "Records with file problems"
+
+msgid "plugins.generic.psgZenodo.ui.count.outdated"
+msgstr "Records to update"
+
+msgid "plugins.generic.psgZenodo.ui.connection"
+msgstr "Connection"
+
+msgid "plugins.generic.psgZenodo.ui.openTasks"
+msgstr "Tasks for you"
+
+msgid "plugins.generic.psgZenodo.ui.noTasks"
+msgstr "There are no tasks."
+
+msgid "plugins.generic.psgZenodo.ui.allTasks"
+msgstr "All tasks"
+
+msgid "plugins.generic.psgZenodo.ui.problems"
+msgstr "Records with problems"
+
+msgid "plugins.generic.psgZenodo.ui.noProblems"
+msgstr "No record has a problem."
+
+msgid "plugins.generic.psgZenodo.ui.state"
+msgstr "State"
+
+msgid "plugins.generic.psgZenodo.ui.doiState"
+msgstr "DOI"
+
+msgid "plugins.generic.psgZenodo.ui.fileState"
+msgstr "Files"
+
+msgid "plugins.generic.psgZenodo.ui.recordState"
+msgstr "Zenodo record"
+
+msgid "plugins.generic.psgZenodo.ui.ojsState"
+msgstr "OJS"
+
+msgid "plugins.generic.psgZenodo.ui.communityState"
+msgstr "Communities"
+
+msgid "plugins.generic.psgZenodo.ui.lifecycle"
+msgstr "Corrections"
+
+msgid "plugins.generic.psgZenodo.ui.verifiedAt"
+msgstr "Last checked"
+
+msgid "plugins.generic.psgZenodo.ui.updatedAt"
+msgstr "Changed"
+
+msgid "plugins.generic.psgZenodo.ui.doi"
+msgstr "DOI"
+
+msgid "plugins.generic.psgZenodo.ui.conceptDoi"
+msgstr "DOI for all versions"
+
+msgid "plugins.generic.psgZenodo.ui.zenodoRecord"
+msgstr "Zenodo record"
+
+msgid "plugins.generic.psgZenodo.ui.noDoiYet"
+msgstr "None yet"
+
+msgid "plugins.generic.psgZenodo.ui.channel"
+msgstr "DOI channel"
+
+msgid "plugins.generic.psgZenodo.ui.changeChannel"
+msgstr "Change for this article"
+
+msgid "plugins.generic.psgZenodo.ui.mode"
+msgstr "Mode"
+
+msgid "plugins.generic.psgZenodo.ui.reason"
+msgstr "Reason"
+
+msgid "plugins.generic.psgZenodo.ui.level"
+msgstr "Level"
+
+msgid "plugins.generic.psgZenodo.ui.result"
+msgstr "Result"
+
+msgid "plugins.generic.psgZenodo.ui.communities"
+msgstr "Communities"
+
+msgid "plugins.generic.psgZenodo.ui.communitiesExplained"
+msgstr "Communities by the name in their Zenodo address, separated by commas. The nearest level that names any is used. A record is offered to them after it is published, so their answer never affects the DOI."
+
+msgid "plugins.generic.psgZenodo.ui.routingExplained"
+msgstr "The nearest level that does not inherit decides. A DOI that an article already has is always kept, and changes here do not reach published articles."
+
+msgid "plugins.generic.psgZenodo.ui.step.reserved"
+msgstr "DOI reserved"
+
+msgid "plugins.generic.psgZenodo.ui.step.assigned"
+msgstr "DOI in OJS"
+
+msgid "plugins.generic.psgZenodo.ui.step.ojsPublished"
+msgstr "Article published in OJS"
+
+msgid "plugins.generic.psgZenodo.ui.step.recordPublished"
+msgstr "Record published on Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.step.registered"
+msgstr "DOI registered"
+
+msgid "plugins.generic.psgZenodo.ui.step.resolves"
+msgstr "DOI resolves"
+
+msgid "plugins.generic.psgZenodo.ui.done"
+msgstr "Done"
+
+msgid "plugins.generic.psgZenodo.ui.notDone"
+msgstr "Not done"
+
+msgid "plugins.generic.psgZenodo.ui.token"
+msgstr "Token"
+
+msgid "plugins.generic.psgZenodo.ui.replaceToken"
+msgstr "Replace the token"
+
+msgid "plugins.generic.psgZenodo.ui.saveToken"
+msgstr "Save token"
+
+msgid "plugins.generic.psgZenodo.ui.removeToken"
+msgstr "Remove token"
+
+msgid "plugins.generic.psgZenodo.ui.tokenSaved"
+msgstr "The token was saved. Test the connection next."
+
+msgid "plugins.generic.psgZenodo.ui.tokenSource"
+msgstr "Token from"
+
+msgid "plugins.generic.psgZenodo.ui.fingerprint"
+msgstr "Fingerprint"
+
+msgid "plugins.generic.psgZenodo.ui.groupToken"
+msgstr "For the whole group: used by journals without a token of their own"
+
+msgid "plugins.generic.psgZenodo.ui.test"
+msgstr "Test connection"
+
+msgid "plugins.generic.psgZenodo.ui.testExplained"
+msgstr "The test creates an empty draft and deletes it again. Nothing is published."
+
+msgid "plugins.generic.psgZenodo.ui.production"
+msgstr "Production"
+
+msgid "plugins.generic.psgZenodo.ui.workingIn"
+msgstr "The journal works in:"
+
+msgid "plugins.generic.psgZenodo.ui.acceptSandbox"
+msgstr "Accept the sandbox results"
+
+msgid "plugins.generic.psgZenodo.ui.unlock"
+msgstr "Switch to production"
+
+msgid "plugins.generic.psgZenodo.ui.lock"
+msgstr "Go back to the sandbox"
+
+msgid "plugins.generic.psgZenodo.ui.confirmPath"
+msgstr "Type the journal's path to confirm"
+
+msgid "plugins.generic.psgZenodo.ui.askAdministrator"
+msgstr "A site administrator can now switch to production."
+
+msgid "plugins.generic.psgZenodo.ui.automation"
+msgstr "Automation"
+
+msgid "plugins.generic.psgZenodo.ui.automationExplained"
+msgstr "These switches are for the whole journal. They only have an effect where the mode of a section is not \"Manual\"."
+
+msgid "plugins.generic.psgZenodo.ui.safeguards"
+msgstr "Safeguards"
+
+msgid "plugins.generic.psgZenodo.ui.files"
+msgstr "Files"
+
+msgid "plugins.generic.psgZenodo.ui.auditors"
+msgstr "Auditors"
+
+msgid "plugins.generic.psgZenodo.ui.auditorsExplained"
+msgstr "Members of these groups can see everything on this page and change nothing."
+
+msgid "plugins.generic.psgZenodo.ui.posiAddress"
+msgstr "Address of the feed:"
+
+msgid "plugins.generic.psgZenodo.ui.makePosiKey"
+msgstr "Require a key"
+
+msgid "plugins.generic.psgZenodo.ui.replacePosiKey"
+msgstr "Make a new key"
+
+msgid "plugins.generic.psgZenodo.ui.removePosiKey"
+msgstr "Require no key"
+
+msgid "plugins.generic.psgZenodo.ui.posiKeyOnce"
+msgstr "Copy this key now. It is not shown again. POSI sends it in the header X-Posi-Key:"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.removeToken"
+msgstr "Jobs of this environment will fail until there is another token."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.acceptSandbox"
+msgstr "You confirm that you looked at the test records on Zenodo Sandbox and that they are right."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.unlock"
+msgstr "From now on DOIs are real. A published record can not be deleted, and its DOI can not be taken back. Automation is turned off and can be turned on again in Settings."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.publish"
+msgstr "This publishes the record on Zenodo and registers the DOI {$doi}. It can not be undone."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.publishTest"
+msgstr "This publishes a test record on Zenodo Sandbox. The DOI {$doi} is not real."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.cancel"
+msgstr "The draft on Zenodo is deleted and the DOI {$doi} is lost for good. If a PDF already shows this DOI, it has to be changed."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.cancelTest"
+msgstr "The test draft on Zenodo Sandbox is deleted."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.batch"
+msgstr "{$count} articles are put in the queue. Drafts are prepared and nothing is published."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.batchPublish"
+msgstr "{$count} articles are put in the queue, and their records are published on Zenodo. Published records can not be deleted."
+
+msgid "plugins.generic.psgZenodo.ui.queued"
+msgstr "It is in the queue."
+
+msgid "plugins.generic.psgZenodo.ui.saved"
+msgstr "Saved."
+
+msgid "plugins.generic.psgZenodo.ui.save"
+msgstr "Save"
+
+msgid "plugins.generic.psgZenodo.ui.cancel"
+msgstr "Cancel"
+
+msgid "plugins.generic.psgZenodo.ui.close"
+msgstr "Close"
+
+msgid "plugins.generic.psgZenodo.ui.copy"
+msgstr "Copy"
+
+msgid "plugins.generic.psgZenodo.ui.copied"
+msgstr "Copied"
+
+msgid "plugins.generic.psgZenodo.ui.noAnswer"
+msgstr "The server gave no usable answer. Try again."
+
+msgid "plugins.generic.psgZenodo.ui.noAnswerShort"
+msgstr "no answer"
+
+msgid "plugins.generic.psgZenodo.ui.all"
+msgstr "All"
+
+msgid "plugins.generic.psgZenodo.ui.search"
+msgstr "Search (title, DOI or number)"
+
+msgid "plugins.generic.psgZenodo.ui.filter"
+msgstr "Filter"
+
+msgid "plugins.generic.psgZenodo.ui.previous"
+msgstr "Previous"
+
+msgid "plugins.generic.psgZenodo.ui.next"
+msgstr "Next"
+
+msgid "plugins.generic.psgZenodo.ui.pages"
+msgstr "Pages"
+
+msgid "plugins.generic.psgZenodo.ui.range"
+msgstr "{$from} to {$to} of {$total}"
+
+msgid "plugins.generic.psgZenodo.ui.actions"
+msgstr "Actions"
+
+msgid "plugins.generic.psgZenodo.ui.article"
+msgstr "Article"
+
+msgid "plugins.generic.psgZenodo.ui.articleNumber"
+msgstr "Number of the article in OJS"
+
+msgid "plugins.generic.psgZenodo.ui.section"
+msgstr "Section"
+
+msgid "plugins.generic.psgZenodo.ui.noRecords"
+msgstr "There are no records."
+
+msgid "plugins.generic.psgZenodo.ui.fileName"
+msgstr "File"
+
+msgid "plugins.generic.psgZenodo.ui.fileSize"
+msgstr "Size"
+
+msgid "plugins.generic.psgZenodo.ui.remoteChecksum"
+msgstr "Checksum on Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.versions"
+msgstr "Versions"
+
+msgid "plugins.generic.psgZenodo.ui.oneVersion"
+msgstr "One"
+
+msgid "plugins.generic.psgZenodo.ui.manyVersions"
+msgstr "Several"
+
+msgid "plugins.generic.psgZenodo.ui.resubmit"
+msgstr "Offer again"
+
+msgid "plugins.generic.psgZenodo.ui.notices"
+msgstr "Corrections and retractions"
+
+msgid "plugins.generic.psgZenodo.ui.history"
+msgstr "History"
+
+msgid "plugins.generic.psgZenodo.ui.historyExplained"
+msgstr "Published articles of this journal. Choose some and look at the preview: it says what would be done and changes nothing."
+
+msgid "plugins.generic.psgZenodo.ui.year"
+msgstr "Year"
+
+msgid "plugins.generic.psgZenodo.ui.volume"
+msgstr "Volume"
+
+msgid "plugins.generic.psgZenodo.ui.issue"
+msgstr "Issue"
+
+msgid "plugins.generic.psgZenodo.ui.provider"
+msgstr "DOI from"
+
+msgid "plugins.generic.psgZenodo.ui.registration"
+msgstr "DOI in OJS"
+
+msgid "plugins.generic.psgZenodo.ui.registeredInOjs"
+msgstr "Registered"
+
+msgid "plugins.generic.psgZenodo.ui.notRegisteredInOjs"
+msgstr "Not registered"
+
+msgid "plugins.generic.psgZenodo.ui.deposit"
+msgstr "Zenodo record"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.none"
+msgstr "None"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.draft"
+msgstr "Draft"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.published"
+msgstr "Published"
+
+msgid "plugins.generic.psgZenodo.ui.deposit.problem"
+msgstr "With a problem"
+
+msgid "plugins.generic.psgZenodo.ui.datePublished"
+msgstr "Published"
+
+msgid "plugins.generic.psgZenodo.ui.exportCsv"
+msgstr "Export CSV"
+
+msgid "plugins.generic.psgZenodo.ui.importCsv"
+msgstr "Import CSV"
+
+msgid "plugins.generic.psgZenodo.ui.csvExplained"
+msgstr "To connect articles to records they already have, import a CSV file with the columns submission_id and zenodo_record_id. A record is only connected when it has the article's DOI."
+
+msgid "plugins.generic.psgZenodo.ui.importPreview"
+msgstr "Preview of the import"
+
+msgid "plugins.generic.psgZenodo.ui.matchCount"
+msgstr "Connect {$count} articles"
+
+msgid "plugins.generic.psgZenodo.ui.pickAll"
+msgstr "Choose all on this page"
+
+msgid "plugins.generic.psgZenodo.ui.noArticles"
+msgstr "No articles were found."
+
+msgid "plugins.generic.psgZenodo.ui.preview"
+msgstr "Preview ({$count})"
+
+msgid "plugins.generic.psgZenodo.ui.checkDois"
+msgstr "Check DOIs at doi.org"
+
+msgid "plugins.generic.psgZenodo.ui.dryRun"
+msgstr "Preview: nothing has been changed"
+
+msgid "plugins.generic.psgZenodo.ui.dryRunExplained"
+msgstr "{$count} of {$total} can be done."
+
+msgid "plugins.generic.psgZenodo.ui.whatHappens"
+msgstr "What would be done"
+
+msgid "plugins.generic.psgZenodo.ui.remarks"
+msgstr "Remarks"
+
+msgid "plugins.generic.psgZenodo.ui.runBatch"
+msgstr "Start"
+
+msgid "plugins.generic.psgZenodo.ui.runPrepare"
+msgstr "Start, without publishing"
+
+msgid "plugins.generic.psgZenodo.ui.runPublish"
+msgstr "Start and publish"
+
+msgid "plugins.generic.psgZenodo.ui.batchQueued"
+msgstr "{$queued} in the queue, {$skipped} left out."
+
+msgid "plugins.generic.psgZenodo.ui.jobs.active"
+msgstr "Waiting or running"
+
+msgid "plugins.generic.psgZenodo.ui.jobs.failed"
+msgstr "Failed"
+
+msgid "plugins.generic.psgZenodo.ui.jobs.done"
+msgstr "Finished"
+
+msgid "plugins.generic.psgZenodo.ui.batch"
+msgstr "Batch"
+
+msgid "plugins.generic.psgZenodo.ui.retryFailed"
+msgstr "Try all failed jobs again"
+
+msgid "plugins.generic.psgZenodo.ui.retried"
+msgstr "{$count} jobs are in the queue again."
+
+msgid "plugins.generic.psgZenodo.ui.noJobs"
+msgstr "There are no jobs."
+
+msgid "plugins.generic.psgZenodo.ui.job"
+msgstr "Job"
+
+msgid "plugins.generic.psgZenodo.ui.attempts"
+msgstr "Attempts"
+
+msgid "plugins.generic.psgZenodo.ui.retry"
+msgstr "Try again"
+
+msgid "plugins.generic.psgZenodo.ui.cancelJob"
+msgstr "Cancel"
+
+msgid "plugins.generic.psgZenodo.ui.noticesExplained"
+msgstr "Notices are added to the Zenodo record when its metadata is updated. They are never deleted: a wrong one is taken back and stays in the list."
+
+msgid "plugins.generic.psgZenodo.ui.addNotice"
+msgstr "Add a notice"
+
+msgid "plugins.generic.psgZenodo.ui.noticeType"
+msgstr "Kind"
+
+msgid "plugins.generic.psgZenodo.ui.effectiveAt"
+msgstr "Date"
+
+msgid "plugins.generic.psgZenodo.ui.statement"
+msgstr "Statement for readers"
+
+msgid "plugins.generic.psgZenodo.ui.noticeArticle"
+msgstr "Number of the notice, when it is an article of its own in OJS"
+
+msgid "plugins.generic.psgZenodo.ui.noticeDoi"
+msgstr "DOI of the notice, when it is published elsewhere"
+
+msgid "plugins.generic.psgZenodo.ui.noNotices"
+msgstr "There are no notices."
+
+msgid "plugins.generic.psgZenodo.ui.withdrawNotice"
+msgstr "Take back"
+
+msgid "plugins.generic.psgZenodo.ui.tasksExplained"
+msgstr "Things that Zenodo's API can not do, or that a person has to decide."
+
+msgid "plugins.generic.psgZenodo.ui.tasks.open"
+msgstr "Open"
+
+msgid "plugins.generic.psgZenodo.ui.tasks.done"
+msgstr "Done"
+
+msgid "plugins.generic.psgZenodo.ui.whatWasDone"
+msgstr "What was done"
+
+msgid "plugins.generic.psgZenodo.ui.closeTask"
+msgstr "Close"
+
+msgid "plugins.generic.psgZenodo.ui.outcome"
+msgstr "Outcome"
+
+msgid "plugins.generic.psgZenodo.ui.auditAction"
+msgstr "Action"
+
+msgid "plugins.generic.psgZenodo.ui.object"
+msgstr "Object"
+
+msgid "plugins.generic.psgZenodo.ui.time"
+msgstr "Time"
+
+msgid "plugins.generic.psgZenodo.ui.user"
+msgstr "User"
+
+msgid "plugins.generic.psgZenodo.ui.system"
+msgstr "System"
+
+msgid "plugins.generic.psgZenodo.ui.details"
+msgstr "Details"
+
+msgid "plugins.generic.psgZenodo.ui.noEntries"
+msgstr "There are no entries."
+
+msgid "plugins.generic.psgZenodo.ui.check"
+msgstr "Check"

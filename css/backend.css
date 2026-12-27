@@ -1,0 +1,70 @@
+/**
+ * @file plugins/generic/psgZenodo/css/backend.css
+ *
+ * Copyright (c) 2026 Panorama Scholarly Group Limited
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ */
+.psgZenodo { font-size: 0.875rem; line-height: 1.5; }
+.psgZenodo h2 { font-size: 1.125rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
+.psgZenodo h3 { font-size: 1rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
+.psgZenodo p { margin: 0.5rem 0; max-width: 70ch; }
+.psgZenodo code { font-size: 0.8125rem; overflow-wrap: anywhere; }
+.psgZenodo a { color: #006798; }
+.psgZenodo button:focus-visible, .psgZenodo a:focus-visible { outline: 2px solid #006798; outline-offset: 2px; }
+
+.psgZenodo__environment { border-inline-start: 4px solid #b04d00; background: #fff6ec; padding: 0.5rem 1rem; }
+.psgZenodo__environment--production { border-color: #00603c; background: #eef8f3; }
+.psgZenodo__nav { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid #ddd; margin: 1rem 0; }
+.psgZenodo__nav button { background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; padding: 0.5rem 0.75rem; color: #006798; font-weight: 600; }
+.psgZenodo__nav button[aria-current] { border-color: #006798; color: #222; }
+.psgZenodo__page { background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 1rem 1.25rem 1.5rem; }
+
+.psgZenodo__card { border: 1px solid #ddd; border-radius: 3px; margin: 1rem 0; padding: 0.25rem 1rem 1rem; }
+.psgZenodo__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.psgZenodo__counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.75rem; list-style: none; margin: 1rem 0; padding: 0; }
+.psgZenodo__counts li { border: 1px solid #ddd; border-radius: 3px; padding: 0.75rem; }
+.psgZenodo__counts strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.psgZenodo__count--attention { border-inline-start: 4px solid #b04d00 !important; }
+
+.psgZenodo__facts { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
+.psgZenodo__facts dt { color: #505050; }
+.psgZenodo__facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.psgZenodo__scroll { overflow-x: auto; }
+.psgZenodo__table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; }
+.psgZenodo__table th, .psgZenodo__table td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: start; vertical-align: top; }
+.psgZenodo__table thead th { background: #f5f5f5; white-space: nowrap; }
+.psgZenodo__table th[scope="row"] { font-weight: 600; }
+
+.psgZenodo__state { border: 1px solid #767676; border-radius: 1rem; display: inline-block; font-size: 0.75rem; padding: 0 0.5rem; white-space: nowrap; }
+.psgZenodo__state--good { border-color: #00603c; color: #00603c; }
+.psgZenodo__state--bad { border-color: #b3001b; color: #b3001b; }
+.psgZenodo__state--attention { border-color: #b04d00; color: #8f3f00; }
+
+.psgZenodo__muted { color: #505050; font-size: 0.8125rem; }
+.psgZenodo__error { color: #b3001b; }
+.psgZenodo__notice { background: #fff6ec; border-inline-start: 4px solid #b04d00; padding: 0.5rem 0.75rem; }
+.psgZenodo__link { background: none; border: 0; color: #006798; cursor: pointer; padding: 0; text-align: start; text-decoration: underline; }
+.psgZenodo__copy { background: #fff; border: 1px solid #bbb; border-radius: 3px; cursor: pointer; font-size: 0.75rem; margin-inline-start: 0.5rem; padding: 0 0.5rem; }
+.psgZenodo__doi { overflow-wrap: anywhere; }
+
+.psgZenodo__list { margin: 0.5rem 0; padding-inline-start: 1.25rem; }
+.psgZenodo__list li { margin: 0.375rem 0; }
+.psgZenodo__list--attention { color: #8f3f00; }
+.psgZenodo__steps { list-style: none; margin: 0.75rem 0; padding: 0; }
+.psgZenodo__steps li { color: #505050; padding: 0.125rem 0; }
+.psgZenodo__steps .psgZenodo__step--done { color: #00603c; }
+.psgZenodo__history { font-size: 0.8125rem; list-style: none; margin: 0; max-height: 24rem; overflow-y: auto; padding: 0; }
+.psgZenodo__history li { border-bottom: 1px solid #eee; padding: 0.25rem 0; }
+
+.psgZenodo__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+.psgZenodo__filters { align-items: end; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
+.psgZenodo__filters label, .psgZenodo__form label { display: block; font-weight: 600; }
+.psgZenodo__form label { margin: 0.75rem 0; max-width: 32rem; }
+.psgZenodo__form fieldset { border: 0; margin: 0; padding: 0; }
+.psgZenodo input:not([type="checkbox"]):not([type="file"]), .psgZenodo select, .psgZenodo textarea { background: #fff; border: 1px solid #767676; border-radius: 3px; display: block; font: inherit; font-weight: 400; max-width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem; }
+.psgZenodo__form input:not([type="checkbox"]), .psgZenodo__form select, .psgZenodo__form textarea { width: 100%; }
+.psgZenodo .psgZenodo__check { font-weight: 400; margin: 0.375rem 0; max-width: 70ch; }
+.psgZenodo__inline { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.psgZenodo__pager { align-items: center; display: flex; gap: 0.75rem; justify-content: center; margin: 1rem 0; }
+.psgZenodo .-screenReader { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); }
