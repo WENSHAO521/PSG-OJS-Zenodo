@@ -36,6 +36,7 @@ class PluginApi
 
     public function register(): void
     {
+        // @phpstan-ignore function.alreadyNarrowedType (only true for the OJS it is analysed with: 3.5.0-0 to 3.5.0-3 have no such method)
         if (method_exists(APIRouter::class, 'registerPluginApiControllers')) {
             Hook::add('APIHandler::endpoints::plugin', function (string $hookName, APIRouter $router): bool {
                 $router->registerPluginApiControllers(($this->controllers)());
