@@ -128,6 +128,8 @@ jobs:
           mysql -h 127.0.0.1 -uroot -proot -e 'drop database ojs; create database ojs'
           plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" mysqli
           mkdir -p pictures
+          # Letters for the pictures in Chinese
+          sudo apt-get install -y -q fonts-noto-cjk >/dev/null
           npm --prefix plugin/tests/e2e/ui install --silent --no-package-lock
           PSG_FAKE_STATE=/tmp/fake-zenodo.json php -S 127.0.0.1:8099 plugin/tests/mock/server.php >/tmp/fake.log 2>&1 &
           cd ojs

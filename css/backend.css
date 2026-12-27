@@ -4,7 +4,8 @@
  * Copyright (c) 2026 Panorama Scholarly Group Limited
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  */
-.psgZenodo { font-size: 0.875rem; line-height: 1.5; }
+/* OJS keeps its menu open on a phone. Scrolling sideways is better than one letter to a line. */
+.psgZenodo { font-size: 0.875rem; line-height: 1.5; min-width: 20rem; }
 .psgZenodo h2 { font-size: 1.125rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
 .psgZenodo h3 { font-size: 1rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
 .psgZenodo p { margin: 0.5rem 0; max-width: 70ch; }

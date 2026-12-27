@@ -29,6 +29,7 @@ await tabs.first().waitFor();
 for (let index = 0; index < (await tabs.count()); index++) {
 	await tabs.nth(index).click();
 	await page.waitForTimeout(1200);
+	await page.locator('.psgZenodo').first().screenshot({path: `${folder}/part-${String(index + 1).padStart(2, '0')}.png`});
 	await page.screenshot({path: `${folder}/admin-${String(index + 1).padStart(2, '0')}.png`, fullPage: true});
 	// Nothing may be wider than the page, except tables, which scroll by themselves
 	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -42,6 +43,7 @@ await page.getByRole('link', {name: 'Zenodo', exact: true}).or(page.getByRole('b
 await page.locator('.psgZenodo--panel dl').waitFor();
 await page.getByRole('button', {name: labels.reserve, exact: true}).click();
 await page.getByText(labels.reserved, {exact: true}).first().waitFor({timeout: 30000});
+await page.locator('.psgZenodo--panel').screenshot({path: `${folder}/part-workflow.png`});
 await page.screenshot({path: `${folder}/workflow.png`});
 await page.getByRole('button', {name: labels.cancel, exact: true}).click();
 await page.waitForTimeout(800);
