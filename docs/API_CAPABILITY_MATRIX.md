@@ -6,7 +6,7 @@
 - [InvenioRDM REST API 文件](https://inveniordm.docs.cern.ch/reference/rest_api_index/)
 - 原始碼：`zenodo/zenodo-rdm`（2026-12-18，`5d34445`）、`inveniosoftware/invenio-rdm-records`（2026-12-18）、`invenio-drafts-resources`、`invenio-records-resources`
 
-**限制：審計環境的網路不允許連線 Zenodo，以下全部來自文件與伺服器端原始碼，沒有經過真實請求驗證。** Sandbox 實測後會在最後一欄更新。
+**以下來自文件與伺服器端原始碼。最後一欄寫明哪些已在真正的 Zenodo Sandbox 驗證（從 GitHub Actions 連線），「未」表示還沒有。**
 
 ## 新舊 API
 
@@ -25,30 +25,35 @@
 
 | 需求 | 能否做到 | 端點或依據 | 說明 | 真實驗證 |
 |---|---|---|---|---|
-| 建立草稿 | 可以 | `POST /records` → 201 | 元資料有誤仍會回 201，錯誤放在回應的 `errors`，必須檢查 | 未 |
-| 預留 DOI | 可以 | `POST /records/{id}/draft/pids/doi` → 201 | 已存在時回 400 “A PID already exists for type doi” | 未 |
+| 建立草稿 | 可以 | `POST /records` → 201 | 元資料有誤仍會回 201，錯誤放在回應的 `errors`，必須檢查 | 2026-12-27 Sandbox |
+| 預留 DOI | 可以 | `POST /records/{id}/draft/pids/doi` → 201 | 已存在時回 400 “A PID already exists for type doi” | 2026-12-27 Sandbox（“already exists” 的 400 未遇到） |
 | 發布前 DOI 是否已註冊 | **沒有** | 文件：發布時才註冊 | 介面必須分開顯示「已預留」與「已註冊」 | 未 |
-| 更新草稿保留 DOI | 可以 | `PUT /records/{id}/draft` | 目前原始碼在請求沒有 `pids` 時會保留原值；本專案一律明確帶上，不依賴這一點 | 未 |
+| 更新草稿保留 DOI | 可以 | `PUT /records/{id}/draft` | 目前原始碼在請求沒有 `pids` 時會保留原值；本專案一律明確帶上，不依賴這一點 | 2026-12-27 Sandbox（明確帶上 `pids`） |
 | 使用既有 DOI | 可以 | `pids.doi.provider = external` | 不能是 Zenodo 自己的前綴 | 未 |
-| 檔案上傳 | 可以 | `POST …/files` → `PUT …/content` → `POST …/commit` | 空檔案會被拒絕 | 未 |
+| 檔案上傳 | 可以 | `POST …/files` → `PUT …/content` → `POST …/commit` | 空檔案會被拒絕 | 2026-12-27 Sandbox（小檔） |
 | 斷點續傳 | **不能** | 新 API 的一般傳輸沒有續傳 | 改為安全重試：先列出遠端檔案，只補傳缺少或不符的 | 未 |
-| 遠端 SHA-256 | **不能** | 遠端只提供 `md5:` 校驗和 | 本地記 SHA-256；遠端比對用 MD5 與大小 | 未 |
-| 發布 | 可以 | `POST …/draft/actions/publish` → 202 | 不可逆 | 未 |
-| 查詢自己的草稿 | 可以 | `GET /user/records?q=` | 用於逾時後找回已建立的草稿。索引有延遲 | 未 |
+| 遠端 SHA-256 | **不能** | 遠端只提供 `md5:` 校驗和 | 本地記 SHA-256；遠端比對用 MD5 與大小 | 2026-12-27 Sandbox（MD5 比對成功） |
+| 發布 | 可以 | `POST …/draft/actions/publish` → 202 | 不可逆 | 2026-12-27 Sandbox |
+| 查詢自己的草稿 | 可以 | `GET /user/records?q=` | 用於逾時後找回已建立的草稿。索引有延遲 | 2026-12-27 Sandbox |
 | 冪等鍵 | **不能** | API 沒有這種標頭 | 改用「先查再做」＋唯一標記＋資料庫鎖 | — |
-| 修改已發布元資料 | 可以 | `POST …/draft` → `PUT` → `publish` | 重複呼叫 `POST …/draft` 會取回同一草稿 | 未 |
+| 修改已發布元資料 | 可以 | `POST …/draft` → `PUT` → `publish` | 重複呼叫 `POST …/draft` 會取回同一草稿 | 2026-12-27 Sandbox |
 | 修改已發布檔案 | 原則上不能 | Zenodo 設有發布後 30 天的寬限政策，需另走 `file-modification` | 本專案不自動使用，改用新版本或人工處理 | 未 |
 | 新版本 | 可以，但**僅限 Zenodo DOI** | `POST /records/{id}/versions` | `RDM_ALLOW_EXTERNAL_DOI_VERSIONING = False`：使用外部 DOI（如 Crossref）的記錄不能建立新版本 | 未 |
-| Concept DOI | 可以讀取 | 已發布記錄的 `parent.pids.doi` | 只在 Zenodo DOI 記錄存在 | 未 |
+| Concept DOI | 可以讀取 | 已發布記錄的 `parent.pids.doi` | 只在 Zenodo DOI 記錄存在 | 2026-12-27 Sandbox |
 | 社群送審（草稿） | 可以 | `PUT …/draft/review` → `POST …/actions/submit-review` | 草稿階段**只能送一個社群**；送審未決時不能直接發布 | 未 |
 | 社群加入（已發布） | 可以，可多個 | `POST /records/{id}/communities` | 回傳 `processed`、`errors` | 未 |
 | 社群審核狀態 | 可以 | `GET /requests/{id}` | 草稿送審的 `GET …/draft/review` 據官方外掛記載會回 500 | 未 |
 | 父子社群 | 不假定 | — | 需求已禁止假定 | — |
 | Embargo | 可以 | `access.embargo` | 日期必須在未來 | 未 |
-| 標記撤稿 | **沒有專用欄位** | 詞彙表沒有 “retracted” | 以關聯識別碼＋附加說明呈現，另開人工任務 | — |
+| 標記撤稿 | **沒有專用欄位** | 詞彙表沒有 “retracted” | 以關聯識別碼＋附加說明呈現，另開人工任務 | 2026-12-27 Sandbox（附加說明已寫入） |
 | 更正關聯 | **沒有專用關係類型** | `relation_types.yaml` 沒有 “iscorrectedby” | 以 `isreferencedby`／`references` 關聯，語意寫在說明中 | 未 |
 | 刪除已發布記錄 | API 有，本專案**禁用** | `DELETE /records/{id}/delete` | 程式中沒有這個呼叫 | — |
 | 權杖權限查詢 | **沒有端點** | — | 只能以安全的唯讀請求測試連線；寫入權限要到第一次建立草稿才能確定 | 未 |
+
+## 實測發現
+
+- **回應格式**：`Accept: application/json` 時，Zenodo 的記錄端點回覆舊版格式，沒有 `pids` 與 `parent`，讀不到預留的 DOI。必須要求 `application/vnd.inveniordm.v1+json`。
+- **無效權杖**：Zenodo 把不認得的權杖當成沒有權杖，回覆 403 “Permission denied.”，不是 401。
 
 ## 限制值
 
