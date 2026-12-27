@@ -6,11 +6,12 @@
  * Copyright (c) 2026 Panorama Scholarly Group Limited
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
- * @brief The same way as WorkflowTest, but with the real sandbox.zenodo.org. Needs PSG_ZENODO_SANDBOX_TOKEN. It leaves one published test record there.
+ * @brief The same way as WorkflowTest, but with the real sandbox.zenodo.org. Needs PSG_ZENODO_SANDBOX_TOKEN. It leaves two published test records there.
  */
 
 namespace APP\plugins\generic\psgZenodo\tests\sandbox;
 
+use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\api\ClientFactory;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
@@ -20,7 +21,9 @@ use APP\plugins\generic\psgZenodo\classes\security\TokenVault;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
+use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
+use PKP\context\Context;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 #[CoversNothing]
@@ -146,5 +149,58 @@ class SandboxTest extends ZenodoTestCase
 
         // How the record of an older article is found by its DOI
         $this->assertSame([$record->zenodo_record_id], $this->search(fn () => $client->searchRecords("pids.doi.identifier:\"{$doi}\"")));
+    }
+
+    /** A new version in OJS with a DOI of its own is a new version of the same record. Its draft is given up again. */
+    public function testANewVersionBelongsToTheEarlierRecord(): void
+    {
+        app()->get('context')->edit($this->journal, [Context::SETTING_DOI_VERSIONING => true], Application::get()->getRequest());
+        $this->journal = Application::getContextDAO()->getById($this->journal->getId());
+        $this->routeToZenodo();
+        $submission = $this->createArticle(data: ['title' => ['en' => 'PSG-OJS-Zenodo automated test record (versions)']]);
+        $first = $this->record($submission);
+        $this->finish(Operation::Reserve, $first);
+        $this->addGalley($submission, $this->pdf("https://doi.org/{$first->doi}"));
+        $submission = $this->publishInOjs($submission);
+        $this->finish(Operation::Publish, $first);
+
+        $this->requestInJournal();
+        Repo::publication()->version($submission->getCurrentPublication());
+        $submission = Repo::submission()->get($submission->getId());
+        $latest = $submission->getLatestPublication();
+        $second = app(RecordStore::class)->findOrCreate($submission, $latest, Environment::Sandbox, DepositRecord::PURPOSE_PRIMARY);
+        $this->finish(Operation::Reserve, $second);
+        $this->assertNotSame($first->doi, $second->doi);
+        $this->assertSame($first->zenodo_concept_id, $second->zenodo_concept_id);
+        $this->assertSame($first->doi, Repo::publication()->get($first->publication_id)->getDoi(), 'The first version keeps its DOI');
+        $this->assertSame($second->doi, Repo::publication()->get($latest->getId())->getDoi());
+
+        $this->finish(Operation::Cancel, $second);
+        $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
+        $this->assertSame($first->doi, $client->getRecord($first->zenodo_record_id)['pids']['doi']['identifier'], 'Giving up the second leaves the first as it is');
+    }
+
+    /** An additional record for an article with a DOI of its own. 10.5555 is the prefix for examples. It stays a draft and is deleted. */
+    public function testACopyKeepsTheDoiOfTheArticle(): void
+    {
+        $doi = '10.5555/psg-ojs-zenodo.' . bin2hex(random_bytes(6));
+        $submission = $this->createArticle(data: ['title' => ['en' => 'PSG-OJS-Zenodo automated test copy']]);
+        $doiId = Repo::doi()->add(Repo::doi()->newDataObject(['doi' => $doi, 'contextId' => $this->journal->getId()]));
+        Repo::publication()->edit($submission->getCurrentPublication(), ['doiId' => $doiId]);
+        $submission = Repo::submission()->get($submission->getId());
+        $this->addGalley($submission, $this->pdf("https://doi.org/{$doi}"));
+        $submission = $this->publishInOjs($submission);
+        $record = app(RecordStore::class)->findOrCreate($submission, $submission->getCurrentPublication(), Environment::Sandbox, DepositRecord::PURPOSE_SUPPLEMENTARY);
+        $this->finish(Operation::Prepare, $record);
+
+        $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
+        $draft = $client->getDraft($record->zenodo_draft_id);
+        $this->assertSame([$doi, 'external'], [$draft['pids']['doi']['identifier'], $draft['pids']['doi']['provider']]);
+        $this->assertSame([], $draft['errors'] ?? [], 'Zenodo has nothing against it');
+        $this->assertCount(1, $client->listDraftFiles($record->zenodo_draft_id));
+        $this->assertSame($doi, $this->article($submission)->getDoi());
+
+        $this->finish(Operation::Cancel, $record);
+        $this->assertSame($doi, $this->article($submission)->getDoi(), 'The article keeps its DOI');
     }
 }

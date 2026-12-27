@@ -1,6 +1,6 @@
 name: Zenodo Sandbox
 
-# Started by hand. It publishes one test record on sandbox.zenodo.org, never on zenodo.org.
+# Started by hand. It publishes two test records on sandbox.zenodo.org, never on zenodo.org.
 # The token is the repository secret ZENODO_SANDBOX_TOKEN.
 on:
   workflow_dispatch:
