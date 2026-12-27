@@ -1,8 +1,13 @@
 name: Release
 
-# Started by hand on main. It publishes the version in version.xml, once every test of that commit has passed:
-# builds the package, makes the tag, and takes the text from .github/releases or the changelog.
+# Publishes the version in version.xml by itself, once every test of a commit on main has passed. A version that
+# is published already is left alone, so other changes to main publish nothing.
+# The first release is started by hand ("Run workflow"). That turns the automatic ones on.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,33 +18,50 @@ concurrency: release
 
 jobs:
   release:
+    # "push" keeps out pull requests from copies of this repository whose branch is called main too
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v5
-      - name: Only main, only once, and only with something to say
+        with:
+          ref: ${{ env.SHA }}
+      - name: Is there a new version, and something to say about it?
+        id: new
         run: |
-          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::Releases are made from main"; exit 1; }
           version=$(sed -n 's:.*<release>\(.*\)</release>.*:\1:p' version.xml)
           [[ $version =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "::error::No version in version.xml"; exit 1; }
-          if gh release view "v$version" >/dev/null 2>&1; then echo "::error::v$version is published already"; exit 1; fi
+          published=$(gh release list --exclude-drafts --limit 200 --json tagName --jq '.[].tagName')
+          if grep -qxF "v$version" <<<"$published"; then echo "::notice::v$version is published already"; exit 0; fi
+          if [[ -z $published && $GITHUB_EVENT_NAME != workflow_dispatch ]]; then
+            echo "::notice::Start this workflow by hand for the first release. The next ones are automatic."; exit 0
+          fi
           if [[ -f .github/releases/v$version.md ]]; then
             cp ".github/releases/v$version.md" notes.md
           else
             sed -n "/^## $version/,/^## /{/^## /d;p}" CHANGELOG.md >notes.md
           fi
           [[ -s notes.md ]] || { echo "::error::Nothing about $version in the changelog"; exit 1; }
-          echo "VERSION=$version" >>"$GITHUB_ENV"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
       - name: Every test of this commit has passed
+        if: steps.new.outputs.version
         run: |
-          result=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --branch main --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"')
+          result=$(gh run list --workflow ci.yml --commit "$SHA" --branch main --event push --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"')
           echo "CI: $result"
-          [[ $result == "completed success" ]] || { echo "::error::The tests of this commit have not all passed yet. Try again when CI is green."; exit 1; }
-      - run: tools/package.sh dist
+          [[ $result == "completed success" ]] || { echo "::error::The tests of this commit have not all passed. Try again when CI is green."; exit 1; }
+      - if: steps.new.outputs.version
+        run: tools/package.sh dist
       - name: Publish
+        if: steps.new.outputs.version
+        env:
+          VERSION: ${{ steps.new.outputs.version }}
         run: |
-          # Versions before 1.0 are for tests
           printf '\nSHA-256：`%s`\n' "$(sha256sum dist/*.tar.gz | cut -d" " -f1)" >>notes.md
+          # Versions before 1.0 are for tests
           [[ $VERSION == 0.* ]] && flag=--prerelease || flag=--latest
-          gh release create "v$VERSION" dist/*.tar.gz --target "$GITHUB_SHA" "$flag" --title "PSG-OJS-Zenodo v$VERSION" --notes-file notes.md
+          gh release create "v$VERSION" dist/*.tar.gz --target "$SHA" "$flag" --title "PSG-OJS-Zenodo v$VERSION" --notes-file notes.md
