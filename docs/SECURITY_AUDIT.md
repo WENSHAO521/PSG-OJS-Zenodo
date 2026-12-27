@@ -18,7 +18,7 @@ A1 尚未回報給 PKP。向 PKP 提交任何內容都需要你先同意。
 
 - **權限**：伺服器端檢查，前端隱藏不算權限。期刊 ID 一律取自請求的期刊路徑，不接受參數指定。
 - **CSRF**：寫入類 API 使用 OJS 的 CSRF 檢查。
-- **SSRF**：對外主機固定為 `zenodo.org`、`sandbox.zenodo.org`、`doi.org`、`api.datacite.org`。端點不可在介面修改；測試用覆寫只能寫在伺服器的 `config.inc.php`，而且只對 Sandbox 有效。不跟隨重新導向。
+- **SSRF**：對外主機固定為 `zenodo.org`、`sandbox.zenodo.org`、`doi.org`。端點不可在介面修改；測試用覆寫只能寫在伺服器的 `config.inc.php`，而且只對 Sandbox 有效。不跟隨重新導向。
 - **環境隔離**：權杖、記錄、工作都帶環境欄位。Sandbox DOI 預設**不會**寫入 OJS。
 - **檔案**：只讀取 OJS 檔案服務中、屬於該已發表版本 galley 的檔案。審稿檔、投稿檔、編輯討論檔不在可選範圍。
 - **輸出**：模板與前端都做轉義；記錄與匯出檔經遮蔽器處理。
