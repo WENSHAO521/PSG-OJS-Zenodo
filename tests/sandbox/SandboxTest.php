@@ -14,6 +14,8 @@ namespace APP\plugins\generic\psgZenodo\tests\sandbox;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\api\ClientFactory;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
+use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\security\ConnectionTester;
 use APP\plugins\generic\psgZenodo\classes\security\TokenVault;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
@@ -40,13 +42,23 @@ class SandboxTest extends ZenodoTestCase
     private function finish(Operation $operation, DepositRecord $record): void
     {
         $job = $this->perform($operation, $record);
-        for ($count = 0; $count < 5 && $job->status->value === 'retry_scheduled'; $count++) {
+        // A verification that publishing planned waits for a minute, and is "queued" until then
+        for ($count = 0; $count < 5 && in_array($job->status->value, ['queued', 'retry_scheduled'], true); $count++) {
             sleep(min(30, max(1, (int) now()->diffInSeconds($job->available_at)) + 1));
             $job->fill(['available_at' => now()->subSecond()])->save();
             $job = $this->attempt($job);
         }
         $this->assertSame('succeeded', $job->status->value, "{$operation->value}: {$job->last_error}");
         $record->refresh();
+    }
+
+    /** Zenodo's search is some seconds behind */
+    private function search(callable $search): array
+    {
+        for ($count = 0; $count < 12 && !($found = $search()); $count++) {
+            sleep(5);
+        }
+        return array_map(fn (array $hit) => (string) $hit['id'], $found);
     }
 
     public function testTheToken(): void
@@ -78,6 +90,12 @@ class SandboxTest extends ZenodoTestCase
         $this->finish(Operation::Reserve, $record);
         $this->assertMatchesRegularExpression('#^10\.5072/zenodo\.\d+$#', $record->doi);
         $this->assertSame($record->doi, $this->article($submission)->getDoi());
+
+        // How a draft is found again when Zenodo's answer to its creation got lost
+        $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
+        $query = "metadata.identifiers.identifier:\"{$record->create_marker}\"";
+        $this->assertSame([$record->zenodo_draft_id], $this->search(fn () => $client->searchOwnRecords($query)));
+
         $this->finish(Operation::Cancel, $record);
         $this->assertSame('cancelled', $record->workflow_status->value);
         $this->assertNull($this->article($submission)->getDoi());
@@ -96,6 +114,7 @@ class SandboxTest extends ZenodoTestCase
         $this->addGalley($submission, $this->pdf("https://doi.org/{$doi}"));
         $submission = $this->publishInOjs($submission);
         $this->finish(Operation::Publish, $record);
+        fwrite(STDERR, "\nPublished in the sandbox: https://sandbox.zenodo.org/records/{$record->zenodo_record_id}\n");
         $this->assertSame(['published', 'registered', 'verified'], [$record->record_status->value, $record->doi_status->value, $record->file_status->value]);
         $this->assertSame($doi, $record->doi);
         $this->assertSame($doi, $record->zenodo_version_doi);
@@ -103,11 +122,29 @@ class SandboxTest extends ZenodoTestCase
 
         $this->finish(Operation::Verify, $record);
         $this->assertSame('verified', $record->workflow_status->value);
+
+        // What Zenodo keeps, read back
+        $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
+        $sent = $client->getRecord($record->zenodo_record_id);
+        $author = $sent['metadata']['creators'][0]['person_or_org'];
+        $this->assertSame(['Li', 'Yan'], [$author['family_name'], $author['given_name']]);
+        $this->assertSame('publication-article', $sent['metadata']['resource_type']['id']);
+        $this->assertSame('12-34', $sent['custom_fields']['journal:journal']['pages']);
+
         Repo::publication()->edit($this->article($submission), ['title' => ['en' => 'PSG-OJS-Zenodo automated test record (updated)']]);
         $this->finish(Operation::Update, $record);
         $this->assertSame($doi, $record->doi);
+        $this->assertSame('PSG-OJS-Zenodo automated test record (updated)', $client->getRecord($record->zenodo_record_id)['metadata']['title']);
 
-        // As after a lost database: only the DOI in OJS is left
-        fwrite(STDERR, "\nPublished in the sandbox: https://sandbox.zenodo.org/records/{$record->zenodo_record_id}\n");
+        app(NoticeService::class)->create(Repo::submission()->get($submission->getId()), NoticeType::RetractionNotice, 'This is only a test.', '2026-03-01', null, null, 1);
+        $record->refresh();
+        $this->finish(Operation::Update, $record);
+        $this->assertSame('retracted', $record->workflow_status->value);
+        $retracted = $client->getRecord($record->zenodo_record_id);
+        $this->assertSame($doi, $retracted['pids']['doi']['identifier']);
+        $this->assertStringContainsString('RETRACTED', json_encode($retracted['metadata']));
+
+        // How the record of an older article is found by its DOI
+        $this->assertSame([$record->zenodo_record_id], $this->search(fn () => $client->searchRecords("pids.doi.identifier:\"{$doi}\"")));
     }
 }
