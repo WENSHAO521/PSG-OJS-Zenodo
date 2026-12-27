@@ -11,6 +11,7 @@
 
 namespace APP\plugins\generic\psgZenodo\classes\doi;
 
+use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
@@ -106,6 +107,15 @@ class DoiGuard
     public function isProtected(?Doi $doi): bool
     {
         return $doi !== null && !$this->unlocked && $this->recordOf((string) $doi->getData('doi')) !== null;
+    }
+
+    /**
+     * The DOI in the database that a publication has now, whatever the object in memory says.
+     */
+    public function assignedDoi(int $publicationId): ?Doi
+    {
+        $doiId = DB::table('publications')->where('publication_id', $publicationId)->value('doi_id');
+        return $doiId ? Repo::doi()->get((int) $doiId) : null;
     }
 
     /**

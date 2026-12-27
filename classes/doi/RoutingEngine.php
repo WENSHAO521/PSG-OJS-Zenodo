@@ -87,16 +87,10 @@ class RoutingEngine
      */
     public function policyRoute(Submission $submission, Publication $publication, int $contextId): array
     {
-        foreach ($this->levels($submission, $publication, $contextId) as $level) {
-            if ($level instanceof Policy && $level->doi_route !== DoiRoute::Inherit) {
-                return [$level->doi_route, PolicyScope::from($level->scope)];
-            }
-            if ($level === PolicyScope::Published) {
-                // Published before the plugin kept track of it: later policies do not reach it
-                return [DoiRoute::Crossref, null];
-            }
-        }
-        return [DoiRoute::Crossref, null];
+        $isPublished = (int) $publication->getData('status') === PKPSubmission::STATUS_PUBLISHED;
+        return $this->firstRoute($isPublished
+            ? $this->publishedLevels($submission)
+            : $this->unpublishedLevels($submission, $publication, $contextId));
     }
 
     /**
@@ -106,12 +100,7 @@ class RoutingEngine
      */
     public function sectionRoute(?int $sectionId, int $contextId): array
     {
-        foreach ($this->commonLevels($sectionId, $contextId) as $policy) {
-            if ($policy && $policy->doi_route !== DoiRoute::Inherit) {
-                return [$policy->doi_route, PolicyScope::from($policy->scope)];
-            }
-        }
-        return [DoiRoute::Crossref, null];
+        return $this->firstRoute($this->commonLevels($sectionId, $contextId));
     }
 
     public function mode(Submission $submission, Publication $publication, int $contextId): AutomationMode
@@ -157,22 +146,49 @@ class RoutingEngine
         if ($this->policies->find(PolicyScope::Published, $submission->getId())) {
             return;
         }
-        $context = app()->get('context')->get($contextId);
-        $route = $this->resolve($submission, $publication, $context)->route;
+        // The article is published by now, but the policies of this moment are the ones that count for it
+        $route = $publication->getDoi()
+            ? $this->resolve($submission, $publication, app()->get('context')->get($contextId))->route
+            : $this->firstRoute($this->unpublishedLevels($submission, $publication, $contextId))[0];
         $this->policies->save(PolicyScope::Published, $submission->getId(), $contextId, $route, AutomationMode::Inherit);
     }
 
     /**
-     * @return iterable<Policy|PolicyScope|null>
+     * The first level that does not inherit. When all do, OJS's own way applies.
+     *
+     * @param iterable<?Policy> $levels
+     *
+     * @return array{DoiRoute, ?PolicyScope}
      */
-    private function levels(Submission $submission, Publication $publication, int $contextId): iterable
+    private function firstRoute(iterable $levels): array
+    {
+        foreach ($levels as $policy) {
+            if ($policy && $policy->doi_route !== DoiRoute::Inherit) {
+                return [$policy->doi_route, PolicyScope::from($policy->scope)];
+            }
+        }
+        return [DoiRoute::Crossref, null];
+    }
+
+    /**
+     * For a published article only its own policy and the one it was published with count. The
+     * section and journal may have changed since, or may never have applied to it.
+     *
+     * @return iterable<?Policy>
+     */
+    private function publishedLevels(Submission $submission): iterable
     {
         yield $this->policies->find(PolicyScope::Article, $submission->getId());
-        $published = $this->policies->find(PolicyScope::Published, $submission->getId());
-        yield $published;
-        if (!$published && (int) $publication->getData('status') === PKPSubmission::STATUS_PUBLISHED) {
-            yield PolicyScope::Published;
-        }
+        yield $this->policies->find(PolicyScope::Published, $submission->getId());
+    }
+
+    /**
+     * @return iterable<?Policy>
+     */
+    private function unpublishedLevels(Submission $submission, Publication $publication, int $contextId): iterable
+    {
+        // Set already when this is a new version of a published article
+        yield from $this->publishedLevels($submission);
         yield from $this->commonLevels((int) $publication->getData('sectionId') ?: null, $contextId);
     }
 

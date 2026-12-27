@@ -101,15 +101,21 @@ class AssignmentService
      */
     public function withdraw(DepositRecord $record, Article $article): void
     {
-        $doi = $article->publication->getData('doiObject');
-        if (!$doi || !DoiIdentifier::same($doi->getData('doi'), $record->doi)) {
+        $doi = Repo::doi()->getCollector()
+            ->filterByContextIds([$record->context_id])
+            ->filterByIdentifier($record->doi)
+            ->getMany()
+            ->first();
+        if (!$doi) {
             return;
         }
         if ((int) $doi->getData('status') === Doi::STATUS_REGISTERED) {
             throw new NeedsReview('doiRegistered', ['doi' => $record->doi]);
         }
         $this->guard->unlocked(function () use ($article, $doi) {
-            Repo::publication()->edit($article->publication, ['doiId' => null]);
+            if ((int) $article->publication->getData('doiId') === $doi->getId()) {
+                Repo::publication()->edit($article->publication, ['doiId' => null]);
+            }
             if (!Repo::doi()->isAssigned($doi->getId(), Repo::doi()::TYPE_PUBLICATION)) {
                 Repo::doi()->delete($doi);
             }

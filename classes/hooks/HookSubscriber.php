@@ -82,25 +82,36 @@ class HookSubscriber
         $old = $args[1];
         $params = $args[2];
 
-        if (array_key_exists('doiId', $params) && $old->getData('doiId') && (int) $params['doiId'] !== (int) $old->getData('doiId')) {
-            $doi = $old->getData('doiObject');
-            if (app(DoiGuard::class)->isProtected($doi)) {
-                $new->setData('doiId', $old->getData('doiId'));
-                $new->setData('doiObject', $doi);
-                $this->quietly(fn () => app(AuditLogger::class)->log(
-                    (int) $doi->getData('contextId'),
-                    'doi.change',
-                    'publication',
-                    $old->getId(),
-                    ['doi' => $doi->getData('doi')],
-                    AuditLogger::REFUSED
-                ));
-            }
-        }
+        $this->quietly(fn () => $this->keepDoi($new, $old, $params));
         if (array_diff(array_keys($params), self::IRRELEVANT)) {
             $this->quietly(fn () => app(Autopilot::class)->onEdited($new));
         }
         return Hook::CONTINUE;
+    }
+
+    /**
+     * Two things can take a reserved DOI off its article: someone who removes it, and a request that
+     * read the publication before a job wrote the DOI and saves it afterwards with everything else.
+     */
+    private function keepDoi(Publication $new, Publication $old, array $params): void
+    {
+        $guard = app(DoiGuard::class);
+        $assigned = $guard->assignedDoi($old->getId());
+        if (!$assigned || (int) $new->getData('doiId') === $assigned->getId() || !$guard->isProtected($assigned)) {
+            return;
+        }
+        $new->setData('doiId', $assigned->getId());
+        $new->setData('doiObject', $assigned);
+        if (array_key_exists('doiId', $params)) {
+            app(AuditLogger::class)->log(
+                (int) $assigned->getData('contextId'),
+                'doi.change',
+                'publication',
+                $old->getId(),
+                ['doi' => $assigned->getData('doi')],
+                AuditLogger::REFUSED
+            );
+        }
     }
 
     public function onDelete(string $hookName, array $args): bool
