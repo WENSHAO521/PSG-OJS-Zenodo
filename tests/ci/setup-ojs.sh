@@ -7,6 +7,12 @@ directory=$1 tag=$2 driver=$3
 if [[ ! -d $directory/lib/pkp/lib/vendor ]]; then
 	git clone --quiet --depth 1 --branch "$tag" --recurse-submodules --shallow-submodules https://github.com/pkp/ojs "$directory"
 	composer --working-dir="$directory/lib/pkp" install --no-interaction --no-progress --quiet
+	# OJS downloads its list of languages here, and goes on without a word when that fails
+	for wait in 2 10 30; do
+		[[ -f $directory/lib/pkp/lib/weblateLanguages/languages.json ]] && break
+		sleep "$wait"
+		composer --working-dir="$directory/lib/pkp" run-script post-install-cmd --no-interaction --quiet
+	done
 	for path in plugins/generic/citationStyleLanguage plugins/paymethod/paypal; do
 		composer --working-dir="$directory/$path" install --no-interaction --no-progress --no-dev --quiet
 	done

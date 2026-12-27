@@ -122,14 +122,19 @@ jobs:
           PSG_E2E_URL: http://127.0.0.1:8035
           PSG_SANDBOX_API: http://127.0.0.1:8099/api/
           PHP_CLI_SERVER_WORKERS: '6'
+          PSG_PICTURES: ${{ github.workspace }}/pictures
         run: |
           mysql -h 127.0.0.1 -uroot -proot -e 'drop database ojs; create database ojs'
           plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" mysqli
+          mkdir -p pictures
           npm --prefix plugin/tests/e2e/ui install --silent --no-package-lock
           PSG_FAKE_STATE=/tmp/fake-zenodo.json php -S 127.0.0.1:8099 plugin/tests/mock/server.php >/tmp/fake.log 2>&1 &
           cd ojs
           php -d memory_limit=512M -S 127.0.0.1:8035 -t . >/tmp/web.log 2>&1 &
           sleep 2
           php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pictures, path: pictures/}
       - uses: actions/upload-artifact@v4
         with: {name: package, path: dist/}

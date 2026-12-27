@@ -13,7 +13,9 @@ namespace APP\plugins\generic\psgZenodo\tests\e2e;
 
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
+use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -39,12 +41,16 @@ class UiTest extends ZenodoTestCase
             'policies and settings' => ['settings', 'en'],
             'older articles' => ['history', 'en'],
             'an article in the workflow' => ['workflow', 'en'],
+            'pictures of the pages' => ['pictures', 'en'],
         ];
     }
 
     #[DataProvider('parts')]
     public function testPart(string $part, string $locale): void
     {
+        if ($part === 'pictures' && !getenv('PSG_PICTURES')) {
+            $this->markTestSkipped('PSG_PICTURES is not set');
+        }
         $this->createSection($this->journal, 'News');
         $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Zenodo);
         $draft = $this->createArticle();
@@ -58,6 +64,8 @@ class UiTest extends ZenodoTestCase
         $this->publishInOjs($published);
         Repo::doi()->edit(Repo::doi()->get($doiId), ['status' => \PKP\doi\Doi::STATUS_REGISTERED]);
 
+        app(NoticeService::class)->create($published, NoticeType::CorrectionNotice, 'Table 2 had the wrong unit.', '2026-03-01', null, null, 1);
+
         $argument = json_encode([
             'part' => $part,
             'locale' => $locale,
@@ -68,7 +76,7 @@ class UiTest extends ZenodoTestCase
             'publishedId' => $published->getId(),
             'sectionId' => $this->sectionId,
         ]);
-        exec('timeout 60 node ' . escapeshellarg(__DIR__ . '/ui/run.mjs') . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
+        exec('timeout 60 node ' . escapeshellarg(__DIR__ . '/ui/' . ($part === 'pictures' ? 'pictures.mjs' : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
         $this->assertSame(0, $status, implode("\n", array_slice($output, 0, 40)));
     }
 }
