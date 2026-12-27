@@ -2,19 +2,21 @@
 <!DOCTYPE version SYSTEM "../../../lib/pkp/dtd/pluginVersion.dtd">
 
 <!--
-  * plugins/generic/zenodo/version.xml
+  * plugins/generic/psgZenodo/version.xml
   *
   * Copyright (c) 2025-2026 Simon Fraser University
   * Copyright (c) 2025-2026 John Willinsky
+  * Modifications copyright (c) 2026 Panorama Scholarly Group Limited
   * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
   *
   * Plugin version information.
   -->
 <version>
-	<application>zenodo</application>
+	<application>psgZenodo</application>
 	<type>plugins.generic</type>
-	<release>1.0.0.0</release>
-	<date>2025-10-14</date>
-    <lazy-load>1</lazy-load>
-    <class>ZenodoPlugin</class>
+	<release>0.9.0.0</release>
+	<date>2026-12-27</date>
+	<lazy-load>1</lazy-load>
+	<sitewide>1</sitewide>
+	<class>PsgZenodoPlugin</class>
 </version>
