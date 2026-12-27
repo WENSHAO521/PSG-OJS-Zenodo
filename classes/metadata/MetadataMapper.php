@@ -239,7 +239,7 @@ class MetadataMapper
         return array_map(fn (string $code) => ['id' => $code], array_values(array_unique(array_filter($codes))));
     }
 
-    private function publicationDate(Publication $publication, ?Issue $issue): ?string
+    private function publicationDate(Publication $publication, ?Issue $issue): string
     {
         $date = $publication->getData('datePublished') ?: $issue?->getDatePublished();
         // Zenodo wants a date in every draft. Before publication it is today, and it is sent again on publication.

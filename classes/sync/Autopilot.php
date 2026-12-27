@@ -174,6 +174,7 @@ class Autopilot
         if (!$doi) {
             return null;
         }
+        /** @var ?DepositRecord $record */
         $record = DepositRecord::where('submission_id', $submission->getId())
             ->where('environment', $this->settings->environment((int) $submission->getData('contextId'))->value)
             ->orderByDesc('publication_id')

@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OJS_TAG: 3_5_0-7
+
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: find . -name '*.php' -not -path './tests/e2e/ui/node_modules/*' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
+      - run: for file in js/*.js tests/e2e/ui/*.mjs; do node --check "$file"; done
+      - run: sudo apt-get -qq install gettext >/dev/null && for file in locale/*/locale.po; do msgfmt --check-format -o /dev/null "$file"; done
+        if: matrix.php == '8.3'
+      - run: bash -n tools/package.sh tests/ci/setup-ojs.sh tests/e2e/package.sh
+
+  tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {php: '8.2', driver: mysqli}
+          - {php: '8.3', driver: mysqli}
+          - {php: '8.3', driver: postgres9}
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env: {MARIADB_DATABASE: ojs, MARIADB_USER: ojs, MARIADB_PASSWORD: ojs, MARIADB_ROOT_PASSWORD: root}
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_DB: ojs, POSTGRES_USER: ojs, POSTGRES_PASSWORD: ojs}
+        ports: ['5432:5432']
+        options: --health-cmd=pg_isready --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: plugin}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, curl, fileinfo, ftp, gd, intl, mbstring, mysqli, pdo_mysql, pdo_pgsql, pgsql, xml, xsl, zip
+          tools: composer
+      - run: plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" ${{ matrix.driver }}
+      - run: php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/unit
+        working-directory: ojs
+      - run: php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/integration
+        working-directory: ojs
+
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: plugin}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer, phpstan
+      - name: Get OJS, for its classes and its coding standard
+        run: |
+          git clone --quiet --depth 1 --branch "$OJS_TAG" --recurse-submodules --shallow-submodules https://github.com/pkp/ojs ojs
+          composer --working-dir=ojs/lib/pkp install --no-interaction --no-progress --quiet
+          cp ojs/config.TEMPLATE.inc.php ojs/config.inc.php
+          cp -r plugin ojs/plugins/generic/psgZenodo
+      - name: Coding standard
+        run: php ../../../lib/pkp/lib/vendor/bin/php-cs-fixer fix --dry-run --diff
+        working-directory: ojs/plugins/generic/psgZenodo
+      - name: Static analysis
+        run: phpstan analyse --configuration=phpstan.neon --no-progress --memory-limit=2G
+        working-directory: ojs/plugins/generic/psgZenodo
+      - name: Known weaknesses in what the tests use
+        run: npm install --package-lock-only --silent && npm audit --audit-level=high
+        working-directory: plugin/tests/e2e/ui
+
+  pages-and-package:
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env: {MARIADB_DATABASE: ojs, MARIADB_USER: ojs, MARIADB_PASSWORD: ojs, MARIADB_ROOT_PASSWORD: root}
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      PSG_BUILD_JS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: plugin}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, fileinfo, ftp, gd, intl, mbstring, mysqli, pdo_mysql, xml, xsl, zip
+          tools: composer
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build, install, use, upgrade and remove the package
+        run: |
+          (cd plugin && tools/package.sh ../dist)
+          PSG_WITHOUT_PLUGIN=1 plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" mysqli
+          plugin/tests/e2e/package.sh ojs dist/*.tar.gz
+      - name: Use the pages and the API over HTTP
+        env:
+          PSG_E2E_URL: http://127.0.0.1:8035
+          PSG_SANDBOX_API: http://127.0.0.1:8099/api/
+          PHP_CLI_SERVER_WORKERS: '6'
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot -e 'drop database ojs; create database ojs'
+          plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" mysqli
+          npm --prefix plugin/tests/e2e/ui install --silent --no-package-lock
+          PSG_FAKE_STATE=/tmp/fake-zenodo.json php -S 127.0.0.1:8099 plugin/tests/mock/server.php >/tmp/fake.log 2>&1 &
+          cd ojs
+          php -d memory_limit=512M -S 127.0.0.1:8035 -t . >/tmp/web.log 2>&1 &
+          sleep 2
+          php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/e2e
+      - uses: actions/upload-artifact@v4
+        with: {name: package, path: dist/}

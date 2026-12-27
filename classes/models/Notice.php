@@ -14,6 +14,23 @@ namespace APP\plugins\generic\psgZenodo\classes\models;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $notice_id
+ * @property int $context_id
+ * @property int $submission_id
+ * @property ?int $publication_id
+ * @property NoticeType $type
+ * @property ?string $statement
+ * @property ?int $notice_submission_id
+ * @property ?string $notice_doi
+ * @property string $status
+ * @property \Carbon\Carbon $effective_at
+ * @property ?int $created_by
+ * @property ?\Carbon\Carbon $created_at
+ * @property ?\Carbon\Carbon $updated_at
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class Notice extends Model
 {
     protected $table = 'psg_zenodo_notices';

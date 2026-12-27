@@ -14,6 +14,21 @@ namespace APP\plugins\generic\psgZenodo\classes\models;
 use APP\plugins\generic\psgZenodo\classes\state\CommunityStatus;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $community_row_id
+ * @property int $record_id
+ * @property string $community_id
+ * @property ?string $slug
+ * @property ?string $request_id
+ * @property CommunityStatus $status
+ * @property int $attempts
+ * @property ?string $last_error
+ * @property ?\Carbon\Carbon $checked_at
+ * @property ?\Carbon\Carbon $created_at
+ * @property ?\Carbon\Carbon $updated_at
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class CommunitySubmission extends Model
 {
     protected $table = 'psg_zenodo_communities';

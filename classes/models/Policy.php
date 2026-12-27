@@ -15,6 +15,21 @@ use APP\plugins\generic\psgZenodo\classes\state\AutomationMode;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $policy_id
+ * @property string $scope
+ * @property int $scope_id
+ * @property int $context_id
+ * @property DoiRoute $doi_route
+ * @property AutomationMode $automation_mode
+ * @property ?array $options
+ * @property ?int $authorized_by
+ * @property ?string $reason
+ * @property ?\Carbon\Carbon $created_at
+ * @property ?\Carbon\Carbon $updated_at
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class Policy extends Model
 {
     protected $table = 'psg_zenodo_policies';

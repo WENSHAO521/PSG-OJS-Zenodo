@@ -106,7 +106,7 @@ class PosiFeed
             'date_published' => $publication->getData('datePublished'),
             'doi' => $doi,
             'doi_provider' => $doi ? DoiIdentifier::provider($doi, [$context->getData(Context::SETTING_DOI_PREFIX)])->value : null,
-            'doi_registration_agency' => $record?->registration_agency ?? DoiIdentifier::provider($doi, [$context->getData(Context::SETTING_DOI_PREFIX)])->registrationAgency(),
+            'doi_registration_agency' => $record->registration_agency ?? DoiIdentifier::provider($doi, [$context->getData(Context::SETTING_DOI_PREFIX)])->registrationAgency(),
             'doi_verification_status' => $doi ? $this->verification($record, $doiObject) : null,
             'doi_verified_at' => $record?->doi_status === DoiStatus::Resolving ? $record->verified_at?->toIso8601String() : null,
             'repository_provider' => $record ? 'zenodo' : null,

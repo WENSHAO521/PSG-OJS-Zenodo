@@ -68,7 +68,7 @@ class FilesTest extends ZenodoTestCase
     public function testBadFilesStopTheDeposit(): void
     {
         $submission = $this->publishInOjs($this->createArticle());
-        $this->addGalley($submission, "<html>This is no PDF</html>");
+        $this->addGalley($submission, '<html>This is no PDF</html>');
         $this->assertSame([[], ['contentMismatch']], $this->collect($submission));
 
         $submission = $this->publishInOjs($this->createArticle());

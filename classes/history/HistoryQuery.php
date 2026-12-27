@@ -94,6 +94,7 @@ class HistoryQuery
                         ->whereColumn('ps.publication_id', 'p.publication_id')
                         ->where('ps.setting_name', 'title')
                         ->whereRaw('lower(ps.setting_value) like ?', [$like]))),
+            default => null,
         };
     }
 

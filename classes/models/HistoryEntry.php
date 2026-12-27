@@ -13,6 +13,19 @@ namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $history_id
+ * @property int $record_id
+ * @property ?int $job_id
+ * @property string $kind
+ * @property ?string $from_status
+ * @property ?string $to_status
+ * @property ?string $message
+ * @property ?int $http_status
+ * @property \Carbon\Carbon $created_at
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class HistoryEntry extends Model
 {
     protected $table = 'psg_zenodo_history';

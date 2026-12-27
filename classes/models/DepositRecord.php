@@ -22,6 +22,51 @@ use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $record_id
+ * @property int $context_id
+ * @property int $submission_id
+ * @property int $publication_id
+ * @property ?int $section_id
+ * @property Environment $environment
+ * @property string $purpose
+ * @property ?string $doi
+ * @property DoiProvider $doi_provider
+ * @property ?string $registration_agency
+ * @property ?string $zenodo_record_id
+ * @property ?string $zenodo_draft_id
+ * @property ?string $zenodo_concept_id
+ * @property ?string $zenodo_concept_doi
+ * @property ?string $zenodo_version_doi
+ * @property ?string $repository_url
+ * @property WorkflowStatus $workflow_status
+ * @property DoiStatus $doi_status
+ * @property FileStatus $file_status
+ * @property RecordStatus $record_status
+ * @property CommunityStatus $community_status
+ * @property string $ojs_status
+ * @property LifecycleStatus $lifecycle_status
+ * @property ?string $metadata_hash
+ * @property ?string $files_hash
+ * @property ?string $doi_check
+ * @property ?\Carbon\Carbon $doi_checked_at
+ * @property ?int $doi_checked_by
+ * @property ?string $create_marker
+ * @property ?\Carbon\Carbon $create_attempted_at
+ * @property ?string $last_error_code
+ * @property ?string $last_error
+ * @property ?string $lock_token
+ * @property ?\Carbon\Carbon $locked_until
+ * @property ?\Carbon\Carbon $reserved_at
+ * @property ?\Carbon\Carbon $assigned_at
+ * @property ?\Carbon\Carbon $published_at
+ * @property ?\Carbon\Carbon $verified_at
+ * @property ?\Carbon\Carbon $reconciled_at
+ * @property ?\Carbon\Carbon $created_at
+ * @property ?\Carbon\Carbon $updated_at
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class DepositRecord extends Model
 {
     protected $table = 'psg_zenodo_records';

@@ -13,6 +13,20 @@ namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $audit_id
+ * @property int $context_id
+ * @property ?int $user_id
+ * @property ?string $username
+ * @property string $action
+ * @property ?string $object_type
+ * @property ?string $object_id
+ * @property string $outcome
+ * @property ?array $detail
+ * @property \Carbon\Carbon $created_at
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class AuditEntry extends Model
 {
     protected $table = 'psg_zenodo_audit';

@@ -9,7 +9,7 @@ $finder = PhpCsFixer\Finder::create()
     ->name('*.php')
     ->ignoreDotFiles(true)
     ->ignoreVCS(true)
-    ->exclude(['vendor']);
+    ->exclude(['vendor', 'node_modules', 'dist']);
 
 $rules = include __DIR__ . '/../../../lib/pkp/.php_cs_rules';
 

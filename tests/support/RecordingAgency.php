@@ -16,7 +16,6 @@ use PKP\context\Context;
 use PKP\doi\RegistrationAgencySettings;
 use PKP\plugins\GenericPlugin;
 
-
 class RecordingAgency extends GenericPlugin implements IDoiRegistrationAgency
 {
     /** @var int[] */

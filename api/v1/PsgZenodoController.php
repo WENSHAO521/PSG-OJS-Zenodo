@@ -280,7 +280,7 @@ class PsgZenodoController extends PKPBaseController
             'source' => $token['source'] ?? null,
             'isGroupToken' => $token !== null && $token['contextId'] === 0,
             'fingerprint' => $token['fingerprint'] ?? null,
-            'status' => $token ? ($connection?->status ?? 'untested') : 'missing',
+            'status' => $token ? ($connection->status ?? 'untested') : 'missing',
             'capabilities' => $connection?->capabilities,
             'error' => $connection?->last_error,
             'checkedAt' => $connection?->checked_at?->toIso8601String(),
@@ -415,7 +415,7 @@ class PsgZenodoController extends PKPBaseController
             PolicyScope::Group => $scopeId === 0 && ($this->permissions()->isAdministrator($this->user()) ?: $this->refuse('forbidden', 403)),
             PolicyScope::Journal => $scopeId === $contextId,
             PolicyScope::Section => Repo::section()->exists($scopeId, $contextId),
-            PolicyScope::Article => $this->submission($scopeId) && ($reason !== '' ?: $this->refuse('reasonNeeded')),
+            PolicyScope::Article => $this->submission($scopeId)->getId() === $scopeId && ($reason !== '' ?: $this->refuse('reasonNeeded')),
             default => false,
         };
         $route = DoiRoute::tryFrom((string) $request->input('route', 'inherit'));

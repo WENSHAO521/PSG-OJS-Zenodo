@@ -11,7 +11,6 @@
 
 namespace APP\plugins\generic\psgZenodo\classes\hooks;
 
-
 class InterfaceTexts
 {
     private const PREFIX = 'plugins.generic.psgZenodo.';

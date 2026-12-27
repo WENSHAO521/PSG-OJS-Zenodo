@@ -1,0 +1,19 @@
+name: Upstream changes
+
+# Looks once a week whether PKP changed its Zenodo plugin. A failed run means that there is something to look at.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: develop, fetch-depth: 0}
+      - run: tools/upstream.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

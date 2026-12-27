@@ -14,6 +14,27 @@ namespace APP\plugins\generic\psgZenodo\classes\models;
 use APP\plugins\generic\psgZenodo\classes\state\FileStatus;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $file_row_id
+ * @property int $record_id
+ * @property int $submission_file_id
+ * @property ?int $galley_id
+ * @property string $remote_key
+ * @property ?string $mimetype
+ * @property int $size
+ * @property string $sha256
+ * @property string $md5
+ * @property ?string $remote_checksum
+ * @property ?int $remote_size
+ * @property FileStatus $status
+ * @property ?\Carbon\Carbon $uploaded_at
+ * @property ?\Carbon\Carbon $verified_at
+ * @property ?\Carbon\Carbon $created_at
+ * @property ?\Carbon\Carbon $updated_at
+ * @property string $remote_key_hash
+ *
+ * @mixin \Illuminate\Database\Eloquent\Builder<static>
+ */
 class FileFingerprint extends Model
 {
     protected $table = 'psg_zenodo_files';

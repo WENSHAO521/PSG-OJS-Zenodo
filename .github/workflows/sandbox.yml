@@ -1,0 +1,35 @@
+name: Zenodo Sandbox
+
+# Started by hand. It publishes one test record on sandbox.zenodo.org, never on zenodo.org.
+# The token is the repository secret ZENODO_SANDBOX_TOKEN.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env: {MARIADB_DATABASE: ojs, MARIADB_USER: ojs, MARIADB_PASSWORD: ojs, MARIADB_ROOT_PASSWORD: root}
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: plugin}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, fileinfo, ftp, gd, intl, mbstring, mysqli, pdo_mysql, xml, xsl, zip
+          tools: composer
+      - run: plugin/tests/ci/setup-ojs.sh ojs 3_5_0-7 mysqli
+      - name: Test with the real sandbox
+        env:
+          PSG_ZENODO_SANDBOX_TOKEN: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+        working-directory: ojs
+        run: |
+          [[ $PSG_ZENODO_SANDBOX_TOKEN ]] || { echo "::error::The secret ZENODO_SANDBOX_TOKEN is not set"; exit 1; }
+          php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage --testdox plugins/generic/psgZenodo/tests/sandbox

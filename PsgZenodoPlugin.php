@@ -39,6 +39,8 @@ class PsgZenodoPlugin extends GenericPlugin implements HasTaskScheduler
      *
      * The plugin is site-wide, so that its checks are there in every request. OJS runs queued jobs
      * at the end of any request, and a job of one journal can run in a request to another.
+     *
+     * @param null|mixed $mainContextId
      */
     public function register($category, $path, $mainContextId = null)
     {

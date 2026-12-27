@@ -1,0 +1,13 @@
+# Run in the plugin's folder inside an OJS with its Composer packages. No database is needed.
+parameters:
+    level: 5
+    paths: [PsgZenodoPlugin.php, api, classes, jobs, pages]
+    bootstrapFiles: [tests/ci/phpstan-bootstrap.php]
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # Eloquent hands query methods on to its inner builder at run time and gives back models. PHPStan
+        # sees the inner builder and plain objects. Names of columns and methods are still checked.
+        - '#(stdClass|Illuminate\\Database\\Query\\Builder|Illuminate\\Database\\Eloquent\\Model|Illuminate\\Database\\Eloquent\\Collection)\b.*#'
+        # Scopes and columns of OJS's own models, which have no declarations
+        - '#undefined (static method|property) PKP\\(userGroup\\UserGroup|stageAssignment\\StageAssignment)::#'
