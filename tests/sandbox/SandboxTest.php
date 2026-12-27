@@ -30,7 +30,8 @@ class SandboxTest extends ZenodoTestCase
             $this->markTestSkipped('PSG_ZENODO_SANDBOX_TOKEN is not set');
         }
         parent::setUp();
-        // The token of the environment comes before the one that the other tests store
+        // The journal has a token of its own for the other tests, and that one comes before the environment's
+        (new TokenVault())->forget($this->journal->getId(), Environment::Sandbox);
         app()->instance(ClientFactory::class, new ClientFactory(new TokenVault()));
         $this->assertSame('https://sandbox.zenodo.org/api/', Environment::Sandbox->apiBase());
     }

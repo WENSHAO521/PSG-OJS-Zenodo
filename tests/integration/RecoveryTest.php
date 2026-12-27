@@ -234,7 +234,7 @@ class RecoveryTest extends ZenodoTestCase
         $job = $this->perform(Operation::Publish, $record);
 
         $this->assertSame(JobStatus::Failed, $job->status);
-        $this->assertSame('http_401', $job->last_error_code);
+        $this->assertSame('http_403', $job->last_error_code);
         $connection = \APP\plugins\generic\psgZenodo\classes\models\Connection::where('context_id', $this->journal->getId())->first();
         $this->assertSame('invalid', $connection->status);
         $this->assertStringNotContainsString('test-token', json_encode([$job->toArray(), $connection->toArray(), $record->refresh()->toArray()]));

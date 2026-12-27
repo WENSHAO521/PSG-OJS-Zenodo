@@ -21,6 +21,7 @@ use Psr\Http\Message\ResponseInterface;
 
 class ZenodoClient
 {
+    private const OWN_RECORDS = 'user/records';
     private const TIMEOUT = 45;
     private const CONNECT_TIMEOUT = 10;
     private const UPLOAD_TIMEOUT = 600;
@@ -141,7 +142,7 @@ class ZenodoClient
      */
     public function searchOwnRecords(string $query, int $size = 10): array
     {
-        return $this->json('GET', 'user/records', query: ['q' => $query, 'size' => $size, 'allversions' => 'true'])['hits']['hits'] ?? [];
+        return $this->json('GET', self::OWN_RECORDS, query: ['q' => $query, 'size' => $size, 'allversions' => 'true'])['hits']['hits'] ?? [];
     }
 
     /**
@@ -149,7 +150,7 @@ class ZenodoClient
      */
     public function checkToken(): void
     {
-        $this->json('GET', 'user/records', query: ['size' => 1]);
+        $this->json('GET', self::OWN_RECORDS, query: ['size' => 1]);
     }
 
     //
@@ -298,7 +299,29 @@ class ZenodoClient
         if ($status >= 200 && $status < 300) {
             return $response;
         }
-        throw $this->failure($method, $response);
+        $failure = $this->failure($method, $response);
+        if ($status === 403 && $this->token && !$this->isTokenKnown($path)) {
+            // Zenodo treats a token that it does not know as no token at all, and answers 403 and not 401
+            $failure = new ApiException(ErrorKind::Unauthorized, $failure->getMessage() . ' Zenodo does not know this token.', $status);
+        }
+        throw $failure;
+    }
+
+    /**
+     * Whether the token belongs to an account, after a request to $path was refused with 403.
+     */
+    private function isTokenKnown(string $path): bool
+    {
+        if ($path === self::OWN_RECORDS) {
+            return false;
+        }
+        try {
+            $this->checkToken();
+        } catch (ApiException $exception) {
+            // Anything else, such as no answer, says nothing about the token
+            return $exception->kind !== ErrorKind::Unauthorized;
+        }
+        return true;
     }
 
     /**

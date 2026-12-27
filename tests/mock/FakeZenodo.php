@@ -109,9 +109,7 @@ class FakeZenodo
     private function respond(string $method, string $path, array $query, ?string $authorization, string $body): array
     {
         $isAuthorized = $authorization === "Bearer {$this->token}";
-        if ($authorization !== null && !$isAuthorized) {
-            return $this->error(401, 'The server could not verify that you are authorized to access the URL requested.');
-        }
+        // As the real Zenodo: a token that it does not know counts as no token at all
         $data = str_ends_with($path, '/content') ? [] : (json_decode($body, true) ?? []);
         $parts = explode('/', $path);
 
@@ -131,13 +129,16 @@ class FakeZenodo
             return $this->error(404, 'The persistent identifier does not exist.');
         }
         if ($parts[0] === 'requests') {
+            if (!$isAuthorized) {
+                return $this->error(403, 'Permission denied.');
+            }
             $request = $this->state['requests'][$parts[1] ?? ''] ?? null;
             return $request ? $this->json(200, ['id' => $request['id'], 'status' => $request['status'], 'is_open' => $request['status'] === 'submitted']) : $this->error(404, 'Not found');
         }
         if ($path === 'records' && $method === 'GET') {
             return $this->json(200, ['hits' => ['hits' => $this->searchPublished((string) ($query['q'] ?? ''))]]);
         }
-        if (!$isAuthorized && $method !== 'GET') {
+        if (!$isAuthorized && ($method !== 'GET' || ($parts[2] ?? '') === 'draft')) {
             return $this->error(403, 'Permission denied.');
         }
         if ($path === 'records' && $method === 'POST') {
