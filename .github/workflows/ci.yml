@@ -94,6 +94,7 @@ jobs:
 
   pages-and-package:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     services:
       mariadb:
         image: mariadb:10.11
