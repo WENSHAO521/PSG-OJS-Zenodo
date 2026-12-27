@@ -41,8 +41,8 @@
 | 新版本 | 可以，但**僅限 Zenodo DOI** | `POST /records/{id}/versions` | `RDM_ALLOW_EXTERNAL_DOI_VERSIONING = False`：使用外部 DOI（如 Crossref）的記錄不能建立新版本 | 2026-12-27 Sandbox（建立草稿與預留 DOI） |
 | Concept DOI | 可以讀取 | 已發布記錄的 `parent.pids.doi` | 只在 Zenodo DOI 記錄存在 | 2026-12-27 Sandbox |
 | 社群送審（草稿） | 可以 | `PUT …/draft/review` → `POST …/actions/submit-review` | 草稿階段**只能送一個社群**；送審未決時不能直接發布 | 未 |
-| 社群加入（已發布） | 可以，可多個 | `POST /records/{id}/communities` | 回傳 `processed`、`errors` | 未 |
-| 社群審核狀態 | 可以 | `GET /requests/{id}` | 草稿送審的 `GET …/draft/review` 據官方外掛記載會回 500 | 未 |
+| 社群加入（已發布） | 可以，可多個 | `POST /records/{id}/communities` | 回傳 `processed`、`errors` | 2026-12-27 Sandbox（一個社群） |
+| 社群審核狀態 | 可以 | `GET /requests/{id}` | 草稿送審的 `GET …/draft/review` 據官方外掛記載會回 500 | 2026-12-27 Sandbox（退回、重新提交、接受） |
 | 父子社群 | 不假定 | — | 需求已禁止假定 | — |
 | Embargo | 可以 | `access.embargo` | 日期必須在未來 | 未 |
 | 標記撤稿 | **沒有專用欄位** | 詞彙表沒有 “retracted” | 以關聯識別碼＋附加說明呈現，另開人工任務 | 2026-12-27 Sandbox（附加說明已寫入） |
