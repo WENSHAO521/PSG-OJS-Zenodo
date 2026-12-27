@@ -42,6 +42,8 @@ class Settings
         'includeJats' => ['bool', false],
         // An editor must confirm that the DOI in the PDF was checked before a record is published
         'requireDoiCheck' => ['bool', true],
+        // On the article's page in OJS. A retraction must not be something that only Zenodo shows.
+        'showNotices' => ['bool', true],
         'auditorUserGroupIds' => ['object', []],
         'posiEnabled' => ['bool', false],
         // Only a hash is kept. Without a key the feed is open, like the articles it describes.

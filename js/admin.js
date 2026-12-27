@@ -274,6 +274,7 @@
 					<h2>{{ t('ui.safeguards') }}</h2>
 					<label class="psgZenodo__check"><input v-model="form.requireDoiCheck" type="checkbox" /> {{ t('setting.requireDoiCheck') }}</label>
 					<label class="psgZenodo__check"><input v-model="form.blockPublishWithoutDoi" type="checkbox" /> {{ t('setting.blockPublishWithoutDoi') }}</label>
+					<label class="psgZenodo__check"><input v-model="form.showNotices" type="checkbox" /> {{ t('setting.showNotices') }}</label>
 
 					<h2>{{ t('ui.files') }}</h2>
 					<label class="psgZenodo__check"><input v-model="form.includeSupplementary" type="checkbox" /> {{ t('setting.includeSupplementary') }}</label>

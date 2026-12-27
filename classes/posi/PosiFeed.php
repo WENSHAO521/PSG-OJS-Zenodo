@@ -58,10 +58,13 @@ class PosiFeed
             ->filterByContextIds([$context->getId()])
             ->filterByStatus([Submission::STATUS_PUBLISHED])
             ->orderBy('datePublished');
+        $query = $collector->getQueryBuilder();
         if ($changedSince) {
-            $query = $collector->getQueryBuilder()->where('s.last_modified', '>=', $changedSince);
-        } else {
-            $query = $collector->getQueryBuilder();
+            // A record that was checked or a notice that was added changes the entry without changing the article
+            $query->where(fn ($where) => $where
+                ->where('s.last_modified', '>=', $changedSince)
+                ->orWhereIn('s.submission_id', DepositRecord::where('environment', Environment::Production->value)->where('updated_at', '>=', $changedSince)->select('submission_id'))
+                ->orWhereIn('s.submission_id', Notice::where('updated_at', '>=', $changedSince)->select('submission_id')));
         }
         $total = $query->getCountForPagination();
         $ids = $query->limit($limit)->offset($offset)->pluck('s.submission_id')->all();

@@ -73,7 +73,7 @@ class PsgZenodoController extends PKPBaseController
     /** Settings that a manager can change here. The environment is changed by the production check only. */
     private const EDITABLE = [
         'active', 'autoReserve', 'reserveAt', 'autoPublish', 'autoRetry', 'maxAttempts', 'blockPublishWithoutDoi',
-        'includeSupplementary', 'includeJats', 'requireDoiCheck', 'auditorUserGroupIds', 'posiEnabled',
+        'includeSupplementary', 'includeJats', 'requireDoiCheck', 'showNotices', 'auditorUserGroupIds', 'posiEnabled',
     ];
 
     public function getHandlerPath(): string
@@ -517,6 +517,10 @@ class PsgZenodoController extends PKPBaseController
             $this->audit('record.confirmDoi', 'record', $record->getKey(), ['doi' => $record->doi]);
             return;
         }
+        // A second click, or a second person, while the first is still being worked on
+        if (SyncJob::where('record_id', $record->getKey())->where('operation', $action)->whereNotNull('active_key')->exists()) {
+            return;
+        }
         if (!in_array($action, $this->presenter()->record($record)['actions'], true)) {
             $this->refuse('actionNotPossible', 409);
         }
@@ -913,7 +917,9 @@ class PsgZenodoController extends PKPBaseController
 
     private function auditQuery(Request $request): Builder
     {
-        return AuditEntry::where('context_id', $this->contextId())
+        // Changes for the whole group, such as its policy and token, are for administrators to see
+        $contextIds = $this->permissions()->isAdministrator($this->user()) ? [$this->contextId(), 0] : [$this->contextId()];
+        return AuditEntry::whereIn('context_id', $contextIds)
             ->when($request->query('outcome'), fn (Builder $query, $outcome) => $query->where('outcome', (string) $outcome))
             ->when($request->query('action'), fn (Builder $query, $action) => $query->where('action', 'like', addcslashes((string) $action, '%_\\') . '%'))
             ->orderByDesc('audit_id');

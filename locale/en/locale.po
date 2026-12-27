@@ -1502,3 +1502,12 @@ msgstr "There are no entries."
 
 msgid "plugins.generic.psgZenodo.ui.check"
 msgstr "Check"
+
+msgid "plugins.generic.psgZenodo.notice.public.heading"
+msgstr "Corrections and notices"
+
+msgid "plugins.generic.psgZenodo.notice.public.about"
+msgstr "This article is a notice about:"
+
+msgid "plugins.generic.psgZenodo.setting.showNotices"
+msgstr "Show corrections and retractions on the article's page for readers"

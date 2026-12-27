@@ -1502,3 +1502,12 @@ msgstr "기록이 없습니다."
 
 msgid "plugins.generic.psgZenodo.ui.check"
 msgstr "점검 항목"
+
+msgid "plugins.generic.psgZenodo.notice.public.heading"
+msgstr "정정 및 공지"
+
+msgid "plugins.generic.psgZenodo.notice.public.about"
+msgstr "이 글은 다음 논문에 대한 공지입니다:"
+
+msgid "plugins.generic.psgZenodo.setting.showNotices"
+msgstr "독자가 보는 논문 페이지에 정정 및 철회 표시"

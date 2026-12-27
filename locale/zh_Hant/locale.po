@@ -1502,3 +1502,12 @@ msgstr "沒有紀錄。"
 
 msgid "plugins.generic.psgZenodo.ui.check"
 msgstr "檢查項目"
+
+msgid "plugins.generic.psgZenodo.notice.public.heading"
+msgstr "更正與公告"
+
+msgid "plugins.generic.psgZenodo.notice.public.about"
+msgstr "本文是針對以下文章的公告："
+
+msgid "plugins.generic.psgZenodo.setting.showNotices"
+msgstr "在讀者看到的文章頁顯示更正與撤稿"

@@ -13,6 +13,8 @@ namespace APP\plugins\generic\psgZenodo\classes\hooks;
 
 use APP\core\Application;
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
+use APP\plugins\generic\psgZenodo\classes\metadata\RelatedNotice;
 use APP\plugins\generic\psgZenodo\classes\security\Permissions;
 use APP\plugins\generic\psgZenodo\pages\PsgZenodoHandler;
 use APP\plugins\generic\psgZenodo\PsgZenodoPlugin;
@@ -28,6 +30,34 @@ class InterfaceSubscriber
         $this->plugin = $plugin;
         Hook::add('LoadHandler', $this->loadHandler(...));
         Hook::add('TemplateManager::display', $this->onDisplay(...));
+        Hook::add('Templates::Article::Main', $this->showNotices(...));
+    }
+
+    /**
+     * Corrections and retractions on the article's page, for readers.
+     */
+    public function showNotices(string $hookName, array $args): bool
+    {
+        /** @var TemplateManager $templateMgr */
+        $templateMgr = $args[1];
+        $output = &$args[2];
+        $submission = $templateMgr->getTemplateVars('article');
+        $contextId = (int) $submission?->getData('contextId');
+        $settings = app(Settings::class);
+        if (!$contextId || !$settings->isActive($contextId) || !$settings->get($contextId, 'showNotices')) {
+            return Hook::CONTINUE;
+        }
+        $notices = array_map(fn (RelatedNotice $notice) => [
+            'label' => __('plugins.generic.psgZenodo.notice.public.' . $notice->type->value, ['date' => $notice->date]),
+            'statement' => $notice->statement,
+            'doi' => $notice->doi,
+            'isAboutThisArticle' => $notice->isAboutThisArticle,
+        ], app(NoticeService::class)->related($submission->getId()));
+        if ($notices) {
+            $templateMgr->assign('psgZenodoNotices', $notices);
+            $output .= $templateMgr->fetch($this->plugin->getTemplateResource('notices.tpl'));
+        }
+        return Hook::CONTINUE;
     }
 
     public function loadHandler(string $hookName, array $args): bool
