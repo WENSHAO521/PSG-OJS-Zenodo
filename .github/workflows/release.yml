@@ -1,6 +1,7 @@
 name: Release
 
-# A tag such as v0.9.0.0 builds the package and prepares a draft release. A person publishes it.
+# A person publishes a release on GitHub with a tag such as v0.9.0.0. This builds the package from that tag,
+# adds it, and fills in the text if there is none. A tag that was pushed without a release gets a draft.
 on:
   push:
     tags: ['v*']
@@ -17,12 +18,19 @@ jobs:
         run: |
           version=$(sed -n 's:.*<release>\(.*\)</release>.*:\1:p' version.xml)
           [[ "v$version" == "$GITHUB_REF_NAME" ]] || { echo "::error::The tag is $GITHUB_REF_NAME and version.xml says $version"; exit 1; }
-          sed -n "/^## $version/,/^## /{/^## /d;p}" CHANGELOG.md >notes.md
+          if [[ -f .github/releases/$GITHUB_REF_NAME.md ]]; then
+            cp ".github/releases/$GITHUB_REF_NAME.md" notes.md
+          else
+            sed -n "/^## $version/,/^## /{/^## /d;p}" CHANGELOG.md >notes.md
+          fi
           [[ -s notes.md ]]
       - run: tools/package.sh dist
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Publishing a draft that was prepared by hand makes the tag too, and needs no second draft
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && exit 0
+          if body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body 2>/dev/null); then
+            [[ -n $body ]] || gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            gh release upload "$GITHUB_REF_NAME" dist/*
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" dist/* --draft --prerelease --verify-tag --title "PSG-OJS-Zenodo $GITHUB_REF_NAME" --notes-file notes.md
