@@ -244,9 +244,11 @@ abstract class ZenodoTestCase extends PKPTestCase
         return Repo::submission()->get($id);
     }
 
+    /** Translators have the role of an author too, so the group is chosen by its name */
     protected function addAuthor(int $publicationId, Journal $journal, string $given, string $family, array $data = []): int
     {
-        $group = \PKP\userGroup\UserGroup::withContextIds([$journal->getId()])->withRoleIds([\PKP\security\Role::ROLE_ID_AUTHOR])->first();
+        $group = \PKP\userGroup\UserGroup::withContextIds([$journal->getId()])->withRoleIds([\PKP\security\Role::ROLE_ID_AUTHOR])->get()
+            ->first(fn (\PKP\userGroup\UserGroup $group) => $group->nameLocaleKey === 'default.groups.name.author');
         return Repo::author()->add(Repo::author()->newDataObject($data + [
             'publicationId' => $publicationId,
             'givenName' => ['en' => $given],

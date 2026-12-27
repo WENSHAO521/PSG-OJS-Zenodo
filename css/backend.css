@@ -31,6 +31,7 @@
 .psgZenodo__counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.75rem; list-style: none; margin: 1rem 0; padding: 0; }
 .psgZenodo__counts li { border: 1px solid #ddd; border-radius: 3px; padding: 0.75rem; }
 .psgZenodo__counts strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.psgZenodo__counts li > span:last-child { display: block; }
 .psgZenodo__calm { color: #00603c; font-weight: 600; }
 .psgZenodo__calm::before { content: "\2713\00a0"; content: "\2713\00a0" / ""; }
 .psgZenodo__attention { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0; max-width: 32rem; padding: 0; }
