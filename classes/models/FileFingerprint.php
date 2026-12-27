@@ -9,7 +9,6 @@
  * @brief The fingerprint of a file of a record.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\FileStatus;

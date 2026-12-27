@@ -9,7 +9,6 @@
  * @brief The overall position of a record. The DOI, file, record and community states are kept separately.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum WorkflowStatus: string

@@ -9,7 +9,6 @@
  * @brief A job in the plugin's own queue.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\Environment;

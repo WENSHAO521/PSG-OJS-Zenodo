@@ -9,7 +9,6 @@
  * @brief Work that only a person can do.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use Illuminate\Database\Eloquent\Model;

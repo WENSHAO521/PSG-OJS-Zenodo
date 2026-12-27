@@ -9,7 +9,6 @@
  * @brief State of the record on Zenodo.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum RecordStatus: string

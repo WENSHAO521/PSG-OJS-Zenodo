@@ -9,7 +9,6 @@
  * @brief The submission of a record to a community.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\CommunityStatus;

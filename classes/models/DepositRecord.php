@@ -9,7 +9,6 @@
  * @brief The Zenodo record of an article version.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\CommunityStatus;
@@ -42,12 +41,15 @@ class DepositRecord extends Model
         'record_status' => RecordStatus::class,
         'community_status' => CommunityStatus::class,
         'lifecycle_status' => LifecycleStatus::class,
+        'doi_checked_at' => 'datetime',
+        'doi_checked_by' => 'integer',
         'create_attempted_at' => 'datetime',
         'locked_until' => 'datetime',
         'reserved_at' => 'datetime',
         'assigned_at' => 'datetime',
         'published_at' => 'datetime',
         'verified_at' => 'datetime',
+        'reconciled_at' => 'datetime',
     ];
 
     public const PURPOSE_PRIMARY = 'primary';

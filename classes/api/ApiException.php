@@ -9,7 +9,6 @@
  * @brief A failed call to Zenodo.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\api;
 
 use RuntimeException;

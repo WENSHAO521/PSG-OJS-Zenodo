@@ -9,7 +9,6 @@
  * @brief Makes text from outside safe to store and show: no secrets, no markup, no control characters, limited length.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\security;
 
 class Redactor

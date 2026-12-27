@@ -9,7 +9,6 @@
  * @brief Client for the InvenioRDM records API of Zenodo. It knows the protocol and nothing about OJS.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\api;
 
 use APP\plugins\generic\psgZenodo\classes\security\Redactor;
@@ -195,27 +194,6 @@ class ZenodoClient
     }
 
     /**
-     * Choose the community that will review a draft.
-     */
-    public function setDraftReview(string $id, string $communityId): array
-    {
-        return $this->json('PUT', $this->recordPath($id, '/draft/review'), [
-            'receiver' => ['community' => $communityId],
-            'type' => 'community-submission',
-        ]);
-    }
-
-    /**
-     * Send a draft to the community. The record is published when the request is accepted.
-     */
-    public function submitDraftReview(string $id, string $comment): array
-    {
-        return $this->json('POST', $this->recordPath($id, '/draft/actions/submit-review'), [
-            'payload' => ['content' => $comment, 'format' => 'html'],
-        ]);
-    }
-
-    /**
      * Ask for a published record to be included in communities.
      */
     public function addToCommunity(string $id, string $communityId): array
@@ -228,23 +206,6 @@ class ZenodoClient
     public function getRequest(string $requestId): array
     {
         return $this->json('GET', 'requests/' . $this->id($requestId));
-    }
-
-    /**
-     * Look up an award in Zenodo's vocabulary. Null when it is not known there.
-     */
-    public function findAward(string $funderRor, string $number): ?string
-    {
-        $id = $funderRor . '::' . $number;
-        try {
-            $award = $this->json('GET', 'awards/' . rawurlencode($id));
-        } catch (ApiException $exception) {
-            if ($exception->kind === ErrorKind::NotFound) {
-                return null;
-            }
-            throw $exception;
-        }
-        return ($award['id'] ?? null) === $id ? $id : null;
     }
 
     //
@@ -382,9 +343,10 @@ class ZenodoClient
             if (!is_array($error)) {
                 continue;
             }
-            $messages = is_array($error['messages'] ?? null) ? $error['messages'] : [$error['messages'] ?? ''];
+            // Community errors have one "message" and name the community instead of a field
+            $messages = (array) ($error['messages'] ?? $error['message'] ?? '');
             $errors[] = [
-                'field' => $this->clean((string) ($error['field'] ?? '')),
+                'field' => $this->clean((string) ($error['field'] ?? $error['community_id'] ?? '')),
                 'messages' => array_map(
                     fn ($message) => $this->clean(is_string($message) ? $message : json_encode($message)),
                     array_values($messages)

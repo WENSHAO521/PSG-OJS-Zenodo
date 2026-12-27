@@ -9,7 +9,6 @@
  * @brief Reserved, assigned, registered and resolving are different facts about a DOI.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum DoiStatus: string

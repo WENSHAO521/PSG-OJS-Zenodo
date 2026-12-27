@@ -9,7 +9,6 @@
  * @brief A correction, retraction or other change after publication.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;

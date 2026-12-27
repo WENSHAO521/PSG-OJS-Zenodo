@@ -9,7 +9,6 @@
  * @brief Picks the compatibility layer for the running OJS, or none.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\compat;
 
 use APP\core\Application;

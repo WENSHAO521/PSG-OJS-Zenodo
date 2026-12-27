@@ -9,7 +9,6 @@
  * @brief Keeps the Zenodo tokens. They can be set, replaced and removed, but no part of the interface can read them back.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\security;
 
 use APP\plugins\generic\psgZenodo\classes\models\Connection;

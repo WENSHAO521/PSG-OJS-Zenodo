@@ -9,7 +9,6 @@
  * @brief Community review state. It never says anything about the DOI.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum CommunityStatus: string

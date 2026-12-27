@@ -9,7 +9,6 @@
  * @brief What kind of failure an API call ended with, and so what may be done next.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\api;
 
 enum ErrorKind: string

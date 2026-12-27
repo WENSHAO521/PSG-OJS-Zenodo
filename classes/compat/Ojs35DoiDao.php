@@ -9,7 +9,6 @@
  * @brief OJS 3.5's DOI DAO, leaving Zenodo DOIs out of the list that "deposit all" sends to the registration agency.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\compat;
 
 use APP\doi\DAO;

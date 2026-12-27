@@ -9,7 +9,6 @@
  * @brief Who a DOI belongs to. An unknown prefix is "other", never invalid.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum DoiProvider: string

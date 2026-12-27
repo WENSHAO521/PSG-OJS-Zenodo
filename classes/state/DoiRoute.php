@@ -9,7 +9,6 @@
  * @brief The DOI channels a policy can choose.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum DoiRoute: string

@@ -9,7 +9,6 @@
  * @brief State of the files of a record, and of a single file.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum FileStatus: string

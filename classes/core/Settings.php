@@ -9,7 +9,6 @@
  * @brief Settings of the plugin: group level (context 0) and journal level, with safe defaults.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\core;
 
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
@@ -45,6 +44,8 @@ class Settings
         'requireDoiCheck' => ['bool', true],
         'auditorUserGroupIds' => ['object', []],
         'posiEnabled' => ['bool', false],
+        // Only a hash is kept. Without a key the feed is open, like the articles it describes.
+        'posiKeyHash' => ['string', null],
         'sandboxAcceptedAt' => ['string', null],
         'sandboxAcceptedBy' => ['int', null],
     ];
@@ -53,6 +54,8 @@ class Settings
         'installationId' => ['string', null],
         'auditEnabled' => ['bool', true],
         'historyRetentionDays' => ['int', 730],
+        // When the scheduled task last ran, for the diagnostics
+        'maintainedAt' => ['string', null],
     ];
 
     public function get(int $contextId, string $name): mixed

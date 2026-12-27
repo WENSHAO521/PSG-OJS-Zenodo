@@ -9,7 +9,6 @@
  * @brief A DOI routing policy.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\AutomationMode;

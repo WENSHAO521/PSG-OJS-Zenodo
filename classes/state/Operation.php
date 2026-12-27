@@ -9,7 +9,6 @@
  * @brief The operations a job can carry out.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum Operation: string
@@ -20,7 +19,9 @@ enum Operation: string
     case Update = 'update';
     case Verify = 'verify';
     case Communities = 'communities';
-    case NewVersion = 'new_version';
+    /** Give up a reservation: delete the draft and take the DOI out of OJS */
+    case Cancel = 'cancel';
+    /** Find the record that a historical article already has */
     case Match = 'match';
 
     /**

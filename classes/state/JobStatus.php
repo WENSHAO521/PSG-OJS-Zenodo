@@ -9,7 +9,6 @@
  * @brief State of a job in the plugin's own queue.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum JobStatus: string

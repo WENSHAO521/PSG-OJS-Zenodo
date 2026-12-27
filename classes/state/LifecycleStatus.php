@@ -9,7 +9,6 @@
  * @brief Correction and retraction state of the article itself.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum LifecycleStatus: string

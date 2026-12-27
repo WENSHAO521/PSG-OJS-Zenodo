@@ -9,7 +9,6 @@
  * @brief Everything that differs between OJS versions. Business code asks this interface and never checks a version.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\compat;
 
 use APP\decision\Decision;

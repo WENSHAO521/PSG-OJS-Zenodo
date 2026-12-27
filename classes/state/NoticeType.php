@@ -9,7 +9,6 @@
  * @brief Changes made to an article after publication.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum NoticeType: string

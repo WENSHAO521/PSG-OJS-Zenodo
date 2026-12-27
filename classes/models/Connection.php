@@ -9,7 +9,6 @@
  * @brief A Zenodo account. The token never leaves this row unencrypted; see TokenVault.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\Environment;

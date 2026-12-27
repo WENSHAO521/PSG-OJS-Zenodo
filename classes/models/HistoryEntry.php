@@ -9,7 +9,6 @@
  * @brief A state change or API call of a record.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use Illuminate\Database\Eloquent\Model;

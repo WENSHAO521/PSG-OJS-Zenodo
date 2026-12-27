@@ -9,7 +9,6 @@
  * @brief An entry of the audit log.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use Illuminate\Database\Eloquent\Model;

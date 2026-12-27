@@ -9,7 +9,6 @@
  * @brief The Zenodo server a record, token or job belongs to. Endpoints are constants on purpose.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 use PKP\config\Config;

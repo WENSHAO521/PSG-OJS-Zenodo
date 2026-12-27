@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * @file plugins/generic/psgZenodo/classes/hooks/InterfaceSubscriber.php
+ *
+ * Copyright (c) 2026 Panorama Scholarly Group Limited
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @brief Adds the plugin's page, its place in the menu, and its panel in the editorial workflow.
+ */
+
+namespace APP\plugins\generic\psgZenodo\classes\hooks;
+
+use APP\core\Application;
+use APP\plugins\generic\psgZenodo\classes\core\Settings;
+use APP\plugins\generic\psgZenodo\classes\security\Permissions;
+use APP\plugins\generic\psgZenodo\pages\PsgZenodoHandler;
+use APP\plugins\generic\psgZenodo\PsgZenodoPlugin;
+use APP\template\TemplateManager;
+use PKP\plugins\Hook;
+
+class InterfaceSubscriber
+{
+    private PsgZenodoPlugin $plugin;
+
+    public function register(PsgZenodoPlugin $plugin): void
+    {
+        $this->plugin = $plugin;
+        Hook::add('LoadHandler', $this->loadHandler(...));
+        Hook::add('TemplateManager::display', $this->onDisplay(...));
+    }
+
+    public function loadHandler(string $hookName, array $args): bool
+    {
+        $page = $args[0];
+        $handler = &$args[3];
+        if ($page !== 'psgZenodo') {
+            return Hook::CONTINUE;
+        }
+        $handler = new PsgZenodoHandler($this->plugin);
+        return Hook::ABORT;
+    }
+
+    public function onDisplay(string $hookName, array $args): bool
+    {
+        /** @var TemplateManager $templateMgr */
+        $templateMgr = $args[0];
+        $request = Application::get()->getRequest();
+        $context = $request->getContext();
+        $user = $request->getUser();
+        $menu = $templateMgr->getState('menu');
+        // Only back-end pages have the menu
+        if (!$context || !$user || !$menu) {
+            return Hook::CONTINUE;
+        }
+
+        if (app(Permissions::class)->mayRead($user, $context->getId())) {
+            $item = ['psgZenodo' => [
+                'name' => __('plugins.generic.psgZenodo.menu'),
+                'url' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, $context->getPath(), 'psgZenodo'),
+                'isCurrent' => $request->getRequestedPage() === 'psgZenodo',
+                'icon' => 'NavDoi',
+            ]];
+            $keys = array_keys($menu);
+            $position = array_search('dois', $keys, true);
+            $position = $position === false ? count($keys) : $position + 1;
+            $templateMgr->setState(['menu' => array_slice($menu, 0, $position, true) + $item + array_slice($menu, $position, null, true)]);
+        }
+
+        $isWorkflow = $request->getRequestedPage() === 'dashboard' && $request->getRequestedOp() === 'editorial';
+        if ($isWorkflow && app(Settings::class)->isActive($context->getId())) {
+            (new BackendScripts($this->plugin))->add($templateMgr, 'workflow.js');
+        }
+        return Hook::CONTINUE;
+    }
+}

@@ -9,7 +9,6 @@
  * @brief OJS 3.5's DOI repository with the plugin's checks in front. For anything routed to Crossref it does exactly what OJS does.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\compat;
 
 use APP\doi\Repository;

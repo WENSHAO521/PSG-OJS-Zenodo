@@ -9,7 +9,6 @@
  * @brief Creates and upgrades the plugin's tables. Runs on every install and upgrade, so each step checks what is already there.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\migration;
 
 use Illuminate\Database\Migrations\Migration;
@@ -159,6 +158,11 @@ class SchemaMigration extends Migration
             $table->string('metadata_hash', 64)->nullable();
             $table->string('files_hash', 64)->nullable();
 
+            // Whether the DOI was found in the galleys, or confirmed by a person
+            $table->string('doi_check', 16)->nullable();
+            $table->dateTime('doi_checked_at')->nullable();
+            $table->bigInteger('doi_checked_by')->nullable();
+
             // Written before a draft is created, so a lost answer can be found again
             $table->string('create_marker', 191)->nullable();
             $table->dateTime('create_attempted_at')->nullable();
@@ -173,6 +177,8 @@ class SchemaMigration extends Migration
             $table->dateTime('assigned_at')->nullable();
             $table->dateTime('published_at')->nullable();
             $table->dateTime('verified_at')->nullable();
+            // When the metadata was last compared with the article's
+            $table->dateTime('reconciled_at')->nullable();
             $table->timestamps();
 
             $table->unique(['publication_id', 'environment'], 'psg_zenodo_records_publication');

@@ -11,7 +11,6 @@
  * @brief Compatibility layer for OJS 3.5.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\compat;
 
 use APP\author\Author;

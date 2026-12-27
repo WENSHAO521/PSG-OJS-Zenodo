@@ -9,7 +9,6 @@
  * @brief A published version of a record on Zenodo.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\models;
 
 use APP\plugins\generic\psgZenodo\classes\state\Environment;

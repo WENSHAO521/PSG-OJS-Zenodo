@@ -9,7 +9,6 @@
  * @brief How much of the workflow runs without a person.
  */
 
-
 namespace APP\plugins\generic\psgZenodo\classes\state;
 
 enum AutomationMode: string
