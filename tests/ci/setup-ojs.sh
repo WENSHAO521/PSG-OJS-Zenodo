@@ -27,8 +27,14 @@ cp config.TEMPLATE.inc.php config.inc.php
 if [[ $driver == postgres9 ]]; then
 	sed -i 's/^; port = 3306/port = 5432/' config.inc.php
 fi
+# The last thing that 3.5.0-0 to 3.5.0-2 do is to download the list of institutes (ROR), and they break off since that
+# file looks different. They go on when there is no download, so they get a proxy that is not there.
+if [[ $tag == 3_5_0-[012] ]]; then
+	sed -i 's/^\[proxy\]$/&\nhttps_proxy = "http:\/\/127.0.0.1:9"/' config.inc.php
+fi
 printf '%s\n' en en "$files" admin admin admin admin@example.org "$driver" 127.0.0.1 ojs ojs ojs UTC https://ojs.test/oai y y | php tools/install.php >"$files/install.log" 2>&1 || true
 grep -q 'Successfully installed' "$files/install.log" || { tail -50 "$files/install.log" >&2; exit 1; }
+sed -i '/^https_proxy = "http:\/\/127.0.0.1:9"$/d' config.inc.php
 sed -i -e "s#^base_url = .*#base_url = \"http://127.0.0.1:${PSG_PORT:-8035}\"#" -e 's/^allowed_hosts = .*/allowed_hosts = "[\\"127.0.0.1\\"]"/' config.inc.php
 if [[ ! ${PSG_WITHOUT_PLUGIN:-} ]]; then
 	ln -sfn "$plugin" plugins/generic/psgZenodo

@@ -1,0 +1,10 @@
+/**
+ * @file plugins/generic/psgZenodo/css/menu.css
+ *
+ * Copyright (c) 2026 Panorama Scholarly Group Limited
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * Shows Zenodo's icon in the menu of the back end, see images/README.md.
+ */
+a[href$="psgZenodo"] > span:first-child:not(:only-child) { background: url("../images/zenodo-icon.svg") center / contain no-repeat; }
+a[href$="psgZenodo"] > span:first-child:not(:only-child) > svg { visibility: hidden; }

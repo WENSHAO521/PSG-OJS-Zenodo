@@ -26,6 +26,11 @@ await Promise.all([page.waitForNavigation(), page.press('#password', 'Enter')]);
 await page.goto(`${base}/psgZenodo`);
 const tabs = page.locator('.psgZenodo__nav button');
 await tabs.first().waitFor();
+// Zenodo's icon is in the menu, and only there
+const icons = await page.evaluate(() => [...document.querySelectorAll('a > span:first-child')].filter((span) => getComputedStyle(span).backgroundImage.includes('zenodo-icon.svg')).map((span) => span.parentElement.textContent.trim()));
+if (icons.join() !== 'Zenodo' || !(await page.request.get(`${process.env.PSG_E2E_URL}/plugins/generic/psgZenodo/images/zenodo-icon.svg`)).ok()) {
+	problems.push(`Zenodo's icon is at: ${icons.join() || 'no entry'}`);
+}
 let number = 0;
 async function picture() {
 	number++;

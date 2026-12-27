@@ -28,4 +28,4 @@ A1 尚未回報給 PKP。向 PKP 提交任何內容都需要你先同意。
 
 ## C. 第三方依賴
 
-本外掛不附帶第三方套件，沿用 OJS 自帶的 Guzzle、Laravel、Carbon。這些套件的安全更新隨 OJS 升級取得。
+本外掛不附帶第三方套件，只附帶一個 Zenodo 官方圖標（GPL v3，見 `images/README.md`）。沿用 OJS 自帶的 Guzzle、Laravel、Carbon。這些套件的安全更新隨 OJS 升級取得。

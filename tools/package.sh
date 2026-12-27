@@ -8,7 +8,7 @@ version=$(sed -n 's:.*<release>\(.*\)</release>.*:\1:p' version.xml)
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version.xml has no valid release" >&2; exit 1; }
 grep -q "^## $version" CHANGELOG.md || { echo "CHANGELOG.md says nothing about $version" >&2; exit 1; }
 
-files=(PsgZenodoPlugin.php version.xml LICENSE README.md CHANGELOG.md api classes css docs jobs js locale pages templates tools/psgzenodo.php)
+files=(PsgZenodoPlugin.php version.xml LICENSE README.md CHANGELOG.md api classes css docs images jobs js locale pages templates tools/psgzenodo.php)
 # From git, so that nothing that is only on this computer can get in
 if ! git diff --quiet HEAD -- "${files[@]}" || [[ -n $(git ls-files --others --exclude-standard -- "${files[@]}") ]]; then
 	echo "There are changes that are not committed" >&2

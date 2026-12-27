@@ -89,12 +89,13 @@ class InterfaceSubscriber
                 'name' => __('plugins.generic.psgZenodo.menu'),
                 'url' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, $context->getPath(), 'psgZenodo'),
                 'isCurrent' => $request->getRequestedPage() === 'psgZenodo',
-                // Not the icon of OJS's own DOI page, which is the next entry
+                // The menu takes only OJS's own icons. menu.css puts Zenodo's over it.
                 'icon' => 'Hdd',
             ]];
             $keys = array_keys($menu);
             $position = array_search('dois', $keys, true);
             $position = $position === false ? count($keys) : $position + 1;
+            $templateMgr->addStyleSheet('psgZenodoMenu', $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/css/menu.css?v=' . $this->plugin->getCurrentVersion()?->getVersionString(false), ['contexts' => 'backend']);
             $templateMgr->setState(['menu' => array_slice($menu, 0, $position, true) + $item + array_slice($menu, $position, null, true)]);
         }
 
