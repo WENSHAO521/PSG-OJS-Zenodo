@@ -177,7 +177,9 @@ class PsgZenodoController extends PKPBaseController
                 'unresolved' => $records()->where('doi_status', 'unresolved')->count(),
                 'files' => $records()->whereIn('file_status', ['mismatch', 'changed', 'blocked'])->count(),
                 'outdated' => $records()->where('workflow_status', WorkflowStatus::SyncRequired->value)->count(),
+                'tasks' => $this->tasks('open')->count(),
             ],
+            'setup' => $this->setup($connection),
             'connection' => $connection,
             'tasks' => $this->tasks('open')->limit(10)->get()->map($this->presenter()->task(...))->all(),
             'problems' => $records()
@@ -188,6 +190,28 @@ class PsgZenodoController extends PKPBaseController
                 ->map($this->presenter()->record(...))
                 ->all(),
         ];
+    }
+
+    /**
+     * What is left to do before a journal that tries the plugin in the sandbox has seen all of it, in order.
+     */
+    private function setup(array $connection): ?array
+    {
+        if ($this->environment() !== Environment::Sandbox) {
+            return null;
+        }
+        $conditions = app(ProductionGate::class)->conditions($this->contextId());
+        $steps = [
+            'active' => ['settings', $this->settings()->isActive($this->contextId())],
+            'connection' => ['connections', $connection['status'] === 'ok'],
+            'policies' => ['routing', $conditions['policies']],
+            'sandboxRun' => ['records', $conditions['sandboxRun']],
+            'sandboxAccepted' => ['connections', $conditions['sandboxAccepted']],
+        ];
+        return array_map(
+            fn (string $name) => ['name' => $name, 'page' => $steps[$name][0], 'isDone' => $steps[$name][1]],
+            array_keys($steps)
+        );
     }
 
     private function diagnostics(Request $request): array

@@ -955,7 +955,7 @@ msgid "plugins.generic.psgZenodo.ui.page.connections"
 msgstr "連線"
 
 msgid "plugins.generic.psgZenodo.ui.page.settings"
-msgstr "設定"
+msgstr "一般設定"
 
 msgid "plugins.generic.psgZenodo.ui.page.audit"
 msgstr "稽核紀錄"
@@ -1002,20 +1002,8 @@ msgstr "待同步記錄"
 msgid "plugins.generic.psgZenodo.ui.connection"
 msgstr "連線"
 
-msgid "plugins.generic.psgZenodo.ui.openTasks"
-msgstr "待辦任務"
-
 msgid "plugins.generic.psgZenodo.ui.noTasks"
 msgstr "沒有任務。"
-
-msgid "plugins.generic.psgZenodo.ui.allTasks"
-msgstr "所有任務"
-
-msgid "plugins.generic.psgZenodo.ui.problems"
-msgstr "異常記錄"
-
-msgid "plugins.generic.psgZenodo.ui.noProblems"
-msgstr "沒有異常記錄。"
 
 msgid "plugins.generic.psgZenodo.ui.state"
 msgstr "狀態"
@@ -1136,9 +1124,6 @@ msgstr "測試連線"
 
 msgid "plugins.generic.psgZenodo.ui.testExplained"
 msgstr "測試會建立一份空白草稿並立即刪除，不會發布任何內容。"
-
-msgid "plugins.generic.psgZenodo.ui.production"
-msgstr "正式環境"
 
 msgid "plugins.generic.psgZenodo.ui.workingIn"
 msgstr "期刊目前使用："
@@ -1511,3 +1496,69 @@ msgstr "本文是針對以下文章的公告："
 
 msgid "plugins.generic.psgZenodo.setting.showNotices"
 msgstr "在讀者看到的文章頁顯示更正與撤稿"
+
+msgid "plugins.generic.psgZenodo.ui.group.articles"
+msgstr "文章"
+
+msgid "plugins.generic.psgZenodo.ui.group.work"
+msgstr "待處理"
+
+msgid "plugins.generic.psgZenodo.ui.group.setup"
+msgstr "設定"
+
+msgid "plugins.generic.psgZenodo.ui.group.system"
+msgstr "系統"
+
+msgid "plugins.generic.psgZenodo.ui.count.tasks"
+msgstr "人工任務"
+
+msgid "plugins.generic.psgZenodo.ui.attention"
+msgstr "需要處理"
+
+msgid "plugins.generic.psgZenodo.ui.nothingToDo"
+msgstr "目前沒有需要處理的事。"
+
+msgid "plugins.generic.psgZenodo.ui.totals"
+msgstr "概況"
+
+msgid "plugins.generic.psgZenodo.ui.setup"
+msgstr "設定與試用"
+
+msgid "plugins.generic.psgZenodo.ui.goTo"
+msgstr "前往「{$page}」"
+
+msgid "plugins.generic.psgZenodo.ui.goLive"
+msgstr "切換到正式環境"
+
+msgid "plugins.generic.psgZenodo.ui.auditorGroups"
+msgstr "選擇群組（已選 {$count} 個）"
+
+msgid "plugins.generic.psgZenodo.setup.active"
+msgstr "啟用外掛"
+
+msgid "plugins.generic.psgZenodo.setup.connection"
+msgstr "連接 Sandbox"
+
+msgid "plugins.generic.psgZenodo.setup.policies"
+msgstr "選擇 DOI 渠道"
+
+msgid "plugins.generic.psgZenodo.setup.sandboxRun"
+msgstr "發布一筆測試記錄"
+
+msgid "plugins.generic.psgZenodo.setup.sandboxAccepted"
+msgstr "驗收結果"
+
+msgid "plugins.generic.psgZenodo.setup.help.active"
+msgstr "先在這本期刊啟用外掛。在你開啟自動化之前，外掛不會自己動作。"
+
+msgid "plugins.generic.psgZenodo.setup.help.connection"
+msgstr "儲存 sandbox.zenodo.org 的權杖，然後測試連線。"
+
+msgid "plugins.generic.psgZenodo.setup.help.policies"
+msgstr "為整本期刊或個別欄目選擇 DOI 由誰提供。"
+
+msgid "plugins.generic.psgZenodo.setup.help.sandboxRun"
+msgstr "打開一篇測試文章，在出版選單的「Zenodo」預留 DOI 並發布，記錄就會出現在這裡。"
+
+msgid "plugins.generic.psgZenodo.setup.help.sandboxAccepted"
+msgstr "到 Zenodo 檢查測試記錄，確認無誤後驗收。"

@@ -34,15 +34,18 @@ async function visit(path) {
 		check(input) {
 			input.click();
 		},
-		/** Go to one of the plugin's pages by the name in its menu */
-		tab: async (label) => (await until(() => find('.psgZenodo__nav button', label))).click(),
+		/** Go to one of the plugin's pages by the names in its menu */
+		tab: async (group, label) => {
+			(await until(() => find('.psgZenodo__nav button', group))).click();
+			(await until(() => find('.psgZenodo__subnav button', label))).click();
+		},
 		submit(form) {
 			form.dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
 		},
 	};
 }
 
-const isUntranslated = (content) => content.match(/##[\w.]+##|\bplugins\.generic\.\w+|\b(ui|status|setting|plan|conflict|action|check|gate|provider|operation|jobStatus)\.[a-z]\w+/g);
+const isUntranslated = (content) => content.match(/##[\w.]+##|\bplugins\.generic\.\w+|\b(ui|status|setting|setup|plan|conflict|action|check|gate|provider|operation|jobStatus)\.[a-z]\w+/g);
 
 const parts = {
 	/** Every page opens, without an error or a text that is missing */
@@ -50,24 +53,31 @@ const parts = {
 		const page = await visit('psgZenodo');
 		const {d, text, until} = page;
 		await until(() => d.querySelector('.psgZenodo__nav button'));
-		const tabs = [...d.querySelectorAll('.psgZenodo__nav button')];
-		assert.equal(tabs.length, 11);
-		for (const tab of tabs) {
+		const seen = [];
+		const look = async (tab) => {
 			tab.click();
-			await until(() => tab.getAttribute('aria-current') === 'page' && !d.querySelector('.psgZenodo__page .pkpSpinner') && text(d.querySelector('.psgZenodo__page')).length > 20);
-			const content = text(d.querySelector('.psgZenodo__page'));
+			await until(() => tab.hasAttribute('aria-current') && d.querySelector('.psgZenodo__page') && !d.querySelector('.psgZenodo__page .pkpSpinner') && text(d.querySelector('.psgZenodo__page')).length > 20);
+			seen.push(text(tab));
+			const content = text(d.querySelector('.psgZenodo'));
 			assert.equal(isUntranslated(content), null, `${text(tab)}: ${content}`);
 			for (const input of d.querySelectorAll('.psgZenodo__page input, .psgZenodo__page select, .psgZenodo__page textarea')) {
 				assert.ok(input.closest('label') || input.getAttribute('aria-label') || d.querySelector(`label[for="${input.id}"]`), `${text(tab)}: a field without a label: ${input.outerHTML.slice(0, 200)}`);
 			}
+		};
+		for (const group of [...d.querySelectorAll('.psgZenodo__nav button')]) {
+			await look(group);
+			for (const tab of [...d.querySelectorAll('.psgZenodo__subnav button')]) {
+				await look(tab);
+			}
 		}
+		assert.equal(seen.length, 6 + 9, `Six entries, and four of them have nine pages: ${seen}`);
 		assert.deepEqual(page.errors, []);
 	},
 
 	/** Give a section to Zenodo, change a setting, and find both again */
 	async settings() {
 		let page = await visit('psgZenodo');
-		await page.tab('DOI channels');
+		await page.tab('Settings', 'DOI channels');
 		const row = () => [...page.d.querySelectorAll('.psgZenodo__page tr')].find((tr) => page.text(tr).startsWith('News'));
 		await page.until(row);
 		const [route, mode] = row().querySelectorAll('select');
@@ -75,7 +85,7 @@ const parts = {
 		page.choose(mode, 'assisted');
 		await page.press('Save', row);
 		await page.until(() => /Zenodo\s+Section/.test(page.text(row())));
-		await page.tab('Settings');
+		await page.tab('Settings', 'General settings');
 		await page.until(() => page.find('label', 'Deposit the JATS XML too'));
 		page.check(page.find('label', 'Deposit the JATS XML too').querySelector('input'));
 		page.submit(page.d.querySelector('.psgZenodo__page form'));
@@ -83,7 +93,7 @@ const parts = {
 		assert.deepEqual(page.errors, []);
 
 		page = await visit('psgZenodo');
-		await page.tab('Settings');
+		await page.tab('Settings', 'General settings');
 		const box = await page.until(() => page.find('label', 'Deposit the JATS XML too')?.querySelector('input'));
 		assert.equal(box.checked, true);
 	},
@@ -91,7 +101,7 @@ const parts = {
 	/** Look at the preview for an older article, start it, and find its job */
 	async history() {
 		const page = await visit('psgZenodo');
-		await page.tab('Published articles');
+		await page.tab('Articles', 'Published articles');
 		const row = await page.until(() => [...page.d.querySelectorAll('.psgZenodo__page tbody tr')].find((tr) => page.text(tr).includes(`#${publishedId}`)));
 		page.check(row.querySelector('input[type=checkbox]'));
 		await page.press('Preview (1)');

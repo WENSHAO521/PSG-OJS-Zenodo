@@ -45,7 +45,7 @@ index[application/pdf] = "/usr/bin/pdftotext -enc UTF-8 -nopgbrk %s - | /usr/bin
 |---|---|
 | 伺服器環境變數（建議） | `PSG_ZENODO_SANDBOX_TOKEN`、`PSG_ZENODO_PRODUCTION_TOKEN`；單一期刊加 `_<期刊 ID>` |
 | `config.inc.php` 的 `[psgzenodo]` | `sandbox_token`、`production_token`；單一期刊加 `_<期刊 ID>` |
-| 後台「連線」頁 | 以 `app_key` 加密後存入資料庫，之後不再顯示 |
+| 後台「設定 > 連線」頁 | 以 `app_key` 加密後存入資料庫，之後不再顯示 |
 
 權杖在 Zenodo 的 *Applications > Personal access tokens* 建立，需要 `deposit:write` 與 `deposit:actions`。Sandbox 與正式環境是兩個獨立網站，帳號和權杖都要分開申請。
 

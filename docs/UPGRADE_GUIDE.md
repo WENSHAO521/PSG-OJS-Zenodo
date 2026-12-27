@@ -3,9 +3,9 @@
 ## 升級外掛
 
 1. 備份資料庫。
-2. 在「佇列」確認沒有執行中的工作。
+2. 在「待處理 > 佇列」確認沒有執行中的工作。
 3. 外掛清單 > PSG Zenodo > 升級，上傳新的安裝檔。資料表會自動逐步升級，既有資料保留。
-4. 看「系統診斷」，資料表應顯示正常。
+4. 看「系統 > 系統診斷」，資料表應顯示正常。
 
 升級中斷時：重新執行 `php lib/pkp/tools/installPluginVersion.php plugins/generic/psgZenodo/version.xml`。已完成的步驟會自動略過。
 

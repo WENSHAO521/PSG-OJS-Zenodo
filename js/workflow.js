@@ -85,7 +85,7 @@
 			<div class="psgZenodo psgZenodo--panel">
 				<pkp-spinner v-if="!state"></pkp-spinner>
 				<template v-else>
-					<p v-if="state.environment === 'sandbox'" class="psgZenodo__notice">{{ t('ui.sandboxNotice') }}</p>
+					<p v-if="state.environment === 'sandbox' && !state.decision.conflicts.includes('sandboxDoi')" class="psgZenodo__notice">{{ t('ui.sandboxNotice') }}</p>
 
 					<dl class="psgZenodo__facts">
 						<dt>{{ t('ui.channel') }}</dt>

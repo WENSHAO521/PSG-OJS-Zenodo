@@ -955,7 +955,7 @@ msgid "plugins.generic.psgZenodo.ui.page.connections"
 msgstr "Connection"
 
 msgid "plugins.generic.psgZenodo.ui.page.settings"
-msgstr "Settings"
+msgstr "General settings"
 
 msgid "plugins.generic.psgZenodo.ui.page.audit"
 msgstr "Audit log"
@@ -1002,20 +1002,8 @@ msgstr "Records to update"
 msgid "plugins.generic.psgZenodo.ui.connection"
 msgstr "Connection"
 
-msgid "plugins.generic.psgZenodo.ui.openTasks"
-msgstr "Tasks for you"
-
 msgid "plugins.generic.psgZenodo.ui.noTasks"
 msgstr "There are no tasks."
-
-msgid "plugins.generic.psgZenodo.ui.allTasks"
-msgstr "All tasks"
-
-msgid "plugins.generic.psgZenodo.ui.problems"
-msgstr "Records with problems"
-
-msgid "plugins.generic.psgZenodo.ui.noProblems"
-msgstr "No record has a problem."
 
 msgid "plugins.generic.psgZenodo.ui.state"
 msgstr "State"
@@ -1136,9 +1124,6 @@ msgstr "Test connection"
 
 msgid "plugins.generic.psgZenodo.ui.testExplained"
 msgstr "The test creates an empty draft and deletes it again. Nothing is published."
-
-msgid "plugins.generic.psgZenodo.ui.production"
-msgstr "Production"
 
 msgid "plugins.generic.psgZenodo.ui.workingIn"
 msgstr "The journal works in:"
@@ -1511,3 +1496,69 @@ msgstr "This article is a notice about:"
 
 msgid "plugins.generic.psgZenodo.setting.showNotices"
 msgstr "Show corrections and retractions on the article's page for readers"
+
+msgid "plugins.generic.psgZenodo.ui.group.articles"
+msgstr "Articles"
+
+msgid "plugins.generic.psgZenodo.ui.group.work"
+msgstr "To do"
+
+msgid "plugins.generic.psgZenodo.ui.group.setup"
+msgstr "Settings"
+
+msgid "plugins.generic.psgZenodo.ui.group.system"
+msgstr "System"
+
+msgid "plugins.generic.psgZenodo.ui.count.tasks"
+msgstr "Tasks for a person"
+
+msgid "plugins.generic.psgZenodo.ui.attention"
+msgstr "Needs attention"
+
+msgid "plugins.generic.psgZenodo.ui.nothingToDo"
+msgstr "Nothing needs you right now."
+
+msgid "plugins.generic.psgZenodo.ui.totals"
+msgstr "At a glance"
+
+msgid "plugins.generic.psgZenodo.ui.setup"
+msgstr "Set up and try it out"
+
+msgid "plugins.generic.psgZenodo.ui.goTo"
+msgstr "Go to \"{$page}\""
+
+msgid "plugins.generic.psgZenodo.ui.goLive"
+msgstr "Switch to production"
+
+msgid "plugins.generic.psgZenodo.ui.auditorGroups"
+msgstr "Choose groups ({$count} chosen)"
+
+msgid "plugins.generic.psgZenodo.setup.active"
+msgstr "Turn the plugin on"
+
+msgid "plugins.generic.psgZenodo.setup.connection"
+msgstr "Connect to the sandbox"
+
+msgid "plugins.generic.psgZenodo.setup.policies"
+msgstr "Choose the DOI channel"
+
+msgid "plugins.generic.psgZenodo.setup.sandboxRun"
+msgstr "Publish a test record"
+
+msgid "plugins.generic.psgZenodo.setup.sandboxAccepted"
+msgstr "Accept the results"
+
+msgid "plugins.generic.psgZenodo.setup.help.active"
+msgstr "Turn the plugin on for this journal. Nothing happens by itself until you choose so."
+
+msgid "plugins.generic.psgZenodo.setup.help.connection"
+msgstr "Save a token of sandbox.zenodo.org and test the connection."
+
+msgid "plugins.generic.psgZenodo.setup.help.policies"
+msgstr "Choose for the journal, or for single sections, where DOIs come from."
+
+msgid "plugins.generic.psgZenodo.setup.help.sandboxRun"
+msgstr "Open a test article, reserve its DOI under \"Zenodo\" in the publication menu, and publish it. Its record then appears here."
+
+msgid "plugins.generic.psgZenodo.setup.help.sandboxAccepted"
+msgstr "Look at the test record on Zenodo, and accept the results if they are right."

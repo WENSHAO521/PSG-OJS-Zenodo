@@ -50,48 +50,57 @@
 	// Overview
 	//
 
+	/** Where a number of the overview is dealt with */
+	const ATTENTION = {tasks: 'tasks', failed: 'queue', review: 'records', unresolved: 'records', files: 'records', outdated: 'records'};
+
 	const Dashboard = {
+		props: {state: Object, can: Object},
 		emits: ['open'],
-		data: () => ({state: null}),
-		async mounted() {
-			this.state = await call('GET', 'dashboard');
+		data: () => ({totals: ['published', 'reserved', 'waiting']}),
+		computed: {
+			attention() {
+				return Object.entries(ATTENTION).filter(([name]) => this.state.counts[name] > 0).map(([name, page]) => ({name, page, count: this.state.counts[name]}));
+			},
+			nextStep() {
+				return this.state.setup?.find((step) => !step.isDone);
+			},
 		},
 		methods: helpers,
 		template: `
-			<pkp-spinner v-if="!state"></pkp-spinner>
-			<template v-else>
-				<p v-if="!state.active" class="psgZenodo__notice">{{ t('ui.inactiveNotice') }}</p>
-				<ul class="psgZenodo__counts">
-					<li v-for="(value, name) in state.counts" :key="name" :class="{'psgZenodo__count--attention': value > 0 && ['failed', 'review', 'unresolved', 'files', 'outdated'].includes(name)}">
-						<strong>{{ value }}</strong>
-						<span>{{ t('ui.count.' + name) }}</span>
-					</li>
-				</ul>
-				<p>
-					{{ t('ui.connection') }} ({{ t('environment.' + state.environment) }}):
-					<psg-state group="connection" :value="state.connection.status"></psg-state>
-				</p>
+			<p v-if="!state.active" class="psgZenodo__notice">{{ t('ui.inactiveNotice') }}</p>
 
-				<h2>{{ t('ui.openTasks') }}</h2>
-				<p v-if="!state.tasks.length">{{ t('ui.noTasks') }}</p>
-				<ul v-else class="psgZenodo__list">
-					<li v-for="task in state.tasks" :key="task.id">
-						{{ task.text }}
-						<span class="psgZenodo__muted">{{ task.title }} (#{{ task.submissionId }})</span>
+			<section v-if="can.manage && nextStep" class="psgZenodo__setup">
+				<h2>{{ t('ui.setup') }}</h2>
+				<ol class="psgZenodo__progress">
+					<li v-for="step in state.setup" :key="step.name" :class="{'psgZenodo__progress--done': step.isDone, 'psgZenodo__progress--next': step === nextStep}" :aria-current="step === nextStep ? 'step' : undefined">
+						{{ t('setup.' + step.name) }}
+						<span class="-screenReader">{{ step.isDone ? t('ui.done') : t('ui.notDone') }}</span>
 					</li>
-				</ul>
-				<pkp-button v-if="state.tasks.length" is-link @click="$emit('open', 'tasks')">{{ t('ui.allTasks') }}</pkp-button>
+				</ol>
+				<p>{{ t('setup.help.' + nextStep.name) }}</p>
+				<pkp-button is-primary @click="$emit('open', nextStep.page)">{{ t('ui.goTo', {page: t('ui.page.' + nextStep.page)}) }}</pkp-button>
+			</section>
 
-				<h2>{{ t('ui.problems') }}</h2>
-				<p v-if="!state.problems.length">{{ t('ui.noProblems') }}</p>
-				<ul v-else class="psgZenodo__list">
-					<li v-for="record in state.problems" :key="record.id">
-						<button type="button" class="psgZenodo__link" @click="$emit('open', 'records', record.id)">{{ record.title }}</button>
-						<psg-state group="status" :value="record.status"></psg-state>
-						<span class="psgZenodo__error">{{ record.error }}</span>
-					</li>
-				</ul>
-			</template>`,
+			<h2>{{ t('ui.attention') }}</h2>
+			<p v-if="!attention.length" class="psgZenodo__calm">{{ t('ui.nothingToDo') }}</p>
+			<ul v-else class="psgZenodo__attention">
+				<li v-for="item in attention" :key="item.name">
+					<button type="button" @click="$emit('open', item.page)"><strong>{{ item.count }}</strong> {{ t('ui.count.' + item.name) }}</button>
+				</li>
+			</ul>
+			<ul v-if="state.problems.length" class="psgZenodo__list">
+				<li v-for="record in state.problems" :key="record.id">
+					<button type="button" class="psgZenodo__link" @click="$emit('open', 'records', record.id)">{{ record.title }}</button>
+					<psg-state group="status" :value="record.status"></psg-state>
+					<span class="psgZenodo__error">{{ record.error }}</span>
+				</li>
+			</ul>
+
+			<h2>{{ t('ui.totals') }}</h2>
+			<ul class="psgZenodo__counts">
+				<li v-for="name in totals" :key="name"><strong>{{ state.counts[name] }}</strong> <span>{{ t('ui.count.' + name) }}</span></li>
+				<li><psg-state group="connection" :value="state.connection.status"></psg-state> <span>{{ t('ui.connection') }}</span></li>
+			</ul>`,
 	};
 
 	//
@@ -193,7 +202,7 @@
 				</section>
 
 				<section v-if="production" class="psgZenodo__card">
-					<h2>{{ t('ui.production') }}</h2>
+					<h2>{{ t('ui.goLive') }}</h2>
 					<p>{{ t('ui.workingIn') }} <strong>{{ t('environment.' + production.environment) }}</strong></p>
 					<template v-if="production.environment === 'sandbox'">
 						<ul class="psgZenodo__steps">
@@ -282,7 +291,10 @@
 
 					<h2>{{ t('ui.auditors') }}</h2>
 					<p class="psgZenodo__muted">{{ t('ui.auditorsExplained') }}</p>
-					<label v-for="group in state.userGroups" :key="group.id" class="psgZenodo__check"><input v-model="form.auditorUserGroupIds" type="checkbox" :value="group.id" /> {{ group.name }}</label>
+					<details class="psgZenodo__details">
+						<summary>{{ t('ui.auditorGroups', {count: form.auditorUserGroupIds.length}) }}</summary>
+						<label v-for="group in state.userGroups" :key="group.id" class="psgZenodo__check"><input v-model="form.auditorUserGroupIds" type="checkbox" :value="group.id" /> {{ group.name }}</label>
+					</details>
 
 					<h2>POSI</h2>
 					<label class="psgZenodo__check"><input v-model="form.posiEnabled" type="checkbox" /> {{ t('setting.posiEnabled') }}</label>
@@ -840,16 +852,29 @@
 		connections: Connections, settings: SettingsForm, audit: Audit, diagnostics: Diagnostics,
 	};
 
+	/** The menu: what belongs together is behind one entry */
+	const GROUPS = {
+		dashboard: ['dashboard'], articles: ['records', 'history'], notices: ['notices'], work: ['tasks', 'queue'],
+		setup: ['connections', 'routing', 'settings'], system: ['diagnostics', 'audit'],
+	};
+
 	const PsgZenodoAdmin = {
-		data: () => ({page: 'dashboard', initialId: null, info: null, visit: 0}),
+		data: () => ({page: 'dashboard', initialId: null, info: null, state: null, visit: 0}),
 		computed: {
 			component() {
 				return PAGES[this.page];
 			},
-			pages: () => Object.keys(PAGES),
+			groups: () => Object.entries(GROUPS).map(([name, pages]) => ({name, pages, label: t((pages.length > 1 ? 'ui.group.' : 'ui.page.') + name)})),
+			group() {
+				return this.groups.find(({pages}) => pages.includes(this.page));
+			},
+			/** What waits for a person */
+			waiting() {
+				return this.state ? this.state.counts.tasks + this.state.counts.failed : 0;
+			},
 			attributes() {
 				const names = Object.keys(this.component.props ?? {});
-				const all = {can: this.info.can, initialId: this.initialId ?? undefined, journalId: window.psgZenodo.journalId};
+				const all = {can: this.info.can, state: this.state, initialId: this.initialId ?? undefined, journalId: window.psgZenodo.journalId};
 				return Object.fromEntries(Object.entries(all).filter(([name]) => names.includes(name)));
 			},
 		},
@@ -863,9 +888,13 @@
 		methods: {
 			...helpers,
 			async loadInfo() {
-				this.info = await call('GET', 'settings');
+				[this.info] = await Promise.all([call('GET', 'settings'), this.loadState()]);
+			},
+			async loadState() {
+				this.state = (await call('GET', 'dashboard')) ?? this.state;
 			},
 			open(page, id = null) {
+				this.loadState();
 				this.page = page;
 				this.initialId = id;
 				this.visit++;
@@ -877,9 +906,12 @@
 				<h1 class="app__pageHeading">{{ t('ui.title') }}</h1>
 				<p v-if="info" class="psgZenodo__environment" :class="'psgZenodo__environment--' + info.environment">{{ t('ui.environmentBanner.' + info.environment) }}</p>
 				<nav class="psgZenodo__nav" :aria-label="t('ui.title')">
-					<button v-for="name in pages" :key="name" type="button" :aria-current="name === page ? 'page' : undefined" @click="open(name)">{{ t('ui.page.' + name) }}</button>
+					<button v-for="entry in groups" :key="entry.name" type="button" :aria-current="entry === group ? 'true' : undefined" @click="open(entry.pages[0])">{{ entry.label }}<span v-if="entry.name === 'work' && waiting" class="psgZenodo__badge">{{ waiting }}</span></button>
 				</nav>
-				<div v-if="info" class="psgZenodo__page">
+				<nav v-if="group.pages.length > 1" class="psgZenodo__subnav" :aria-label="group.label">
+					<button v-for="name in group.pages" :key="name" type="button" :aria-current="name === page ? 'page' : undefined" @click="open(name)">{{ t('ui.page.' + name) }}</button>
+				</nav>
+				<div v-if="info && state" class="psgZenodo__page">
 					<component :is="component" :key="page + visit" v-bind="attributes" @open="open" @changed="loadInfo"></component>
 				</div>
 				<pkp-spinner v-else></pkp-spinner>

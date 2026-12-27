@@ -89,7 +89,8 @@ class InterfaceSubscriber
                 'name' => __('plugins.generic.psgZenodo.menu'),
                 'url' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, $context->getPath(), 'psgZenodo'),
                 'isCurrent' => $request->getRequestedPage() === 'psgZenodo',
-                'icon' => 'NavDoi',
+                // Not the icon of OJS's own DOI page, which is the next entry
+                'icon' => 'Hdd',
             ]];
             $keys = array_keys($menu);
             $position = array_search('dois', $keys, true);

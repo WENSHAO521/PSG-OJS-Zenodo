@@ -26,15 +26,28 @@ await Promise.all([page.waitForNavigation(), page.press('#password', 'Enter')]);
 await page.goto(`${base}/psgZenodo`);
 const tabs = page.locator('.psgZenodo__nav button');
 await tabs.first().waitFor();
-for (let index = 0; index < (await tabs.count()); index++) {
-	await tabs.nth(index).click();
+let number = 0;
+async function picture() {
+	number++;
 	await page.waitForTimeout(1200);
-	await page.locator('.psgZenodo').first().screenshot({path: `${folder}/part-${String(index + 1).padStart(2, '0')}.png`});
-	await page.screenshot({path: `${folder}/admin-${String(index + 1).padStart(2, '0')}.png`, fullPage: true});
+	const name = String(number).padStart(2, '0');
+	await page.locator('.psgZenodo').first().screenshot({path: `${folder}/part-${name}.png`});
+	await page.screenshot({path: `${folder}/admin-${name}.png`, fullPage: true});
 	// Nothing may be wider than the page, except tables, which scroll by themselves
 	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	if (overflow > 1) {
-		problems.push(`Page ${index + 1} is ${overflow} pixels too wide`);
+		problems.push(`Page ${number} is ${overflow} pixels too wide`);
+	}
+}
+for (let index = 0; index < (await tabs.count()); index++) {
+	await tabs.nth(index).click();
+	const pages = page.locator('.psgZenodo__subnav button');
+	const count = await pages.count();
+	for (let second = 0; second < Math.max(count, 1); second++) {
+		if (count) {
+			await pages.nth(second).click();
+		}
+		await picture();
 	}
 }
 
