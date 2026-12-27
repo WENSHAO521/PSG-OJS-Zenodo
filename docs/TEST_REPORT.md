@@ -1,6 +1,6 @@
 # 測試報告
 
-2026-12-27，版本 0.9.1.0，OJS 3.5.0-7。GitHub Actions 的即時結果見倉庫的 Actions 頁。
+2026-12-27，版本 0.9.2.0，OJS 3.5.0-7。GitHub Actions 的即時結果見倉庫的 Actions 頁。
 
 ## 結論
 
