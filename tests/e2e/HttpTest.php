@@ -128,7 +128,8 @@ class HttpTest extends ZenodoTestCase
             if (!$isWaiting) {
                 return;
             }
-            exec('cd ' . escapeshellarg($root) . ' && php lib/pkp/tools/jobs.php work --stop-when-empty 2>&1', $output);
+            // Up to OJS 3.5.0-6 the option works only with a value, and without one the worker never ends
+            exec('cd ' . escapeshellarg($root) . ' && php lib/pkp/tools/jobs.php work --stop-when-empty=1 2>&1', $output);
         }
         $this->fail("The queue never became empty:\n" . implode("\n", $output));
     }

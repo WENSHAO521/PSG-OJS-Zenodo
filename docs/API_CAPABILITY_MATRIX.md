@@ -29,7 +29,7 @@
 | 預留 DOI | 可以 | `POST /records/{id}/draft/pids/doi` → 201 | 已存在時回 400 “A PID already exists for type doi” | 2026-12-27 Sandbox（“already exists” 的 400 未遇到） |
 | 發布前 DOI 是否已註冊 | **沒有** | 文件：發布時才註冊 | 介面必須分開顯示「已預留」與「已註冊」 | 未 |
 | 更新草稿保留 DOI | 可以 | `PUT /records/{id}/draft` | 目前原始碼在請求沒有 `pids` 時會保留原值；本專案一律明確帶上，不依賴這一點 | 2026-12-27 Sandbox（明確帶上 `pids`） |
-| 使用既有 DOI | 可以 | `pids.doi.provider = external` | 不能是 Zenodo 自己的前綴 | 未 |
+| 使用既有 DOI | 可以 | `pids.doi.provider = external` | 不能是 Zenodo 自己的前綴 | 2026-12-27 Sandbox（草稿階段） |
 | 檔案上傳 | 可以 | `POST …/files` → `PUT …/content` → `POST …/commit` | 空檔案會被拒絕 | 2026-12-27 Sandbox（小檔） |
 | 斷點續傳 | **不能** | 新 API 的一般傳輸沒有續傳 | 改為安全重試：先列出遠端檔案，只補傳缺少或不符的 | 未 |
 | 遠端 SHA-256 | **不能** | 遠端只提供 `md5:` 校驗和 | 本地記 SHA-256；遠端比對用 MD5 與大小 | 2026-12-27 Sandbox（MD5 比對成功） |
@@ -38,7 +38,7 @@
 | 冪等鍵 | **不能** | API 沒有這種標頭 | 改用「先查再做」＋唯一標記＋資料庫鎖 | — |
 | 修改已發布元資料 | 可以 | `POST …/draft` → `PUT` → `publish` | 重複呼叫 `POST …/draft` 會取回同一草稿 | 2026-12-27 Sandbox |
 | 修改已發布檔案 | 原則上不能 | Zenodo 設有發布後 30 天的寬限政策，需另走 `file-modification` | 本專案不自動使用，改用新版本或人工處理 | 未 |
-| 新版本 | 可以，但**僅限 Zenodo DOI** | `POST /records/{id}/versions` | `RDM_ALLOW_EXTERNAL_DOI_VERSIONING = False`：使用外部 DOI（如 Crossref）的記錄不能建立新版本 | 未 |
+| 新版本 | 可以，但**僅限 Zenodo DOI** | `POST /records/{id}/versions` | `RDM_ALLOW_EXTERNAL_DOI_VERSIONING = False`：使用外部 DOI（如 Crossref）的記錄不能建立新版本 | 2026-12-27 Sandbox（建立草稿與預留 DOI） |
 | Concept DOI | 可以讀取 | 已發布記錄的 `parent.pids.doi` | 只在 Zenodo DOI 記錄存在 | 2026-12-27 Sandbox |
 | 社群送審（草稿） | 可以 | `PUT …/draft/review` → `POST …/actions/submit-review` | 草稿階段**只能送一個社群**；送審未決時不能直接發布 | 未 |
 | 社群加入（已發布） | 可以，可多個 | `POST /records/{id}/communities` | 回傳 `processed`、`errors` | 未 |

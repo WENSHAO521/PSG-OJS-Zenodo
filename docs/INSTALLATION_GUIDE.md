@@ -13,7 +13,7 @@
 * * * * * php /path/to/ojs/lib/pkp/tools/scheduler.php run >> /dev/null 2>&1
 ```
 
-- 背景工作：`[queues] job_runner = On`，或獨立的 `php lib/pkp/tools/jobs.php work`。
+- 背景工作：`[queues] job_runner = On`，或獨立的 `php lib/pkp/tools/jobs.php work`。用 cron 定時執行時要寫 `work --stop-when-empty=1`：3.5.0-6 以前不認得沒有值的 `--stop-when-empty`，程式不會結束。
 
 ## 2. 安裝
 
