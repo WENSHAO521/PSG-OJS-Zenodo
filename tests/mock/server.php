@@ -36,7 +36,8 @@ if ($path === '/__fault') {
         preg_replace('#^/api/#', '', $path),
         $_GET,
         $_SERVER['HTTP_AUTHORIZATION'] ?? null,
-        $body
+        $body,
+        $_SERVER['HTTP_ACCEPT'] ?? ''
     );
 }
 file_put_contents($stateFile, json_encode([$fake->state, array_values($fake->faults)]));

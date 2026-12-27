@@ -134,7 +134,8 @@ abstract class ZenodoTestCase extends PKPTestCase
                 substr($uri->getPath(), strlen('/api/')),
                 $query,
                 $request->getHeaderLine('Authorization') ?: null,
-                (string) $request->getBody()
+                (string) $request->getBody(),
+                $request->getHeaderLine('Accept')
             );
             if ($status === 0) {
                 return Create::rejectionFor(new ConnectException('cURL error 28: Operation timed out', $request, null, ['errno' => 28]));

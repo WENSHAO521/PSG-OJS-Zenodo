@@ -21,6 +21,11 @@ use Psr\Http\Message\ResponseInterface;
 
 class ZenodoClient
 {
+    /**
+     * InvenioRDM's own format. With application/json alone, Zenodo describes a record as its old API did,
+     * without "pids" and "parent". Not every endpoint has the first one, so both are named.
+     */
+    private const ACCEPT = 'application/vnd.inveniordm.v1+json, application/json;q=0.9';
     private const OWN_RECORDS = 'user/records';
     private const TIMEOUT = 45;
     private const CONNECT_TIMEOUT = 10;
@@ -277,7 +282,7 @@ class ZenodoClient
             'allow_redirects' => false,
             'http_errors' => false,
         ];
-        $options['headers'] = ($options['headers'] ?? []) + ['Accept' => 'application/json'];
+        $options['headers'] = ($options['headers'] ?? []) + ['Accept' => self::ACCEPT];
         if ($this->token) {
             $options['headers']['Authorization'] = 'Bearer ' . $this->token;
         }

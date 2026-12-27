@@ -31,6 +31,8 @@ class FakeZenodo
     /** What arrives is not what was sent */
     public bool $corruptsUploads = false;
 
+    /** Whether the request asked for InvenioRDM's own format */
+    private bool $isNative = false;
     public string $token = 'test-token-0123456789abcdef';
     public string $prefix = '10.5072';
 
@@ -82,8 +84,9 @@ class FakeZenodo
     /**
      * @return array{int, array<string, string>, string} Status, headers and body; status 0 means that no answer arrives
      */
-    public function handle(string $method, string $path, array $query, ?string $authorization, string $body): array
+    public function handle(string $method, string $path, array $query, ?string $authorization, string $body, string $accept = ''): array
     {
+        $this->isNative = str_contains($accept, 'application/vnd.inveniordm.v1+json');
         $path = trim(rawurldecode($path), '/');
         $this->log[] = ['method' => $method, 'path' => $path];
 
@@ -419,6 +422,14 @@ class FakeZenodo
         }
         if ($isDraft && ($errors = $this->problems($body, $record))) {
             $shown['errors'] = $errors;
+        }
+        if (!$this->isNative) {
+            // Zenodo's old format, see ZenodoJSONSerializer in zenodo-rdm
+            return [
+                'id' => (int) $record['id'], 'recid' => $record['id'], 'conceptrecid' => $record['parent'], 'doi' => $record['doi'],
+                'created' => $record['created'], 'title' => $body['metadata']['title'] ?? null, 'metadata' => ['title' => $body['metadata']['title'] ?? null],
+                'state' => $record['published'] ? 'done' : 'unsubmitted', 'submitted' => $record['published'], 'links' => $shown['links'],
+            ];
         }
         return $shown;
     }
