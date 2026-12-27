@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the installation package: tools/package.sh [output directory]
+# Builds the installation package, one for every release of OJS 3.5: tools/package.sh [output directory]
 # Only what a server needs goes in. Tests, development files and local files stay out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,7 +15,7 @@ if ! git diff --quiet HEAD -- "${files[@]}" || [[ -n $(git ls-files --others --e
 	exit 1
 fi
 mkdir -p "$out"
-package="$out/psgZenodo-$version.tar.gz"
+package="$out/psgZenodo-OJS3.5-$version.tar.gz"
 git archive --format=tar --prefix=psgZenodo/ --mtime="$(git log -1 --format=%cI)" HEAD "${files[@]}" | gzip -n9 >"$package"
 
 # Look at what is really in the package
@@ -29,5 +29,4 @@ if tar -xzOf "$package" | grep -aEq 'gh[pousr]_[A-Za-z0-9]{30,}|-----BEGIN [A-Z 
 	exit 1
 fi
 grep -q '^psgZenodo/version.xml$' <<<"$list"
-(cd "$out" && sha256sum "$(basename "$package")" >"$(basename "$package").sha256")
-echo "$package"
+(cd "$out" && sha256sum "$(basename "$package")")

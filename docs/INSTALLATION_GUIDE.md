@@ -18,8 +18,8 @@
 ## 2. 安裝
 
 1. 備份資料庫與檔案目錄。
-2. 核對安裝檔：`sha256sum -c psgZenodo-0.9.3.0.tar.gz.sha256`
-3. 以**網站管理員**身分進入任一期刊的「網站 > 外掛 > 上傳新外掛」，上傳 `psgZenodo-0.9.3.0.tar.gz`。
+2. 核對安裝檔：`sha256sum psgZenodo-OJS3.5-0.9.3.0.tar.gz` 的結果要和發行頁寫的 SHA-256 相同。3.5.0-0 至 3.5.0-7 都用這一個檔案。
+3. 以**網站管理員**身分進入任一期刊的「網站 > 外掛 > 上傳新外掛」，上傳 `psgZenodo-OJS3.5-0.9.3.0.tar.gz`。
    （或解壓到 `plugins/generic/psgZenodo`，再執行 `php lib/pkp/tools/installPluginVersion.php plugins/generic/psgZenodo/version.xml`。）
 4. 檢查環境：
 

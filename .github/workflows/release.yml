@@ -40,5 +40,6 @@ jobs:
       - name: Publish
         run: |
           # Versions before 1.0 are for tests
+          printf '\nSHA-256：`%s`\n' "$(sha256sum dist/*.tar.gz | cut -d" " -f1)" >>notes.md
           [[ $VERSION == 0.* ]] && flag=--prerelease || flag=--latest
-          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" "$flag" --title "PSG-OJS-Zenodo v$VERSION" --notes-file notes.md
+          gh release create "v$VERSION" dist/*.tar.gz --target "$GITHUB_SHA" "$flag" --title "PSG-OJS-Zenodo v$VERSION" --notes-file notes.md
