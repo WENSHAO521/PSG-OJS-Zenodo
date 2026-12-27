@@ -14,6 +14,7 @@ namespace APP\plugins\generic\psgZenodo\tests\sandbox;
 use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\api\ClientFactory;
+use APP\plugins\generic\psgZenodo\classes\community\CommunityService;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
@@ -207,6 +208,17 @@ class SandboxTest extends ZenodoTestCase
         $this->assertSame($doi, $this->article($submission)->getDoi(), 'The article keeps its DOI');
     }
 
+    /** The answer of a community, which people give on Zenodo's pages */
+    private function decide(string $requestId, string $action): void
+    {
+        $response = Application::get()->getHttpClient()->request('POST', Environment::Sandbox->apiBase() . "requests/{$requestId}/actions/{$action}", [
+            'headers' => ['Authorization' => 'Bearer ' . getenv('PSG_ZENODO_SANDBOX_TOKEN'), 'Accept' => 'application/json'],
+            'json' => new \stdClass(),
+            'http_errors' => false,
+        ]);
+        $this->assertSame(200, $response->getStatusCode(), "{$action}: " . mb_substr((string) $response->getBody(), 0, 300));
+    }
+
     /** A community of the token's owner, whose name the workflow looks up, and one that does not exist */
     public function testACommunityIsOfferedThePublishedRecord(): void
     {
@@ -234,7 +246,18 @@ class SandboxTest extends ZenodoTestCase
         $remote = $client->getRecord($record->zenodo_record_id);
         $this->assertSame($row->status->value === 'accepted', in_array($row->community_id, $remote['parent']['communities']['ids'] ?? [], true));
         if ($row->status->value === 'submitted') {
-            $this->assertSame('submitted', $client->getRequest($row->request_id)['status']);
+            // The owner of the token looks after the community too: turned down, offered again, and taken
+            $this->decide($row->request_id, 'decline');
+            $this->finish(Operation::Communities, $record);
+            $this->assertSame('declined', $row->refresh()->status->value);
+            app(CommunityService::class)->resubmit($record, $row);
+            $this->finish(Operation::Communities, $record);
+            $this->assertSame('submitted', $row->refresh()->status->value, (string) $row->last_error);
+            $this->decide($row->request_id, 'accept');
+            $this->finish(Operation::Communities, $record);
+            $this->assertSame('accepted', $row->refresh()->status->value);
+            $remote = $client->getRecord($record->zenodo_record_id);
+            $this->assertContains($row->community_id, $remote['parent']['communities']['ids']);
         }
         // Neither answer has anything to do with the DOI
         $this->assertSame([$record->doi, 'registered'], [$remote['pids']['doi']['identifier'], $record->doi_status->value]);
