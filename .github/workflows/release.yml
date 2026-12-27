@@ -12,7 +12,7 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: The tag, version.xml and the changelog must agree
         run: |
           version=$(sed -n 's:.*<release>\(.*\)</release>.*:\1:p' version.xml)

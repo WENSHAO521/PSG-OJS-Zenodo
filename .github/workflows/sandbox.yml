@@ -18,7 +18,7 @@ jobs:
         ports: ['3306:3306']
         options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {path: plugin}
       - uses: shivammathur/setup-php@v2
         with:

@@ -23,7 +23,7 @@ jobs:
       matrix:
         php: ['8.2', '8.3', '8.4']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -52,9 +52,9 @@ jobs:
         image: postgres:16
         env: {POSTGRES_DB: ojs, POSTGRES_USER: ojs, POSTGRES_PASSWORD: ojs}
         ports: ['5432:5432']
-        options: --health-cmd=pg_isready --health-interval=5s --health-retries=20
+        options: --health-cmd="pg_isready -U ojs" --health-interval=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {path: plugin}
       - uses: shivammathur/setup-php@v2
         with:
@@ -70,7 +70,7 @@ jobs:
   quality:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {path: plugin}
       - uses: shivammathur/setup-php@v2
         with:
@@ -103,14 +103,14 @@ jobs:
     env:
       PSG_BUILD_JS: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {path: plugin}
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: bcmath, curl, fileinfo, ftp, gd, intl, mbstring, mysqli, pdo_mysql, xml, xsl, zip
           tools: composer
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: {node-version: '22'}
       - name: Build, install, use, upgrade and remove the package
         run: |

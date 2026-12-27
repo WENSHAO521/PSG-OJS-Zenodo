@@ -75,12 +75,12 @@ class MetadataTest extends ZenodoTestCase
         $author = Repo::author()->getCollector()->filterByPublicationIds([$submission->getCurrentPublication()->getId()])->getMany()->first();
         $affiliation = Repo::affiliation()->newDataObject(['authorId' => $author->getId(), 'name' => ['en' => 'Sejong Institute']]);
         Repo::affiliation()->add($affiliation);
-        $rorId = Repo::ror()->add(Repo::ror()->newDataObject(['ror' => 'https://ror.org/03yrm5c26', 'displayLocale' => 'en', 'isActive' => true, 'searchPhrase' => 'x', 'name' => ['en' => 'California Digital Library']]));
+        $rorId = Repo::ror()->add(Repo::ror()->newDataObject(['ror' => 'https://ror.org/0testid99', 'displayLocale' => 'en', 'isActive' => true, 'searchPhrase' => 'x', 'name' => ['en' => 'An institute that does not exist']]));
         $this->assertGreaterThan(0, $rorId);
-        Repo::affiliation()->add(Repo::affiliation()->newDataObject(['authorId' => $author->getId(), 'ror' => 'https://ror.org/03yrm5c26']));
+        Repo::affiliation()->add(Repo::affiliation()->newDataObject(['authorId' => $author->getId(), 'ror' => 'https://ror.org/0testid99']));
         $this->assertSame([
             ['name' => 'Sejong Institute'],
-            ['id' => '03yrm5c26', 'name' => 'California Digital Library'],
+            ['id' => '0testid99', 'name' => 'An institute that does not exist'],
         ], $this->map($submission)['metadata']['creators'][0]['affiliations']);
     }
 

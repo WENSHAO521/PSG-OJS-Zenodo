@@ -27,4 +27,5 @@ sed -i -e "s#^base_url = .*#base_url = \"http://127.0.0.1:${PSG_PORT:-8035}\"#" 
 if [[ ! ${PSG_WITHOUT_PLUGIN:-} ]]; then
 	ln -sfn "$plugin" plugins/generic/psgZenodo
 	printf '\n[psgzenodo]\nsandbox_api_base = "%s"\nallow_sandbox_doi_writeback = On\n' "${PSG_SANDBOX_API:-}" >>config.inc.php
+	php lib/pkp/tools/installPluginVersion.php plugins/generic/psgZenodo/version.xml
 fi
