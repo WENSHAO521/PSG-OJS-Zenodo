@@ -18,6 +18,18 @@ jobs:
         ports: ['3306:3306']
         options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
     steps:
+      - name: Ask the sandbox about the token, without the plugin
+        env:
+          TOKEN: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+        run: |
+          [[ $TOKEN ]] || { echo "::error::The secret ZENODO_SANDBOX_TOKEN is not set"; exit 1; }
+          [[ $TOKEN =~ ^[A-Za-z0-9]{60}$ ]] || echo "::warning::The secret does not look like a Zenodo token (60 letters and digits, no spaces)"
+          for path in user/records deposit/depositions; do
+            code=$(printf 'Authorization: Bearer %s' "$TOKEN" | curl -s -o /dev/null -w '%{http_code}' -H @- "https://sandbox.zenodo.org/api/$path?size=1")
+            echo "GET $path: $code"
+            [[ $code == 200 ]] || refused=1
+          done
+          [[ -z $refused ]] || { echo "::error::sandbox.zenodo.org does not accept the token. It has to be made on sandbox.zenodo.org, not on zenodo.org"; exit 1; }
       - uses: actions/checkout@v5
         with: {path: plugin}
       - uses: shivammathur/setup-php@v2
