@@ -54,9 +54,9 @@ for (let index = 0; index < (await tabs.count()); index++) {
 		}
 		await picture();
 		const bar = page.locator('.psgZenodo__bar');
-		if (await bar.count()) {
+		const rows = page.locator('.psgZenodo__table select:enabled');
+		if (await rows.count()) {
 			// The button for all rows is in view before the end of the table is, and says how much is not saved
-			const rows = page.locator('.psgZenodo__table select:enabled');
 			await rows.nth(0).selectOption('crossref');
 			await rows.nth(2).selectOption('zenodo');
 			await page.setViewportSize({width: 1400, height: 560});
