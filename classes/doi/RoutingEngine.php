@@ -56,7 +56,7 @@ class RoutingEngine
                 $reserved,
                 $reserved ? $record->doi_provider : DoiProvider::None,
                 $reserved ? RouteDecision::LOCK_RESERVED : null,
-                $this->conflicts($policyRoute, $context, null, $reserved, DoiProvider::None)
+                $this->conflicts($policyRoute, $source !== null, $context, null, $reserved, DoiProvider::None)
             );
         }
 
@@ -76,7 +76,7 @@ class RoutingEngine
             $doi,
             $provider,
             $isRegistered ? RouteDecision::LOCK_REGISTERED : RouteDecision::LOCK_ASSIGNED,
-            $this->conflicts($policyRoute, $context, $doi, $record?->doi, $provider)
+            $this->conflicts($policyRoute, $source !== null, $context, $doi, $record?->doi, $provider)
         );
     }
 
@@ -213,9 +213,11 @@ class RoutingEngine
     }
 
     /**
+     * @param bool $isChosen Whether somebody set the policy. OJS's default says nothing against a DOI an article has.
+     *
      * @return string[]
      */
-    private function conflicts(DoiRoute $policy, Context $context, ?string $doi, ?string $recordDoi, DoiProvider $provider): array
+    private function conflicts(DoiRoute $policy, bool $isChosen, Context $context, ?string $doi, ?string $recordDoi, DoiProvider $provider): array
     {
         $conflicts = [];
         if ($doi && $recordDoi && !DoiIdentifier::same($doi, $recordDoi)) {
@@ -227,7 +229,7 @@ class RoutingEngine
         if ($policy === DoiRoute::Zenodo && $doi && $provider === DoiProvider::Crossref) {
             $conflicts[] = 'crossrefDoiInZenodoSection';
         }
-        if ($policy === DoiRoute::Crossref && ($recordDoi || DoiIdentifier::isZenodo($doi))) {
+        if ($policy === DoiRoute::Crossref && ($isChosen || !$doi) && ($recordDoi || DoiIdentifier::isZenodo($doi))) {
             $conflicts[] = 'zenodoDoiInCrossrefSection';
         }
         if ($policy === DoiRoute::Zenodo && $context->isDoiTypeEnabled(Repo::doi()::TYPE_REPRESENTATION)) {

@@ -12,6 +12,8 @@
 namespace APP\plugins\generic\psgZenodo\tests\integration;
 
 use APP\facades\Repo;
+use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
+use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
 use APP\plugins\generic\psgZenodo\classes\history\CsvFile;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryCenter;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryPlan;
@@ -19,6 +21,7 @@ use APP\plugins\generic\psgZenodo\classes\history\HistoryQuery;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
+use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
@@ -143,9 +146,14 @@ class HistoryTest extends ZenodoTestCase
         $id = $this->zenodo->addPublished('10.5281/zenodo.123', 'On the reliability of tests', id: '123');
         $submission = $this->olderArticle('10.5281/zenodo.123');
         $this->registeredDois = ['10.5281/zenodo.123' => 'DataCite'];
+        $conflicts = fn () => app(RoutingEngine::class)->resolve($submission, $submission->getCurrentPublication(), $this->journal)->conflicts;
+        $this->assertSame([], $conflicts(), 'Nobody chose another channel for it');
         $result = app(HistoryCenter::class)->run([$submission->getId()], $this->journal, false, 1);
         $this->assertSame(1, $result['queued']);
         $this->drain();
+        $this->assertSame([], $conflicts());
+        $this->setPolicy(PolicyScope::Article, $submission->getId(), DoiRoute::Crossref);
+        $this->assertSame(['zenodoDoiInCrossrefSection'], $conflicts(), 'Now somebody did');
         $record = DepositRecord::where('submission_id', $submission->getId())->sole();
         $this->assertSame($id, $record->zenodo_record_id);
         $this->assertSame('10.5281/zenodo.123', $record->doi);
