@@ -1257,6 +1257,15 @@ msgstr "搜索（标题、DOI 或编号）"
 msgid "plugins.generic.psgZenodo.ui.filter"
 msgstr "筛选"
 
+msgid "plugins.generic.psgZenodo.ui.moreFilters"
+msgstr "更多筛选"
+
+msgid "plugins.generic.psgZenodo.ui.moreFiltersUsed"
+msgstr "更多筛选（使用中 {$count} 项）"
+
+msgid "plugins.generic.psgZenodo.ui.csv"
+msgstr "CSV 导入与导出"
+
 msgid "plugins.generic.psgZenodo.ui.previous"
 msgstr "上一页"
 

@@ -1257,6 +1257,15 @@ msgstr "Search (title, DOI or number)"
 msgid "plugins.generic.psgZenodo.ui.filter"
 msgstr "Filter"
 
+msgid "plugins.generic.psgZenodo.ui.moreFilters"
+msgstr "More filters"
+
+msgid "plugins.generic.psgZenodo.ui.moreFiltersUsed"
+msgstr "More filters ({$count} in use)"
+
+msgid "plugins.generic.psgZenodo.ui.csv"
+msgstr "CSV import and export"
+
 msgid "plugins.generic.psgZenodo.ui.previous"
 msgstr "Previous"
 

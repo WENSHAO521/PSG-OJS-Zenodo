@@ -1257,6 +1257,15 @@ msgstr "검색(제목, DOI 또는 번호)"
 msgid "plugins.generic.psgZenodo.ui.filter"
 msgstr "필터"
 
+msgid "plugins.generic.psgZenodo.ui.moreFilters"
+msgstr "필터 더 보기"
+
+msgid "plugins.generic.psgZenodo.ui.moreFiltersUsed"
+msgstr "필터 더 보기 ({$count}개 사용 중)"
+
+msgid "plugins.generic.psgZenodo.ui.csv"
+msgstr "CSV 가져오기 및 내보내기"
+
 msgid "plugins.generic.psgZenodo.ui.previous"
 msgstr "이전"
 

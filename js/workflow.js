@@ -19,18 +19,6 @@
 			isRegistered() {
 				return ['registered', 'resolving', 'unresolved'].includes(this.record?.doiStatus);
 			},
-			steps() {
-				const record = this.record;
-				const after = (...states) => states.includes(record?.doiStatus);
-				return [
-					['reserved', after('reserved', 'assigned', 'registered', 'resolving', 'unresolved')],
-					['assigned', after('assigned', 'registered', 'resolving', 'unresolved')],
-					['ojsPublished', record?.ojsStatus === 'published'],
-					['recordPublished', record?.recordStatus === 'published'],
-					['registered', this.isRegistered],
-					['resolves', record?.doiStatus === 'resolving'],
-				].map(([name, isDone]) => ({name, isDone}));
-			},
 		},
 		watch: {
 			submissionId: {immediate: true, handler: 'load'},
@@ -110,13 +98,7 @@
 						<li v-for="conflict in state.decision.conflicts" :key="conflict">{{ t('conflict.' + conflict) }}</li>
 					</ul>
 
-					<ol v-if="record && record.purpose === 'primary' && record.status !== 'cancelled'" class="psgZenodo__steps">
-						<li v-for="step in steps" :key="step.name" :class="{'psgZenodo__step--done': step.isDone}">
-							<span aria-hidden="true">{{ step.isDone ? '✓' : '○' }}</span>
-							{{ t('ui.step.' + step.name) }}
-							<span class="-screenReader">{{ step.isDone ? t('ui.done') : t('ui.notDone') }}</span>
-						</li>
-					</ol>
+					<psg-track v-if="record" :record="record"></psg-track>
 
 					<p v-if="record?.error" class="psgZenodo__error" role="alert">{{ record.error }}</p>
 					<p v-if="record?.doiCheck && !['found', 'confirmed'].includes(record.doiCheck)" class="psgZenodo__notice">{{ t('doiCheck.' + record.doiCheck) }}</p>

@@ -132,7 +132,7 @@ const parts = {
 		await page.press('Reserve DOI', () => panel);
 		await page.until(() => /10\.5072\/zenodo\.\d+/.test(page.text(panel)), 25000);
 		assert.match(page.text(panel), /DOI reserved and in OJS/);
-		assert.match(page.text(panel), /○ DOI registered Not done/, 'A reservation is not shown as a registration');
+		assert.match(page.text(panel), /DOI registered Not done/, 'A reservation is not shown as a registration');
 		assert.equal(panel.querySelector('a[href^="https://doi.org/"]'), null, 'A reserved DOI is not a link');
 		await page.press('Cancel reservation', () => panel);
 		await page.until(() => page.find('[role=dialog]', undefined) && page.text().includes('The test draft on Zenodo Sandbox is deleted.'));

@@ -139,6 +139,36 @@
 			</span>`,
 	};
 
+	/** The way of a DOI, from its reservation to a reader who follows it */
+	const PsgTrack = {
+		props: {record: {type: Object, required: true}},
+		computed: {
+			steps() {
+				const {doiStatus, ojsStatus, recordStatus} = this.record;
+				const isRegistered = ['registered', 'resolving', 'unresolved'].includes(doiStatus);
+				return [
+					['reserved', isRegistered || ['reserved', 'assigned'].includes(doiStatus)],
+					['assigned', isRegistered || doiStatus === 'assigned'],
+					['ojsPublished', ojsStatus === 'published'],
+					['recordPublished', recordStatus === 'published'],
+					['registered', isRegistered],
+					['resolves', doiStatus === 'resolving'],
+				].map(([name, isDone]) => ({name, isDone}));
+			},
+			next() {
+				return this.steps.find((step) => !step.isDone);
+			},
+		},
+		methods: {t},
+		template: `
+			<ol v-if="record.purpose === 'primary' && record.status !== 'cancelled'" class="psgZenodo__track">
+				<li v-for="step in steps" :key="step.name" :class="{'psgZenodo__track--done': step.isDone, 'psgZenodo__track--next': step === next}">
+					{{ t('ui.step.' + step.name) }}
+					<span class="-screenReader">{{ step.isDone ? t('ui.done') : t('ui.notDone') }}</span>
+				</li>
+			</ol>`,
+	};
+
 	/** Ask before something that can not be undone. Resolves to whether the person agreed. */
 	function confirmAction(title, message, label) {
 		return new Promise((resolve) => {
@@ -188,5 +218,6 @@
 
 	window.pkp.registry.registerComponent('PsgState', PsgState);
 	window.pkp.registry.registerComponent('PsgDoi', PsgDoi);
+	window.pkp.registry.registerComponent('PsgTrack', PsgTrack);
 	Object.assign(window.psgZenodo, {t, url, call, notify, date, size, confirmAction, confirmRecordAction});
 })();

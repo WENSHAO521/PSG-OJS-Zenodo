@@ -3,93 +3,169 @@
  *
  * Copyright (c) 2026 Panorama Scholarly Group Limited
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * The colors are those of OJS's back end, so that the plugin's own parts sit beside OJS's buttons.
  */
 /* OJS keeps its menu open on a phone. Scrolling sideways is better than one letter to a line. */
-.psgZenodo { font-size: 0.875rem; line-height: 1.5; min-width: 20rem; }
-.psgZenodo h2 { font-size: 1.125rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
-.psgZenodo h3 { font-size: 1rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
+.psgZenodo {
+	--ink: #1c2b33; --muted: #52636c; --line: #dce4e8; --field: #7c8d96; --quiet: #f4f7f9; --accent: #006798; --deep: #002c40;
+	--good: #0b5c3b; --good-back: #e3f4eb; --bad: #a1001a; --bad-back: #fdebed; --attention: #7a3d00; --attention-back: #fff0dc;
+	color: var(--ink); font-size: 0.875rem; line-height: 1.5; min-width: 20rem;
+}
+.psgZenodo h2 { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; margin: 0 0 0.75rem; }
+.psgZenodo h3 { font-size: 0.9375rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
 .psgZenodo p { margin: 0.5rem 0; max-width: 70ch; }
 .psgZenodo code { font-size: 0.8125rem; overflow-wrap: anywhere; }
-.psgZenodo a { color: #006798; }
-.psgZenodo button:focus-visible, .psgZenodo a:focus-visible { outline: 2px solid #006798; outline-offset: 2px; }
+.psgZenodo a { color: var(--accent); }
+.psgZenodo .pkpButton { border-radius: 6px; }
+.psgZenodo button:focus-visible, .psgZenodo a:focus-visible, .psgZenodo summary:focus-visible, .psgZenodo input:focus-visible, .psgZenodo select:focus-visible, .psgZenodo textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.psgZenodo .-screenReader { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); }
 
-.psgZenodo__environment { background: #fff6ec; border-radius: 4px; padding: 0.5rem 1rem; }
-.psgZenodo__environment--production { background: #eef8f3; }
-.psgZenodo__nav { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid #ddd; margin: 1rem 0; }
-.psgZenodo__nav button { background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; font-size: 0.9375rem; padding: 0.5rem 1rem; color: #006798; font-weight: 700; }
-.psgZenodo__nav button:hover { border-color: #bbb; }
-.psgZenodo__nav button[aria-current] { border-color: #006798; color: #222; }
-.psgZenodo__badge { background: #b3001b; border-radius: 1rem; color: #fff; font-size: 0.75rem; margin-inline-start: 0.375rem; padding: 0.0625rem 0.4375rem; }
-.psgZenodo__subnav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
-.psgZenodo__subnav button { background: #fff; border: 1px solid #bbb; border-radius: 1rem; color: #006798; cursor: pointer; font-weight: 600; padding: 0.25rem 0.875rem; }
-.psgZenodo__subnav button:hover { border-color: #006798; }
-.psgZenodo__subnav button[aria-current] { background: #002c40; border-color: #002c40; color: #fff; }
-.psgZenodo__page { background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 1rem 1.25rem 1.5rem; }
+/* The head of the page: its name, and whether what happens here is real */
+.psgZenodo__header { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; margin-bottom: 1rem; }
+.psgZenodo .psgZenodo__header h1 { margin: 0; }
+.psgZenodo .psgZenodo__environment { background: var(--attention-back); border-radius: 1.25rem; color: var(--attention); font-weight: 600; margin: 0; max-width: none; padding: 0.375rem 1rem 0.375rem 0.75rem; }
+.psgZenodo .psgZenodo__environment--production { background: var(--good-back); color: var(--good); }
+.psgZenodo__environment::before { background: currentcolor; border-radius: 50%; content: ""; display: inline-block; height: 0.5rem; margin-inline-end: 0.5rem; vertical-align: 0.0625rem; width: 0.5rem; }
 
-.psgZenodo__card { border: 1px solid #ddd; border-radius: 3px; margin: 1rem 0; padding: 0.25rem 1rem 1rem; }
-.psgZenodo__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.psgZenodo__counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.75rem; list-style: none; margin: 1rem 0; padding: 0; }
-.psgZenodo__counts li { border: 1px solid #ddd; border-radius: 3px; padding: 0.75rem; }
-.psgZenodo__counts strong { display: block; font-size: 1.5rem; line-height: 1.2; }
-.psgZenodo__counts li > span:last-child { display: block; }
-.psgZenodo__calm { color: #00603c; font-weight: 600; }
-.psgZenodo__calm::before { content: "\2713\00a0"; content: "\2713\00a0" / ""; }
-.psgZenodo__attention { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0; max-width: 32rem; padding: 0; }
-.psgZenodo__attention button { background: #fff6ec; border: 0; border-radius: 4px; color: #222; cursor: pointer; padding: 0.625rem 0.875rem; text-align: start; width: 100%; }
-.psgZenodo__attention button:hover { background: #ffecd6; }
-.psgZenodo__attention strong { color: #8f3f00; display: inline-block; font-size: 1.125rem; min-width: 2rem; }
+.psgZenodo__nav { border-bottom: 1px solid #c9d4d9; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0 0 1.25rem; }
+.psgZenodo__nav button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; font-size: 0.9375rem; font-weight: 600; margin-bottom: -1px; padding: 0.625rem 0; }
+.psgZenodo__nav button:hover { border-color: var(--field); color: var(--ink); }
+.psgZenodo__nav button[aria-current] { border-color: var(--accent); color: var(--accent); }
+.psgZenodo__badge { background: var(--bad); border-radius: 1rem; color: #fff; font-size: 0.75rem; margin-inline-start: 0.375rem; padding: 0.0625rem 0.4375rem; }
+.psgZenodo__subnav { background: #dae2e6; border-radius: 8px; display: inline-flex; flex-wrap: wrap; gap: 0.125rem; margin: 0 0 1rem; padding: 0.1875rem; }
+.psgZenodo__subnav button { background: none; border: 0; border-radius: 6px; color: #3c4d56; cursor: pointer; font-weight: 600; padding: 0.3125rem 0.875rem; }
+.psgZenodo__subnav button:hover { color: var(--ink); }
+.psgZenodo__subnav button[aria-current] { background: #fff; color: var(--deep); }
 
-.psgZenodo__setup { background: #f1f7fa; border-radius: 3px; margin: 0.75rem 0 1.5rem; padding: 0.25rem 1.25rem 1.25rem; }
-.psgZenodo__progress { counter-reset: step; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); list-style: none; margin: 1rem 0; padding: 0; }
-.psgZenodo__progress li { border-top: 3px solid #bbb; color: #505050; counter-increment: step; padding-top: 0.5rem; }
-.psgZenodo__progress li::before { content: counter(step) ". "; }
-.psgZenodo__progress .psgZenodo__progress--done { border-color: #00603c; color: #00603c; }
-.psgZenodo__progress .psgZenodo__progress--done::before { content: "\2713\00a0"; content: "\2713\00a0" / ""; }
-.psgZenodo__progress .psgZenodo__progress--next { border-color: #006798; color: #222; font-weight: 700; }
-.psgZenodo__details summary { color: #006798; cursor: pointer; font-weight: 600; padding: 0.25rem 0; }
+/* One sheet for lists and forms. Pages with several subjects have a sheet for each. */
+.psgZenodo__page, .psgZenodo__page--open > .psgZenodo__card, .psgZenodo__columns > .psgZenodo__card, .psgZenodo__pair > .psgZenodo__card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem 1.5rem; }
+.psgZenodo .psgZenodo__page--open { background: none; border: 0; padding: 0; }
+.psgZenodo__card { background: var(--quiet); border-radius: 8px; margin: 0 0 1.25rem; padding: 1.25rem; }
+.psgZenodo__columns, .psgZenodo__pair { align-items: stretch; display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.25rem; }
+.psgZenodo__columns > .psgZenodo__card, .psgZenodo__pair > .psgZenodo__card { flex: 1 1 18rem; margin: 0; min-width: 0; }
+.psgZenodo__columns > .psgZenodo__card:first-child { flex: 2 1 24rem; }
+.psgZenodo__heading { align-items: baseline; display: flex; gap: 1rem; justify-content: space-between; }
 
-.psgZenodo__facts { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
-.psgZenodo__facts dt { color: #505050; }
+/* The way of a DOI, and the way to a working connection: what is done, what comes next, what is ahead */
+.psgZenodo__track { counter-reset: step; display: grid; gap: 1rem 0; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); list-style: none; margin: 1.25rem 0; padding: 0; }
+.psgZenodo__track li { color: var(--muted); counter-increment: step; line-height: 1.35; padding: 2rem 0.75rem 0 0; position: relative; }
+.psgZenodo__track li::before { background: #fff; border: 2px solid #a9b7be; border-radius: 50%; box-sizing: border-box; color: var(--muted); content: ""; font-size: 0.75rem; font-weight: 700; height: 1.5rem; inset-block-start: 0; inset-inline-start: 0; line-height: 1.25rem; position: absolute; text-align: center; width: 1.5rem; }
+.psgZenodo__track--numbered li::before { content: counter(step); }
+.psgZenodo__track li:not(:last-child)::after { background: #c9d4d9; content: ""; height: 2px; inset-block-start: 0.6875rem; inset-inline: 1.875rem 0.375rem; position: absolute; }
+.psgZenodo__track .psgZenodo__track--done { color: var(--ink); }
+.psgZenodo__track .psgZenodo__track--done::before { background: var(--good); border-color: var(--good); color: #fff; content: "\2713"; content: "\2713" / ""; }
+.psgZenodo__track .psgZenodo__track--done:not(:last-child)::after { background: var(--good); }
+.psgZenodo__track .psgZenodo__track--next { color: var(--ink); font-weight: 700; }
+.psgZenodo__track .psgZenodo__track--next::before { border-color: var(--accent); box-shadow: 0 0 0 3px #d5e8f2; color: var(--accent); }
+
+.psgZenodo__calm { align-items: center; color: var(--good); display: flex; font-weight: 600; gap: 0.625rem; }
+.psgZenodo__calm::before, .psgZenodo__checklist li::before { background: var(--good-back); border-radius: 50%; box-sizing: border-box; color: var(--good); content: "\2713"; content: "\2713" / ""; flex: none; font-size: 0.75rem; font-weight: 700; height: 1.5rem; line-height: 1.5rem; text-align: center; width: 1.5rem; }
+.psgZenodo__attention { list-style: none; margin: 0; padding: 0; }
+.psgZenodo__attention li + li { border-top: 1px solid var(--line); }
+.psgZenodo__attention button { align-items: center; background: none; border: 0; border-radius: 6px; color: var(--ink); cursor: pointer; display: flex; font-size: 0.9375rem; gap: 0.875rem; margin: 0 -0.5rem; padding: 0.75rem 0.5rem; text-align: start; width: calc(100% + 1rem); }
+.psgZenodo__attention button:hover { background: var(--quiet); }
+.psgZenodo__attention button::after { border: solid var(--field); border-width: 2px 2px 0 0; content: ""; height: 0.4375rem; margin-inline: auto 0.25rem; transform: rotate(45deg); width: 0.4375rem; }
+.psgZenodo__attention strong { background: var(--attention-back); border-radius: 1rem; color: var(--attention); min-width: 2.25rem; padding: 0.125rem 0.5rem; text-align: center; }
+.psgZenodo__totals { margin: 0; }
+.psgZenodo__totals > div { align-items: baseline; display: flex; gap: 1rem; justify-content: space-between; padding: 0.5rem 0; }
+.psgZenodo__totals > div + div { border-top: 1px solid var(--line); }
+.psgZenodo__totals dt { color: var(--muted); }
+.psgZenodo__totals dd { font-size: 1.125rem; font-variant-numeric: tabular-nums; font-weight: 700; margin: 0; }
+
+.psgZenodo__checklist { display: grid; gap: 0.625rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); list-style: none; margin: 1rem 0; padding: 0; }
+.psgZenodo__checklist li { align-items: center; color: var(--muted); display: flex; gap: 0.625rem; }
+.psgZenodo__checklist li::before { background: #fff; border: 2px solid #a9b7be; content: ""; }
+.psgZenodo__checklist .psgZenodo__checklist--done { color: var(--ink); }
+.psgZenodo__checklist .psgZenodo__checklist--done::before { background: var(--good-back); border: 0; content: "\2713"; content: "\2713" / ""; }
+
+.psgZenodo__facts { display: grid; gap: 0.375rem 1.25rem; grid-template-columns: minmax(7rem, max-content) 1fr; margin: 0.75rem 0; }
+.psgZenodo__facts dt { color: var(--muted); }
 .psgZenodo__facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (min-width: 1200px) {
+	.psgZenodo__facts--wide { grid-template-columns: minmax(7rem, max-content) 1fr minmax(7rem, max-content) 1fr; }
+}
 
+/* Tables */
 .psgZenodo__scroll { overflow-x: auto; }
 .psgZenodo__table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; }
-.psgZenodo__table th, .psgZenodo__table td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: start; vertical-align: top; }
-.psgZenodo__table thead th { background: #f5f5f5; white-space: nowrap; }
+.psgZenodo__table th, .psgZenodo__table td { border-bottom: 1px solid var(--line); padding: 0.75rem 0.75rem 0.75rem 0; text-align: start; vertical-align: top; }
+.psgZenodo__table th:first-child, .psgZenodo__table td:first-child { padding-inline-start: 0.5rem; }
+.psgZenodo__table thead th { border-color: #c9d4d9; color: var(--muted); font-size: 0.8125rem; font-weight: 600; padding-block: 0.5rem; white-space: nowrap; }
+.psgZenodo__table tbody tr:hover > * { background: var(--quiet); }
+.psgZenodo__table tbody tr:last-child > * { border-bottom: 0; }
 .psgZenodo__table th[scope="row"] { font-weight: 600; }
+.psgZenodo__table select, .psgZenodo__table input[type="text"] { width: 100%; }
+.psgZenodo__title { font-weight: 600; }
+.psgZenodo__meta { color: var(--muted); display: block; font-size: 0.8125rem; }
+.psgZenodo__table tbody .psgZenodo__changed > * { background: #fff8e6; }
 
-.psgZenodo__changed > * { background: #fff8e5; }
-.psgZenodo__saveBar { background: #fff; border-top: 1px solid #ddd; bottom: 0; margin: 0; padding: 0.75rem 0; position: sticky; z-index: 1; }
+/* States: the words say it, the color helps */
+.psgZenodo__state { background: #e9eef1; border-radius: 1rem; color: #3c4d56; display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 0.0625rem 0.625rem; white-space: nowrap; }
+.psgZenodo__state--good { background: var(--good-back); color: var(--good); }
+.psgZenodo__state--bad { background: var(--bad-back); color: var(--bad); }
+.psgZenodo__state--attention { background: var(--attention-back); color: var(--attention); }
 
-.psgZenodo__state { border: 1px solid #767676; border-radius: 1rem; display: inline-block; font-size: 0.75rem; padding: 0 0.5rem; white-space: nowrap; }
-.psgZenodo__state--good { border-color: #00603c; color: #00603c; }
-.psgZenodo__state--bad { border-color: #b3001b; color: #b3001b; }
-.psgZenodo__state--attention { border-color: #b04d00; color: #8f3f00; }
-
-.psgZenodo__muted { color: #505050; font-size: 0.8125rem; }
-.psgZenodo__error { color: #b3001b; }
-.psgZenodo__notice { background: #fff6ec; border-radius: 4px; padding: 0.5rem 0.75rem; }
-.psgZenodo__link { background: none; border: 0; color: #006798; cursor: pointer; padding: 0; text-align: start; text-decoration: underline; }
-.psgZenodo__copy { background: #fff; border: 1px solid #bbb; border-radius: 3px; cursor: pointer; font-size: 0.75rem; margin-inline-start: 0.5rem; padding: 0 0.5rem; }
+.psgZenodo__muted { color: var(--muted); font-size: 0.8125rem; }
+.psgZenodo__error { color: var(--bad); }
+.psgZenodo__notice { background: var(--attention-back); border-radius: 8px; color: var(--attention); padding: 0.625rem 0.875rem; }
+.psgZenodo__link { background: none; border: 0; color: var(--accent); cursor: pointer; font-weight: 600; padding: 0; text-align: start; }
+.psgZenodo__link:hover { text-decoration: underline; }
+.psgZenodo__copy { background: #fff; border: 1px solid #a9b7be; border-radius: 6px; color: var(--accent); cursor: pointer; font-size: 0.8125rem; font-weight: 600; margin-inline-start: 0.5rem; padding: 0.0625rem 0.625rem; }
+.psgZenodo__copy:hover { border-color: var(--accent); }
 .psgZenodo__doi { overflow-wrap: anywhere; }
 
 .psgZenodo__list { margin: 0.5rem 0; padding-inline-start: 1.25rem; }
 .psgZenodo__list li { margin: 0.375rem 0; }
-.psgZenodo__list--attention { color: #8f3f00; }
-.psgZenodo__steps { list-style: none; margin: 0.75rem 0; padding: 0; }
-.psgZenodo__steps li { color: #505050; padding: 0.125rem 0; }
-.psgZenodo__steps .psgZenodo__step--done { color: #00603c; }
+.psgZenodo__list--attention { color: var(--attention); }
+.psgZenodo__tasks { list-style: none; margin: 0; padding: 0; }
+.psgZenodo__tasks > li { padding: 1rem 0; }
+.psgZenodo__tasks > li + li { border-top: 1px solid var(--line); }
+.psgZenodo__tasks form { margin-top: 0.75rem; }
 .psgZenodo__history { font-size: 0.8125rem; list-style: none; margin: 0; max-height: 24rem; overflow-y: auto; padding: 0; }
-.psgZenodo__history li { border-bottom: 1px solid #eee; padding: 0.25rem 0; }
+.psgZenodo__history li { border-bottom: 1px solid var(--line); padding: 0.375rem 0; }
 
-.psgZenodo__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
-.psgZenodo__filters { align-items: end; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
+/* Forms */
+.psgZenodo__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.psgZenodo__filters { align-items: end; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1rem; }
+.psgZenodo__filters label { flex: 0 1 auto; max-width: 16rem; }
 .psgZenodo__filters label, .psgZenodo__form label { display: block; font-weight: 600; }
 .psgZenodo__form label { margin: 0.75rem 0; max-width: 32rem; }
 .psgZenodo__form fieldset { border: 0; margin: 0; padding: 0; }
-.psgZenodo input:not([type="checkbox"]):not([type="file"]), .psgZenodo select, .psgZenodo textarea { background: #fff; border: 1px solid #767676; border-radius: 3px; display: block; font: inherit; font-weight: 400; max-width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem; }
+.psgZenodo input:not([type="checkbox"]):not([type="file"]), .psgZenodo select, .psgZenodo textarea { background-color: #fff; border: 1px solid var(--field); border-radius: 6px; color: var(--ink); display: block; font: inherit; font-weight: 400; max-width: 100%; min-height: 2.5rem; padding: 0.375rem 0.625rem; }
+.psgZenodo__filters label > input, .psgZenodo__filters label > select, .psgZenodo__form label > input:not([type="checkbox"]), .psgZenodo__form label > select, .psgZenodo__form label > textarea { margin-top: 0.25rem; }
+.psgZenodo input:disabled, .psgZenodo select:disabled { background-color: var(--quiet); color: var(--muted); }
+.psgZenodo input[type="checkbox"] { accent-color: var(--accent); height: 1rem; width: 1rem; }
+.psgZenodo input[type="file"]::file-selector-button { background: #fff; border: 1px solid #a9b7be; border-radius: 6px; color: var(--accent); cursor: pointer; font: inherit; font-weight: 600; margin-inline-end: 0.5rem; padding: 0.375rem 0.875rem; }
 .psgZenodo__form input:not([type="checkbox"]), .psgZenodo__form select, .psgZenodo__form textarea { width: 100%; }
-.psgZenodo .psgZenodo__check { font-weight: 400; margin: 0.375rem 0; max-width: 70ch; }
+.psgZenodo .psgZenodo__check { align-items: flex-start; display: flex; font-weight: 400; gap: 0.625rem; margin: 0.625rem 0; max-width: 70ch; }
+.psgZenodo .psgZenodo__check input { flex: none; margin: 0.15625rem 0 0; }
 .psgZenodo__inline { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.psgZenodo__inline input[type="text"] { flex: 1 1 14rem; max-width: 32rem; }
 .psgZenodo__pager { align-items: center; display: flex; gap: 0.75rem; justify-content: center; margin: 1rem 0; }
-.psgZenodo .-screenReader { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); }
+.psgZenodo summary { border-radius: 4px; color: var(--accent); cursor: pointer; font-weight: 600; padding: 0.25rem 0; width: fit-content; }
+.psgZenodo__more { flex-basis: 100%; margin-bottom: 0.75rem; }
+.psgZenodo__filters .psgZenodo__more { margin-bottom: 0; }
+.psgZenodo__more .psgZenodo__filters { background: var(--quiet); border-radius: 8px; margin: 0.5rem 0; padding: 1rem; }
+
+/* What one button does to everything on the page stays in view */
+.psgZenodo .psgZenodo__bar { background: #fff; border-radius: 0 0 10px 10px; border-top: 1px solid var(--line); bottom: 0; margin: 1rem -1.5rem -1.5rem; padding: 0.875rem 1.5rem; position: sticky; z-index: 1; }
+
+.psgZenodo__form--settings .psgZenodo__group { border-top: 1px solid var(--line); display: grid; gap: 0.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); padding: 1.5rem 0; }
+.psgZenodo__form--settings .psgZenodo__group:last-of-type { padding-bottom: 0.5rem; }
+.psgZenodo__form--settings .psgZenodo__group h2 { margin-bottom: 0.25rem; }
+.psgZenodo .psgZenodo__check--main { font-size: 1rem; font-weight: 600; margin: 0 0 1.25rem; }
+@media (min-width: 1100px) {
+	.psgZenodo__form--settings .psgZenodo__group { grid-template-columns: minmax(12rem, 1fr) 2fr; }
+}
+/* On and off, for settings that take effect as a switch does */
+@media not (forced-colors: active) {
+	.psgZenodo__form--settings .psgZenodo__check > input[type="checkbox"] { appearance: none; background: var(--field); border: 0; border-radius: 1rem; cursor: pointer; height: 1.25rem; margin-top: 0.0625rem; position: relative; transition: background-color 0.15s; width: 2.25rem; }
+	.psgZenodo__form--settings .psgZenodo__check > input[type="checkbox"]::before { background: #fff; border-radius: 50%; content: ""; height: 0.875rem; inset-block-start: 0.1875rem; inset-inline-start: 0.1875rem; position: absolute; transition: inset-inline-start 0.15s; width: 0.875rem; }
+	.psgZenodo__form--settings .psgZenodo__check > input[type="checkbox"]:checked { background: var(--accent); }
+	.psgZenodo__form--settings .psgZenodo__check > input[type="checkbox"]:checked::before { inset-inline-start: 1.1875rem; }
+	.psgZenodo__form--settings .psgZenodo__check > input[type="checkbox"]:disabled { cursor: default; opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.psgZenodo * { transition: none !important; }
+}

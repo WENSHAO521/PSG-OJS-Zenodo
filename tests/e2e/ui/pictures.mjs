@@ -53,7 +53,7 @@ for (let index = 0; index < (await tabs.count()); index++) {
 			await pages.nth(second).click();
 		}
 		await picture();
-		const bar = page.locator('.psgZenodo__saveBar');
+		const bar = page.locator('.psgZenodo__bar');
 		if (await bar.count()) {
 			// The button for all rows is in view before the end of the table is, and says how much is not saved
 			const rows = page.locator('.psgZenodo__table select:enabled');
@@ -83,6 +83,12 @@ await page.screenshot({path: `${folder}/workflow.png`});
 await page.getByRole('button', {name: labels.cancel, exact: true}).click();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/confirm.png`});
+
+await page.goto(`${base}/psgZenodo#records`);
+await page.locator('.psgZenodo__table .psgZenodo__link').first().click();
+await page.locator('.psgZenodo__facts--wide').waitFor();
+await page.waitForTimeout(600);
+await page.screenshot({path: `${folder}/record.png`, fullPage: true});
 
 await page.setViewportSize({width: 390, height: 844});
 await page.goto(`${base}/psgZenodo`);
