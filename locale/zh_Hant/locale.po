@@ -1020,9 +1020,6 @@ msgstr "DOI 狀態"
 msgid "plugins.generic.psgZenodo.ui.fileState"
 msgstr "檔案狀態"
 
-msgid "plugins.generic.psgZenodo.ui.recordState"
-msgstr "Zenodo 記錄狀態"
-
 msgid "plugins.generic.psgZenodo.ui.ojsState"
 msgstr "OJS 狀態"
 

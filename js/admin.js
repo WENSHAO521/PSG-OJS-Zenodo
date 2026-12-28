@@ -412,7 +412,7 @@
 			<form v-else @submit.prevent="save">
 				<p>{{ t('ui.routingExplained') }}</p>
 				<div class="psgZenodo__scroll">
-					<table class="psgZenodo__table">
+					<table class="psgZenodo__table psgZenodo__table--form">
 						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th></tr></thead>
 						<tbody>
 							<tr v-for="row in rows" :key="row.key" :class="{'psgZenodo__changed': changed.includes(row)}">
@@ -422,7 +422,7 @@
 								<td><input v-model="row.communities" type="text" :disabled="!row.mayEdit || busy" :aria-label="t('ui.communities') + ': ' + row.name" /></td>
 								<td>
 									<span v-if="changed.includes(row)" class="psgZenodo__muted">{{ t('ui.notSaved') }}</span>
-									<template v-else-if="row.effective">{{ t('route.' + row.effective.route) }} <span class="psgZenodo__muted">{{ row.effective.source ? t('scope.' + row.effective.source) : t('scope.default') }}</span></template>
+									<template v-else-if="row.effective">{{ t('route.' + row.effective.route) }} <span class="psgZenodo__meta">{{ row.effective.source ? t('scope.' + row.effective.source) : t('scope.default') }}</span></template>
 								</td>
 							</tr>
 						</tbody>
@@ -481,17 +481,16 @@
 					<p v-if="record.error" class="psgZenodo__error" role="alert">{{ record.error }}</p>
 					<dl class="psgZenodo__facts psgZenodo__facts--wide">
 						<dt>{{ t('ui.article') }}</dt><dd>#{{ record.submissionId }} {{ record.section }} <span class="psgZenodo__muted">{{ t('purpose.' + record.purpose) }}</span></dd>
-						<dt>{{ t('ui.doi') }}</dt><dd><psg-doi :doi="record.doi" :is-registered="['registered', 'resolving', 'unresolved'].includes(record.doiStatus)" :is-test="record.environment === 'sandbox'"></psg-doi> {{ t('provider.' + record.provider) }} <span class="psgZenodo__muted">{{ record.agency }}</span></dd>
-						<dt>{{ t('ui.conceptDoi') }}</dt><dd>{{ record.conceptDoi }}</dd>
-						<dt>{{ t('ui.zenodoRecord') }}</dt><dd><a v-if="record.url" :href="record.url" target="_blank" rel="noopener">{{ record.recordId || record.draftId }}</a></dd>
+						<dt>{{ t('ui.doi') }}</dt><dd><psg-doi :doi="record.doi" :is-registered="['registered', 'resolving', 'unresolved'].includes(record.doiStatus)" :is-test="record.environment === 'sandbox'"></psg-doi> <span class="psgZenodo__meta">{{ t('provider.' + record.provider) }} {{ record.agency }}</span></dd>
 						<dt>{{ t('ui.state') }}</dt><dd><psg-state group="status" :value="record.status"></psg-state></dd>
 						<dt>{{ t('ui.doiState') }}</dt><dd><psg-state group="doiStatus" :value="record.doiStatus"></psg-state> <psg-state v-if="record.doiCheck" group="doiCheck" :value="record.doiCheck"></psg-state></dd>
 						<dt>{{ t('ui.fileState') }}</dt><dd><psg-state group="fileStatus" :value="record.fileStatus"></psg-state></dd>
-						<dt>{{ t('ui.recordState') }}</dt><dd><psg-state group="recordStatus" :value="record.recordStatus"></psg-state></dd>
+						<dt>{{ t('ui.zenodoRecord') }}</dt><dd><a v-if="record.url" :href="record.url" target="_blank" rel="noopener">{{ record.recordId || record.draftId }}</a> <psg-state group="recordStatus" :value="record.recordStatus"></psg-state></dd>
 						<dt>{{ t('ui.ojsState') }}</dt><dd><psg-state group="ojsStatus" :value="record.ojsStatus"></psg-state></dd>
 						<dt>{{ t('ui.communityState') }}</dt><dd><psg-state group="communityStatus" :value="record.communityStatus"></psg-state></dd>
 						<dt>{{ t('ui.lifecycle') }}</dt><dd><psg-state group="lifecycle" :value="record.lifecycle"></psg-state></dd>
-						<dt>{{ t('ui.verifiedAt') }}</dt><dd>{{ date(record.verifiedAt) }}</dd>
+						<template v-if="record.conceptDoi"><dt>{{ t('ui.conceptDoi') }}</dt><dd>{{ record.conceptDoi }}</dd></template>
+						<template v-if="record.verifiedAt"><dt>{{ t('ui.verifiedAt') }}</dt><dd>{{ date(record.verifiedAt) }}</dd></template>
 					</dl>
 					<div v-if="can.manage" class="psgZenodo__actions">
 						<pkp-button v-for="action in record.actions" :key="action" :is-warnable="action === 'cancel'" :is-disabled="busy" @click="act(action)">{{ t('action.' + action) }}</pkp-button>
@@ -546,7 +545,7 @@
 				<pkp-button type="submit">{{ t('ui.filter') }}</pkp-button>
 			</form>
 			<pkp-spinner v-if="!items"></pkp-spinner>
-			<p v-else-if="!items.length">{{ t('ui.noRecords') }}</p>
+			<p v-else-if="!items.length" class="psgZenodo__empty">{{ t('ui.noRecords') }}</p>
 			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
 				<thead><tr><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.zenodoRecord') }}</th><th scope="col">{{ t('ui.fileState') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">{{ t('ui.updatedAt') }}</th></tr></thead>
 				<tbody><tr v-for="record in items" :key="record.id">
@@ -668,7 +667,7 @@
 			<details class="psgZenodo__more">
 				<summary>{{ t('ui.csv') }}</summary>
 				<div class="psgZenodo__actions">
-					<a class="pkpButton" :href="exportUrl()" download>{{ t('ui.exportCsv') }}</a>
+					<pkp-button element="a" :href="exportUrl()" download>{{ t('ui.exportCsv') }}</pkp-button>
 					<label v-if="can.manage" class="psgZenodo__upload">{{ t('ui.importCsv') }} <input type="file" accept=".csv,text/csv" @change="readFile" /></label>
 				</div>
 				<p class="psgZenodo__muted">{{ t('ui.csvExplained') }}</p>
@@ -701,14 +700,14 @@
 			</section>
 
 			<pkp-spinner v-if="!items"></pkp-spinner>
-			<p v-else-if="!items.length">{{ t('ui.noArticles') }}</p>
+			<p v-else-if="!items.length" class="psgZenodo__empty">{{ t('ui.noArticles') }}</p>
 			<template v-else>
 				<div class="psgZenodo__scroll"><table class="psgZenodo__table">
 					<thead><tr><th scope="col"><input v-if="can.manage" type="checkbox" :aria-label="t('ui.pickAll')" :checked="picked.length === items.length" @change="pickAll" /></th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.datePublished') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.deposit') }}</th><th scope="col">{{ t('ui.fileState') }}</th></tr></thead>
 					<tbody><tr v-for="item in items" :key="item.submissionId">
 						<td><input v-if="can.manage" v-model="picked" type="checkbox" :value="item.submissionId" :aria-label="item.title" /></td>
 						<td><span class="psgZenodo__title">{{ item.title }}</span> <span class="psgZenodo__meta">#{{ item.submissionId }}</span> <psg-state v-if="item.lifecycle !== 'current'" group="lifecycle" :value="item.lifecycle"></psg-state></td>
-						<td>{{ item.datePublished }}</td>
+						<td class="psgZenodo__date">{{ item.datePublished }}</td>
 						<td>{{ item.doi }} <span class="psgZenodo__meta">{{ t('provider.' + item.provider) }}</span>
 							<template v-if="dois[item.submissionId]"> <psg-state group="doiStatus" :value="dois[item.submissionId].result"></psg-state> {{ dois[item.submissionId].agency }}</template>
 							<div v-for="conflict in item.conflicts" :key="conflict" class="psgZenodo__error">{{ t('conflict.' + conflict) }}</div></td>
@@ -767,7 +766,7 @@
 				<pkp-button v-if="can.manage" @click="retryFailed">{{ t('ui.retryFailed') }}</pkp-button>
 			</form>
 			<pkp-spinner v-if="!items"></pkp-spinner>
-			<p v-else-if="!items.length">{{ t('ui.noJobs') }}</p>
+			<p v-else-if="!items.length" class="psgZenodo__empty">{{ t('ui.noJobs') }}</p>
 			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
 				<thead><tr><th scope="col">{{ t('ui.job') }}</th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">{{ t('ui.attempts') }}</th><th scope="col">{{ t('ui.remarks') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
 				<tbody><tr v-for="job in items" :key="job.id">
@@ -822,11 +821,11 @@
 				<div class="psgZenodo__actions"><pkp-button type="submit" is-primary>{{ t('ui.save') }}</pkp-button><pkp-button is-link @click="form = null">{{ t('ui.cancel') }}</pkp-button></div>
 			</form>
 			<pkp-spinner v-if="!items"></pkp-spinner>
-			<p v-else-if="!items.length">{{ t('ui.noNotices') }}</p>
+			<p v-else-if="!items.length" class="psgZenodo__empty">{{ t('ui.noNotices') }}</p>
 			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
 				<thead><tr><th scope="col">{{ t('ui.effectiveAt') }}</th><th scope="col">{{ t('ui.noticeType') }}</th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.statement') }}</th><th scope="col">{{ t('ui.noticeDoi') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
 				<tbody><tr v-for="notice in items" :key="notice.id">
-					<td>{{ notice.effectiveAt }}</td>
+					<td class="psgZenodo__date">{{ notice.effectiveAt }}</td>
 					<td>{{ t('notice.' + notice.type) }} <span v-if="notice.status !== 'active'" class="psgZenodo__muted">{{ t('notice.withdrawn') }}</span></td>
 					<td>{{ notice.title }} <span class="psgZenodo__meta">#{{ notice.submissionId }}</span></td>
 					<td>{{ notice.statement }}</td>
@@ -855,7 +854,7 @@
 			<p>{{ t('ui.tasksExplained') }}</p>
 			<form class="psgZenodo__filters"><label>{{ t('ui.state') }} <select v-model="filters.status" @change="load()"><option value="open">{{ t('ui.tasks.open') }}</option><option value="done">{{ t('ui.tasks.done') }}</option></select></label></form>
 			<pkp-spinner v-if="!items"></pkp-spinner>
-			<p v-else-if="!items.length">{{ t('ui.noTasks') }}</p>
+			<p v-else-if="!items.length" class="psgZenodo__empty">{{ t('ui.noTasks') }}</p>
 			<ul v-else class="psgZenodo__tasks">
 				<li v-for="task in items" :key="task.id">
 					<p>{{ task.text }}</p>
@@ -878,10 +877,10 @@
 				<label>{{ t('ui.outcome') }} <select v-model="filters.outcome"><option value="">{{ t('ui.all') }}</option><option v-for="outcome in ['success', 'refused', 'failure']" :key="outcome" :value="outcome">{{ t('outcome.' + outcome) }}</option></select></label>
 				<label>{{ t('ui.auditAction') }} <input v-model="filters.action" type="text" /></label>
 				<pkp-button type="submit">{{ t('ui.filter') }}</pkp-button>
-				<a class="pkpButton" :href="exportUrl()" download>{{ t('ui.exportCsv') }}</a>
+				<pkp-button element="a" :href="exportUrl()" download>{{ t('ui.exportCsv') }}</pkp-button>
 			</form>
 			<pkp-spinner v-if="!items"></pkp-spinner>
-			<p v-else-if="!items.length">{{ t('ui.noEntries') }}</p>
+			<p v-else-if="!items.length" class="psgZenodo__empty">{{ t('ui.noEntries') }}</p>
 			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
 				<thead><tr><th scope="col">{{ t('ui.time') }}</th><th scope="col">{{ t('ui.user') }}</th><th scope="col">{{ t('ui.auditAction') }}</th><th scope="col">{{ t('ui.object') }}</th><th scope="col">{{ t('ui.outcome') }}</th><th scope="col">{{ t('ui.details') }}</th></tr></thead>
 				<tbody><tr v-for="entry in items" :key="entry.id"><td>{{ date(entry.at) }}</td><td>{{ entry.user || t('ui.system') }}</td><td><code>{{ entry.action }}</code></td><td>{{ entry.object }}</td><td><psg-state group="outcome" :value="entry.outcome"></psg-state></td><td><code v-if="entry.detail">{{ JSON.stringify(entry.detail) }}</code></td></tr></tbody>
