@@ -157,7 +157,7 @@
 .psgZenodo summary { border-radius: 4px; color: var(--accent); cursor: pointer; font-weight: 600; padding: 0.25rem 0; width: fit-content; }
 .psgZenodo__more { flex-basis: 100%; margin-bottom: 0.75rem; }
 .psgZenodo__filters .psgZenodo__more { margin-bottom: 0; }
-.psgZenodo__more .psgZenodo__filters { background: var(--quiet); border-radius: 8px; margin: 0.5rem 0; padding: 1rem; }
+.psgZenodo__more .psgZenodo__filters { background: var(--quiet); border-radius: 8px; margin: 0.75rem 0; padding: 1rem; }
 
 /* What one button does to everything on the page stays in view */
 .psgZenodo .psgZenodo__bar { background: #fff; border-radius: 0 0 10px 10px; border-top: 1px solid var(--line); bottom: 0; margin: 1rem -1.5rem -1.5rem; padding: 0.875rem 1.5rem; position: sticky; z-index: 1; }
