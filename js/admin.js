@@ -480,7 +480,7 @@
 					<psg-track :record="record"></psg-track>
 					<p v-if="record.error" class="psgZenodo__error" role="alert">{{ record.error }}</p>
 					<dl class="psgZenodo__facts psgZenodo__facts--wide">
-						<dt>{{ t('ui.article') }}</dt><dd>#{{ record.submissionId }} {{ record.section }} <span class="psgZenodo__muted">{{ t('purpose.' + record.purpose) }}</span></dd>
+						<dt>{{ t('ui.article') }}</dt><dd>{{ record.submissionId }} · {{ record.section }} <span class="psgZenodo__muted">{{ t('purpose.' + record.purpose) }}</span></dd>
 						<dt>{{ t('ui.doi') }}</dt><dd><psg-doi :doi="record.doi" :is-registered="['registered', 'resolving', 'unresolved'].includes(record.doiStatus)" :is-test="record.environment === 'sandbox'"></psg-doi> <span class="psgZenodo__meta">{{ t('provider.' + record.provider) }} {{ record.agency }}</span></dd>
 						<dt>{{ t('ui.state') }}</dt><dd><psg-state group="status" :value="record.status"></psg-state></dd>
 						<dt>{{ t('ui.doiState') }}</dt><dd><psg-state group="doiStatus" :value="record.doiStatus"></psg-state> <psg-state v-if="record.doiCheck" group="doiCheck" :value="record.doiCheck"></psg-state></dd>
@@ -549,7 +549,7 @@
 			<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table">
 				<thead><tr><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.zenodoRecord') }}</th><th scope="col">{{ t('ui.fileState') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">{{ t('ui.updatedAt') }}</th></tr></thead>
 				<tbody><tr v-for="record in items" :key="record.id">
-					<td><button type="button" class="psgZenodo__link" @click="selected = record.id">{{ record.title }}</button> <span class="psgZenodo__meta">#{{ record.submissionId }} {{ record.section }}</span></td>
+					<td><button type="button" class="psgZenodo__link" @click="selected = record.id">{{ record.title }}</button> <span class="psgZenodo__meta">{{ record.submissionId }} · {{ record.section }}</span></td>
 					<td>{{ record.doi }} <span class="psgZenodo__meta">{{ t('provider.' + record.provider) }}</span></td>
 					<td><a v-if="record.url" :href="record.url" target="_blank" rel="noopener">{{ record.recordId || record.draftId }}</a></td>
 					<td><psg-state group="fileStatus" :value="record.fileStatus"></psg-state></td>
@@ -675,7 +675,7 @@
 
 			<section v-if="assignments" class="psgZenodo__card" aria-live="polite">
 				<h2>{{ t('ui.importPreview') }}</h2>
-				<ul class="psgZenodo__list"><li v-for="item in assignments" :key="item.submissionId">#{{ item.submissionId }} {{ item.title }} → {{ item.zenodoRecordId }}: {{ t('plan.' + item.result) }}</li></ul>
+				<ul class="psgZenodo__list"><li v-for="item in assignments" :key="item.submissionId">{{ item.submissionId }} · {{ item.title }} → {{ item.zenodoRecordId }}: {{ t('plan.' + item.result) }}</li></ul>
 				<div class="psgZenodo__actions"><pkp-button is-primary :is-disabled="!matches.length" @click="runAssignments">{{ t('ui.matchCount', {count: matches.length}) }}</pkp-button><pkp-button is-link @click="assignments = null">{{ t('ui.close') }}</pkp-button></div>
 			</section>
 
@@ -685,7 +685,7 @@
 				<div class="psgZenodo__scroll"><table class="psgZenodo__table">
 					<thead><tr><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.whatHappens') }}</th><th scope="col">{{ t('ui.files') }}</th><th scope="col">{{ t('ui.remarks') }}</th></tr></thead>
 					<tbody><tr v-for="item in plan" :key="item.submissionId">
-						<td>#{{ item.submissionId }} {{ item.title }}</td>
+						<td><span class="psgZenodo__title">{{ item.title }}</span> <span class="psgZenodo__meta">{{ item.submissionId }}</span></td>
 						<td>{{ item.doi }}</td>
 						<td>{{ t('plan.' + item.reason) }}</td>
 						<td><template v-if="item.files">{{ item.files }} ({{ size(item.size) }})</template></td>
@@ -706,7 +706,7 @@
 					<thead><tr><th scope="col"><input v-if="can.manage" type="checkbox" :aria-label="t('ui.pickAll')" :checked="picked.length === items.length" @change="pickAll" /></th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.datePublished') }}</th><th scope="col">{{ t('ui.doi') }}</th><th scope="col">{{ t('ui.deposit') }}</th><th scope="col">{{ t('ui.fileState') }}</th></tr></thead>
 					<tbody><tr v-for="item in items" :key="item.submissionId">
 						<td><input v-if="can.manage" v-model="picked" type="checkbox" :value="item.submissionId" :aria-label="item.title" /></td>
-						<td><span class="psgZenodo__title">{{ item.title }}</span> <span class="psgZenodo__meta">#{{ item.submissionId }}</span> <psg-state v-if="item.lifecycle !== 'current'" group="lifecycle" :value="item.lifecycle"></psg-state></td>
+						<td><span class="psgZenodo__title">{{ item.title }}</span> <span class="psgZenodo__meta">{{ item.submissionId }}</span> <psg-state v-if="item.lifecycle !== 'current'" group="lifecycle" :value="item.lifecycle"></psg-state></td>
 						<td class="psgZenodo__date">{{ item.datePublished }}</td>
 						<td>{{ item.doi }} <span class="psgZenodo__meta">{{ t('provider.' + item.provider) }}</span>
 							<template v-if="dois[item.submissionId]"> <psg-state group="doiStatus" :value="dois[item.submissionId].result"></psg-state> {{ dois[item.submissionId].agency }}</template>
@@ -771,7 +771,7 @@
 				<thead><tr><th scope="col">{{ t('ui.job') }}</th><th scope="col">{{ t('ui.article') }}</th><th scope="col">{{ t('ui.state') }}</th><th scope="col">{{ t('ui.attempts') }}</th><th scope="col">{{ t('ui.remarks') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
 				<tbody><tr v-for="job in items" :key="job.id">
 					<td><span class="psgZenodo__title">{{ t('operation.' + job.operation) }}</span> <span class="psgZenodo__meta">{{ job.id }}, {{ date(job.createdAt) }}</span></td>
-					<td>{{ job.title }} <span class="psgZenodo__meta">#{{ job.submissionId }}</span></td>
+					<td>{{ job.title }} <span class="psgZenodo__meta">{{ job.submissionId }}</span></td>
 					<td><psg-state group="jobStatus" :value="job.status"></psg-state></td>
 					<td>{{ job.attempts }} / {{ job.maxAttempts }} <span v-if="job.status === 'retry_scheduled'" class="psgZenodo__muted">{{ date(job.nextAttemptAt) }}</span></td>
 					<td>{{ job.error }}</td>
@@ -827,7 +827,7 @@
 				<tbody><tr v-for="notice in items" :key="notice.id">
 					<td class="psgZenodo__date">{{ notice.effectiveAt }}</td>
 					<td>{{ t('notice.' + notice.type) }} <span v-if="notice.status !== 'active'" class="psgZenodo__muted">{{ t('notice.withdrawn') }}</span></td>
-					<td>{{ notice.title }} <span class="psgZenodo__meta">#{{ notice.submissionId }}</span></td>
+					<td>{{ notice.title }} <span class="psgZenodo__meta">{{ notice.submissionId }}</span></td>
 					<td>{{ notice.statement }}</td>
 					<td>{{ notice.doi }}</td>
 					<td><form v-if="can.manage && notice.status === 'active'" class="psgZenodo__inline" @submit.prevent="withdraw(notice)"><input v-model="reasons[notice.id]" type="text" required :placeholder="t('ui.reason')" :aria-label="t('ui.reason')" /><pkp-button type="submit" size-variant="compact">{{ t('ui.withdrawNotice') }}</pkp-button></form></td>
@@ -858,7 +858,7 @@
 			<ul v-else class="psgZenodo__tasks">
 				<li v-for="task in items" :key="task.id">
 					<p>{{ task.text }}</p>
-					<button v-if="task.recordId" type="button" class="psgZenodo__link" @click="$emit('open', 'records', task.recordId)">{{ task.title || '#' + task.submissionId }}</button>
+					<button v-if="task.recordId" type="button" class="psgZenodo__link" @click="$emit('open', 'records', task.recordId)">{{ task.title || task.submissionId }}</button>
 					<span class="psgZenodo__muted">{{ date(task.createdAt) }}</span>
 					<p v-if="task.resolution">{{ task.resolution }}</p>
 					<form v-if="can.manage && task.status === 'open'" class="psgZenodo__inline" @submit.prevent="close(task)"><input v-model="resolutions[task.id]" type="text" required maxlength="900" :placeholder="t('ui.whatWasDone')" :aria-label="t('ui.whatWasDone')" /><pkp-button type="submit" size-variant="compact">{{ t('ui.closeTask') }}</pkp-button></form>

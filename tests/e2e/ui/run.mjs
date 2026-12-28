@@ -107,7 +107,8 @@ const parts = {
 	async history() {
 		const page = await visit('psgZenodo');
 		await page.tab('Articles', 'Published articles');
-		const row = await page.until(() => [...page.d.querySelectorAll('.psgZenodo__page tbody tr')].find((tr) => page.text(tr).includes(`#${publishedId}`)));
+		const row = await page.until(() => [...page.d.querySelectorAll('.psgZenodo__page tbody tr')].find((tr) => tr.querySelector('input[type=checkbox]')?.value === String(publishedId)));
+		assert.ok(!page.text(row).includes('#') && page.text(row).includes(String(publishedId)), 'The number that OJS gives an article is there as it is');
 		page.check(row.querySelector('input[type=checkbox]'));
 		await page.press('Preview (1)');
 		await page.until(() => page.text().includes('Preview: nothing has been changed'));
