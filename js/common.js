@@ -261,6 +261,35 @@
 			<dl v-else class="psgZenodo__facts"><template v-for="field in preview.fields" :key="field.name"><dt>{{ t('field.' + field.name) }}</dt><dd><lines :lines="field.next"></lines></dd></template></dl>`,
 	};
 
+	/**
+	 * The frame of a panel from the side. OJS 3.5.0-0 and 3.5.0-1 have one and do not offer it to plugins,
+	 * so there the same is put together from their styles.
+	 */
+	const SideFrame = {
+		setup() {
+			const {inject} = window.pkp.modules.vue;
+			return {closeModal: inject('closeModal'), closeModalButton: inject('closeModalButton')};
+		},
+		data: () => ({titleId: `psgZenodoTitle${Math.random().toString(36).slice(2)}`}),
+		mounted() {
+			this.$el.closest('[role=dialog]')?.setAttribute('aria-labelledby', this.titleId);
+		},
+		methods: {t},
+		template: `
+			<div class="pointer-events-auto h-screen w-screen max-w-[93vw]">
+				<div class="shadow-xl flex h-full flex-col bg-default">
+					<div class="mt-4 flex items-start">
+						<button ref="closeModalButton" type="button" class="psgZenodo__back ms-4" @click="closeModal()"><span class="sr-only">{{ t('ui.close') }}</span></button>
+						<div class="ml-8 mr-8 flex-grow">
+							<h1 :id="titleId" class="mt-1 text-4xl-bold text-heading"><slot name="title"></slot></h1>
+							<p class="mt-1 text-3xl-normal"><slot name="description"></slot></p>
+						</div>
+					</div>
+					<div class="pkp-modal-scroll-container relative mt-6 flex-1 overflow-y-scroll"><slot></slot></div>
+				</div>
+			</div>`,
+	};
+
 	/** A panel from the side with what an action would put on Zenodo, and the button that does it */
 	const PreviewPanel = {
 		props: {path: {type: String, required: true}, action: {type: String, default: ''}, answer: {type: Function, required: true}},
@@ -290,7 +319,7 @@
 			close: () => closePanel(PreviewPanel),
 		},
 		template: `
-			<pkp-side-modal-body>
+			<psg-side-frame>
 				<template #title>{{ title }}</template>
 				<template #description>{{ preview?.title }}</template>
 				<template #default>
@@ -317,7 +346,7 @@
 						</template>
 					</div>
 				</template>
-			</pkp-side-modal-body>`,
+			</psg-side-frame>`,
 	};
 
 	function openPanel(component, props, onClose) {
@@ -349,5 +378,6 @@
 	window.pkp.registry.registerComponent('PsgDoi', PsgDoi);
 	window.pkp.registry.registerComponent('PsgTrack', PsgTrack);
 	window.pkp.registry.registerComponent('PsgFields', PsgFields);
+	window.pkp.registry.registerComponent('PsgSideFrame', window.pkp.registry.getComponent('PkpSideModalBody') ?? SideFrame);
 	Object.assign(window.psgZenodo, {t, url, call, notify, date, size, confirmAction, askRecordAction, openPanel, closePanel, preview});
 })();

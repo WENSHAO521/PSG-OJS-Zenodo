@@ -193,6 +193,11 @@
 .psgZenodo__task > div { flex: 1; min-width: 0; }
 .psgZenodo__task p { margin-bottom: 0; }
 
+/* Only where OJS does not offer its own frame */
+.psgZenodo__back { background: none; border: 0; color: #006798; cursor: pointer; font-size: 1.75rem; font-weight: 700; line-height: 2.5rem; padding: 0 0.25rem; }
+.psgZenodo__back::before { content: '←'; content: '←' / ''; }
+.psgZenodo__back:focus-visible { outline: 2px solid #006798; outline-offset: 2px; }
+
 /* All journals */
 .psgZenodo__numbers { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); margin: 0 0 1.25rem; }
 .psgZenodo__numbers > div { display: flex; flex-direction: column-reverse; }

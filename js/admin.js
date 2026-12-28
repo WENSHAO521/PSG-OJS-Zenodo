@@ -572,7 +572,7 @@
 			},
 		},
 		template: `
-			<pkp-side-modal-body>
+			<psg-side-frame>
 				<template #title>{{ record?.title || t('ui.zenodoRecord') }}</template>
 				<div class="psgZenodo psgZenodo--side">
 				<pkp-spinner v-if="!record"></pkp-spinner>
@@ -619,7 +619,7 @@
 					<ol class="psgZenodo__history"><li v-for="entry in record.history" :key="entry.id"><time :datetime="entry.at">{{ date(entry.at) }}</time> <template v-if="entry.to"><psg-state group="status" :value="entry.to"></psg-state></template> <span>{{ entry.message }}</span> <span v-if="entry.kind === 'api'" class="psgZenodo__muted">{{ entry.httpStatus || t('ui.noAnswerShort') }}</span></li></ol>
 				</template>
 				</div>
-			</pkp-side-modal-body>`,
+			</psg-side-frame>`,
 	};
 
 	/** The details of a record come in from the side. The page behind them stays where it was. */
@@ -664,7 +664,7 @@
 			close: () => closePanel(UpdatePanel),
 		},
 		template: `
-			<pkp-side-modal-body>
+			<psg-side-frame>
 				<template #title>{{ t('ui.previewUpdate') }}</template>
 				<template #default>
 					<div class="psgZenodo psgZenodo--side">
@@ -689,7 +689,7 @@
 						</div>
 					</div>
 				</template>
-			</pkp-side-modal-body>`,
+			</psg-side-frame>`,
 	};
 
 	const Records = {
