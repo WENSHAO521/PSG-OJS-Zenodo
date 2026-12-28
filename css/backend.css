@@ -13,8 +13,8 @@
 .psgZenodo a { color: #006798; }
 .psgZenodo button:focus-visible, .psgZenodo a:focus-visible { outline: 2px solid #006798; outline-offset: 2px; }
 
-.psgZenodo__environment { border-inline-start: 4px solid #b04d00; background: #fff6ec; padding: 0.5rem 1rem; }
-.psgZenodo__environment--production { border-color: #00603c; background: #eef8f3; }
+.psgZenodo__environment { background: #fff6ec; border-radius: 4px; padding: 0.5rem 1rem; }
+.psgZenodo__environment--production { background: #eef8f3; }
 .psgZenodo__nav { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid #ddd; margin: 1rem 0; }
 .psgZenodo__nav button { background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; font-size: 0.9375rem; padding: 0.5rem 1rem; color: #006798; font-weight: 700; }
 .psgZenodo__nav button:hover { border-color: #bbb; }
@@ -35,7 +35,7 @@
 .psgZenodo__calm { color: #00603c; font-weight: 600; }
 .psgZenodo__calm::before { content: "\2713\00a0"; content: "\2713\00a0" / ""; }
 .psgZenodo__attention { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0; max-width: 32rem; padding: 0; }
-.psgZenodo__attention button { background: #fff6ec; border: 0; border-inline-start: 4px solid #b04d00; color: #222; cursor: pointer; padding: 0.625rem 0.875rem; text-align: start; width: 100%; }
+.psgZenodo__attention button { background: #fff6ec; border: 0; border-radius: 4px; color: #222; cursor: pointer; padding: 0.625rem 0.875rem; text-align: start; width: 100%; }
 .psgZenodo__attention button:hover { background: #ffecd6; }
 .psgZenodo__attention strong { color: #8f3f00; display: inline-block; font-size: 1.125rem; min-width: 2rem; }
 
@@ -65,7 +65,7 @@
 
 .psgZenodo__muted { color: #505050; font-size: 0.8125rem; }
 .psgZenodo__error { color: #b3001b; }
-.psgZenodo__notice { background: #fff6ec; border-inline-start: 4px solid #b04d00; padding: 0.5rem 0.75rem; }
+.psgZenodo__notice { background: #fff6ec; border-radius: 4px; padding: 0.5rem 0.75rem; }
 .psgZenodo__link { background: none; border: 0; color: #006798; cursor: pointer; padding: 0; text-align: start; text-decoration: underline; }
 .psgZenodo__copy { background: #fff; border: 1px solid #bbb; border-radius: 3px; cursor: pointer; font-size: 0.75rem; margin-inline-start: 0.5rem; padding: 0 0.5rem; }
 .psgZenodo__doi { overflow-wrap: anywhere; }
