@@ -80,6 +80,9 @@ async function main() {
 					Object.assign(json, {active: false, problems: []});
 					Object.keys(json.counts).forEach((key) => (json.counts[key] = 0));
 				}
+				if (json?.conditions) {
+					json.environment = 'production';
+				}
 				return json ? route.fulfill({response, json}) : route.fulfill({response});
 			});
 		}
@@ -96,8 +99,8 @@ async function main() {
 					await pages.nth(second).click();
 				}
 				const title = `${await tabs.nth(index).innerText()} ${count ? await pages.nth(second).innerText() : ''}`.replace(/\s+/g, ' ').trim();
-				await page.waitForLoadState('networkidle');
-				await page.waitForTimeout(150);
+				await page.waitForTimeout(100);
+				await page.waitForFunction(() => !document.querySelector('.psgZenodo .pkpSpinner'));
 				if (state === 'everything open') {
 					await page.evaluate(() => document.querySelectorAll('.psgZenodo details').forEach((details) => (details.open = true)));
 					// The form for a notice

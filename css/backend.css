@@ -16,6 +16,9 @@
 .psgZenodo h3 { font-size: 0.9375rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
 .psgZenodo p { margin: 0.5rem 0; max-width: 70ch; }
 .psgZenodo__page > p:first-child, .psgZenodo__page > form > p:first-child { margin-top: 0; }
+/* What a page is about stands apart from what can be done on it */
+.psgZenodo .psgZenodo__page > p:first-child { margin-bottom: 1rem; }
+.psgZenodo__card > p + .pkpButton { margin-top: 0.5rem; }
 .psgZenodo code { font-size: 0.8125rem; overflow-wrap: anywhere; }
 .psgZenodo a { color: var(--accent); }
 .psgZenodo .pkpButton { border-radius: 6px; }
@@ -162,6 +165,7 @@
 .psgZenodo__form--settings .psgZenodo__group { border-top: 1px solid var(--line); display: grid; gap: 0.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); padding: 1.5rem 0; }
 .psgZenodo__form--settings .psgZenodo__group:last-of-type { padding-bottom: 0.5rem; }
 .psgZenodo__form--settings .psgZenodo__group h2 { margin-bottom: 0.25rem; }
+.psgZenodo .psgZenodo__group > div:last-child > :first-child { margin-top: 0; }
 .psgZenodo .psgZenodo__check--main { font-size: 1rem; font-weight: 600; margin: 0 0 1.25rem; }
 @media (min-width: 1100px) {
 	.psgZenodo__form--settings .psgZenodo__group { grid-template-columns: minmax(12rem, 1fr) 2fr; }
