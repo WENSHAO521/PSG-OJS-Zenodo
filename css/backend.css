@@ -43,6 +43,7 @@
 .psgZenodo__page, .psgZenodo__page--open > .psgZenodo__card, .psgZenodo__columns > .psgZenodo__card, .psgZenodo__pair > .psgZenodo__card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem 1.5rem; }
 .psgZenodo .psgZenodo__page--open { background: none; border: 0; padding: 0; }
 .psgZenodo__card { background: var(--quiet); border-radius: 8px; margin: 0 0 1.25rem; padding: 1.25rem; }
+.psgZenodo__page > * + .psgZenodo__card { margin-top: 1rem; }
 .psgZenodo__columns, .psgZenodo__pair { align-items: stretch; display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.25rem; }
 .psgZenodo__columns > .psgZenodo__card, .psgZenodo__pair > .psgZenodo__card { flex: 1 1 18rem; margin: 0; min-width: 0; }
 .psgZenodo__columns > .psgZenodo__card:first-child { flex: 2 1 24rem; }
@@ -110,9 +111,12 @@
 .psgZenodo__state--attention { background: var(--attention-back); color: var(--attention); }
 
 .psgZenodo .psgZenodo__empty { background: var(--quiet); border-radius: 8px; color: var(--muted); margin: 0; max-width: none; padding: 2rem 1rem; text-align: center; }
+/* Whatever stands over a list or over the words that there is none */
+.psgZenodo * + .psgZenodo__empty, .psgZenodo * + .psgZenodo__scroll { margin-top: 1rem; }
 .psgZenodo__muted { color: var(--muted); font-size: 0.8125rem; }
 .psgZenodo__error { color: var(--bad); }
 .psgZenodo__notice { background: var(--attention-back); border-radius: 8px; color: var(--attention); padding: 0.625rem 0.875rem; }
+.psgZenodo .psgZenodo__page > .psgZenodo__notice { margin-bottom: 1.25rem; }
 .psgZenodo__link { background: none; border: 0; color: var(--accent); cursor: pointer; font-weight: 600; padding: 0; text-align: start; }
 .psgZenodo__link:hover { text-decoration: underline; }
 .psgZenodo__copy { background: #fff; border: 1px solid #a9b7be; border-radius: 6px; color: var(--accent); cursor: pointer; font-size: 0.8125rem; font-weight: 600; margin-inline-start: 0.5rem; padding: 0.0625rem 0.625rem; }

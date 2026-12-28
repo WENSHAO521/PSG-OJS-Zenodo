@@ -11,38 +11,40 @@ import {mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
 
-/** The least number of pixels between two blocks, one of which is a button, a field or has a colored back */
-const LEAST = 8;
+/** The least number of pixels under or over a button or a field, and under or over a block with a colored back */
+const LEAST = {control: 8, block: 12};
 
 /** Pairs of blocks, one under the other, with less space between them than that */
 export function crowded(root) {
 	return root.evaluate((element, least) => {
 		const seen = (node) => {
 			const box = node.getBoundingClientRect();
-			return box.width > 2 && box.height > 2 && getComputedStyle(node).visibility !== 'hidden';
+			return box.width > 2 && box.height > 2 && node.checkVisibility({visibilityProperty: true});
 		};
-		const hasBack = (node) => {
-			const style = getComputedStyle(node);
-			return node.matches('button, a.pkpButton, input, select, textarea') || !['transparent', 'rgba(0, 0, 0, 0)'].includes(style.backgroundColor);
-		};
+		const isControl = (node) => node.matches('button, a.pkpButton, input, select, textarea');
+		const hasBack = (node) => isControl(node) || !['transparent', 'rgba(0, 0, 0, 0)'].includes(getComputedStyle(node).backgroundColor);
 		// What is inside of these belongs together and has a rhythm of its own
 		const together = 'label, li, nav, table, dl, .psgZenodo__nav, .psgZenodo__subnav, .psgZenodo__state, .psgZenodo__badge';
+		// The bar that stays in view lies over the page. Here it is measured where it belongs.
+		const bars = [...element.querySelectorAll('.psgZenodo__bar')];
+		bars.forEach((bar) => (bar.style.position = 'static'));
 		const blocks = [...element.querySelectorAll('p, h2, h3, ul, ol, dl, table, summary, label, form, section, div, button, a.pkpButton, input, select, textarea')]
 			.filter((node) => seen(node) && !node.parentElement.closest(together))
 			.filter((node) => hasBack(node) || node.matches('p, h2, h3, ul, ol, dl, table, summary, label'))
-			.map((node) => ({node, box: node.getBoundingClientRect(), back: hasBack(node)}));
+			.map((node) => ({node, box: node.getBoundingClientRect(), back: hasBack(node), isBlock: hasBack(node) && !isControl(node)}));
 		const name = ({node}) => `${node.tagName.toLowerCase()}${[...node.classList].filter((one) => one.startsWith('psgZenodo__')).map((one) => '.' + one).join('')} "${node.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
 		const found = [];
 		for (const above of blocks) {
 			for (const below of blocks) {
 				const space = below.box.top - above.box.bottom;
 				const isBeside = above.box.right <= below.box.left || below.box.right <= above.box.left;
-				if (above !== below && (above.back || below.back) && !isBeside && space > -1 && space < least - 0.5
+				if (above !== below && (above.back || below.back) && !isBeside && space > -1 && space < (above.isBlock || below.isBlock ? least.block : least.control) - 0.5
 					&& !above.node.contains(below.node) && !below.node.contains(above.node)) {
 					found.push(`${name(above)} and ${name(below)}: ${Math.round(space * 10) / 10} pixels`);
 				}
 			}
 		}
+		bars.forEach((bar) => (bar.style.position = ''));
 		return found;
 	}, LEAST);
 }

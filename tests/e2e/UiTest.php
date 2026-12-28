@@ -112,7 +112,7 @@ class UiTest extends ZenodoTestCase
                 'reserved' => __('plugins.generic.psgZenodo.status.doi_assigned', [], $locale),
             ],
         ]);
-        exec('timeout 90 node ' . escapeshellarg(__DIR__ . '/ui/' . (in_array($part, ['pictures', 'spacing'], true) ? "{$part}.mjs" : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
+        exec('timeout 80 node ' . escapeshellarg(__DIR__ . '/ui/' . (in_array($part, ['pictures', 'spacing'], true) ? "{$part}.mjs" : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
         $this->assertSame(0, $status, implode("\n", array_slice($output, 0, 40)));
     }
 }
