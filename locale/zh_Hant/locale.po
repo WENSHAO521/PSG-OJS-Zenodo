@@ -231,6 +231,9 @@ msgstr "請填寫原因。"
 msgid "plugins.generic.psgZenodo.error.channelLocked"
 msgstr "文章已有 DOI {$doi}。請先取消預留；已註冊的 DOI 會保留。"
 
+msgid "plugins.generic.psgZenodo.error.noCommunitySandbox"
+msgstr "Zenodo Sandbox 沒有這個名稱的社群。正式 Zenodo 的社群要切換到正式環境後才能填。"
+
 msgid "plugins.generic.psgZenodo.error.noCommunity"
 msgstr "Zenodo 沒有這個名稱的社群。"
 

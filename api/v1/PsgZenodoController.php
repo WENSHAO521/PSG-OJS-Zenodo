@@ -348,7 +348,7 @@ class PsgZenodoController extends PKPBaseController
     {
         $client = app(ClientFactory::class)->withToken($this->environment(), app(TokenVault::class)->token($this->contextId(), $this->environment()));
         $community = app(CommunityService::class)->find($client, (string) $request->route('community'));
-        return ['community' => $community ?? $this->refuse('noCommunity', 404)];
+        return ['community' => $community ?? $this->refuse($this->environment() === Environment::Sandbox ? 'noCommunitySandbox' : 'noCommunity', 404)];
     }
 
     /**

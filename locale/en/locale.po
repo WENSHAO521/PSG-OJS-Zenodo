@@ -231,6 +231,9 @@ msgstr "Please give a reason."
 msgid "plugins.generic.psgZenodo.error.channelLocked"
 msgstr "The article has the DOI {$doi}. Cancel its reservation first; a registered DOI stays."
 
+msgid "plugins.generic.psgZenodo.error.noCommunitySandbox"
+msgstr "Zenodo Sandbox has no community with this name. Communities of the real Zenodo can be entered after the switch to production."
+
 msgid "plugins.generic.psgZenodo.error.noCommunity"
 msgstr "Zenodo has no community with this name."
 
