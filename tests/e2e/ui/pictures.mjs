@@ -8,6 +8,7 @@
  */
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {crowded} from './spacing.mjs';
 import {editByHand} from './zenodo.mjs';
 
 const {journal, user, pass, draftId, publishedId, zenodo, locale, labels} = JSON.parse(process.argv[2]);
@@ -82,6 +83,7 @@ await page.locator('.psgZenodo--panel dl').waitFor();
 await page.getByRole('button', {name: labels.reserve, exact: true}).click();
 await page.getByText(labels.reserved, {exact: true}).first().waitFor({timeout: 30000});
 await page.locator('.psgZenodo--panel').screenshot({path: `${folder}/part-workflow.png`});
+problems.push(...(await crowded(page.locator('.psgZenodo--panel'))));
 await page.screenshot({path: `${folder}/workflow.png`});
 await page.getByRole('button', {name: labels.cancel, exact: true}).click();
 await page.waitForTimeout(800);
@@ -97,6 +99,7 @@ await press(labels.content);
 await side.locator('dl').first().waitFor();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/preview.png`});
+problems.push(...(await crowded(side)));
 const box = await side.boundingBox();
 if (box.x < 250) {
 	problems.push(`The panel from the side covers the list: ${JSON.stringify(box)}`);
@@ -119,10 +122,12 @@ await page.locator('.psgZenodo__table tr:has(a[href*="/records/"]) .psgZenodo__l
 await page.locator('.psgZenodo__facts--wide').waitFor();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/record.png`});
+problems.push(...(await crowded(side)));
 await press(labels.update, side);
 await page.locator('.psgZenodo__table--compare').waitFor();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/changes.png`});
+problems.push(...(await crowded(side)));
 
 await page.setViewportSize({width: 390, height: 844});
 await page.goto(`${base}/psgZenodo`);

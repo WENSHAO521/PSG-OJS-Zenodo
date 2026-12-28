@@ -50,13 +50,14 @@ class UiTest extends ZenodoTestCase
             'an article in the workflow' => ['workflow', 'en'],
             'pictures of the pages' => ['pictures', 'en'],
             'pictures in Traditional Chinese' => ['pictures', 'zh_Hant'],
+            'space between the blocks of every page' => ['spacing', 'en'],
         ];
     }
 
     #[DataProvider('parts')]
     public function testPart(string $part, string $locale): void
     {
-        if ($part === 'pictures' && !getenv('PSG_PICTURES')) {
+        if (in_array($part, ['pictures', 'spacing'], true) && !getenv('PSG_PICTURES')) {
             $this->markTestSkipped('PSG_PICTURES is not set');
         }
         if (!in_array($locale, $this->journal->getSupportedLocales(), true)) {
@@ -111,7 +112,7 @@ class UiTest extends ZenodoTestCase
                 'reserved' => __('plugins.generic.psgZenodo.status.doi_assigned', [], $locale),
             ],
         ]);
-        exec('timeout 90 node ' . escapeshellarg(__DIR__ . '/ui/' . ($part === 'pictures' ? 'pictures.mjs' : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
+        exec('timeout 90 node ' . escapeshellarg(__DIR__ . '/ui/' . (in_array($part, ['pictures', 'spacing'], true) ? "{$part}.mjs" : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
         $this->assertSame(0, $status, implode("\n", array_slice($output, 0, 40)));
     }
 }
