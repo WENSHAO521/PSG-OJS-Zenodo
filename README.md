@@ -41,7 +41,7 @@ It reserves a Zenodo DOI for an article before typesetting, writes it to OJS, de
 ## English summary
 
 - Works with **OJS 3.5.0-0 to 3.5.0-7** (all tested). OJS 3.6 has not been released and is not supported.
-- **The core workflow passes against Zenodo's sandbox. New versions and copies of articles with another DOI were tried there as drafts only. Do not use version 0.9.4 in production.**
+- **The core workflow passes against Zenodo's sandbox. New versions were tried there as drafts only. Do not use version 0.9.4 in production.**
 - Install the package under *Website > Plugins > Upload a new plugin* as a site administrator, enable the plugin, then turn it on for a journal under *Zenodo > Settings*. OJS's scheduled tasks and job queue must be running.
 - The interface is in English, Simplified Chinese, Traditional Chinese and Korean.
 - Derived from PKP's Zenodo plugin, © Simon Fraser University and John Willinsky, GPL v3. This is not a PKP product.
