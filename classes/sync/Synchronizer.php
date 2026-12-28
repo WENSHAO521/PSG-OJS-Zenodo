@@ -420,7 +420,7 @@ class Synchronizer
             'files_hash' => $different ? null : FileCollector::hash($files),
         ])->save();
         if ($different) {
-            $this->tasks->open($record, ManualTasks::FILES_CHANGED, ['files' => $different]);
+            $this->tasks->open($record, ManualTasks::FILES_DIFFER, ['files' => $different]);
         }
     }
 
@@ -594,7 +594,8 @@ class Synchronizer
 
     private function checkFilesUnchanged(DepositRecord $record, Article $article): void
     {
-        if (!$article->isPublished()) {
+        // Without a hash the record had other files from the start, and a task said so when it was connected
+        if (!$article->isPublished() || $record->files_hash === null) {
             return;
         }
         $files = $this->files->collect($article->submission, $article->publication, $article->context);

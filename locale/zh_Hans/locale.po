@@ -168,6 +168,9 @@ msgstr "Zenodo 记录的 DOI 是 {$remote}，文章的 DOI 是 {$doi}，因此�
 msgid "plugins.generic.psgZenodo.review.manyMatches"
 msgstr "多笔 Zenodo 记录使用这个 DOI：{$records}。请用 CSV 档指定一笔。"
 
+msgid "plugins.generic.psgZenodo.task.filesDiffer"
+msgstr "OJS 的文件和 Zenodo 记录里的不同：{$files}。请比对两份文件。如果只差版面，例如后来加上 DOI，关闭这项即可；如果内容不同，请在 Zenodo 创建新版本。"
+
 msgid "plugins.generic.psgZenodo.task.filesChanged"
 msgstr "记录发布后，文章文件有变更：{$files}。已发布记录的文件不能替换；如果读者需要新文件，请在 Zenodo 创建新版本。"
 

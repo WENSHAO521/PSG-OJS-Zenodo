@@ -168,6 +168,9 @@ msgstr "Zenodo 레코드의 DOI는 {$remote}이고 논문의 DOI는 {$doi}이므
 msgid "plugins.generic.psgZenodo.review.manyMatches"
 msgstr "여러 Zenodo 레코드가 이 DOI를 사용합니다: {$records}. CSV 파일로 하나를 지정하세요."
 
+msgid "plugins.generic.psgZenodo.task.filesDiffer"
+msgstr "OJS의 파일이 Zenodo 레코드의 파일과 다릅니다: {$files}. 두 파일을 비교하세요. DOI를 추가한 경우처럼 편집 형식만 다르면 이 항목을 닫으세요. 내용이 다르면 Zenodo에서 새 버전을 만드세요."
+
 msgid "plugins.generic.psgZenodo.task.filesChanged"
 msgstr "레코드 게시 후 논문 파일이 변경되었습니다: {$files}. 게시된 레코드의 파일은 교체할 수 없습니다. 새 파일이 필요하면 Zenodo에서 새 버전을 만드세요."
 

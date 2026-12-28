@@ -168,6 +168,9 @@ msgstr "The Zenodo record has the DOI {$remote}, and the article has {$doi}. The
 msgid "plugins.generic.psgZenodo.review.manyMatches"
 msgstr "Several Zenodo records have this DOI: {$records}. Choose one with a CSV file."
 
+msgid "plugins.generic.psgZenodo.task.filesDiffer"
+msgstr "The files in OJS are not the same as those of the record on Zenodo: {$files}. Compare them. If only the layout differs, for example after adding the DOI, close this. If the content differs, make a new version on Zenodo."
+
 msgid "plugins.generic.psgZenodo.task.filesChanged"
 msgstr "The article's files changed after the record was published: {$files}. Files of a published record can not be replaced. Make a new version on Zenodo if readers need the new files."
 

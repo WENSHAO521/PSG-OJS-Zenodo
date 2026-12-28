@@ -18,12 +18,15 @@ use APP\plugins\generic\psgZenodo\classes\history\CsvFile;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryCenter;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryPlan;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryQuery;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
+use APP\plugins\generic\psgZenodo\classes\models\ManualTask;
 use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
+use APP\plugins\generic\psgZenodo\classes\state\Operation;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use APP\submission\Submission;
 use InvalidArgumentException;
@@ -143,7 +146,7 @@ class HistoryTest extends ZenodoTestCase
     public function testAnArticleWithAZenodoDoiIsConnectedToItsRecord(): void
     {
         $this->useProduction();
-        $id = $this->zenodo->addPublished('10.5281/zenodo.123', 'On the reliability of tests', id: '123');
+        $id = $this->zenodo->addPublished('10.5281/zenodo.123', 'On the reliability of tests', ['by hand.pdf' => ['key' => 'by hand.pdf', 'status' => 'completed', 'size' => 3, 'checksum' => 'md5:' . md5('old')]], id: '123');
         $submission = $this->olderArticle('10.5281/zenodo.123');
         $this->registeredDois = ['10.5281/zenodo.123' => 'DataCite'];
         $conflicts = fn () => app(RoutingEngine::class)->resolve($submission, $submission->getCurrentPublication(), $this->journal)->conflicts;
@@ -162,6 +165,12 @@ class HistoryTest extends ZenodoTestCase
         $this->assertCount(1, $this->zenodo->published(), 'No second record');
         $this->assertCount(0, $this->zenodo->drafts());
         $this->assertSame([], array_filter($this->zenodo->log, fn ($call) => $call['method'] !== 'GET'), 'Nothing is changed on Zenodo');
+
+        // The record has another file than OJS. Nobody knows which is newer, and it is said once.
+        $types = fn () => ManualTask::where('record_id', $record->getKey())->pluck('type')->all();
+        $this->assertSame([ManualTasks::FILES_DIFFER], $types());
+        $this->assertSame('succeeded', $this->perform(Operation::Update, $record)->status->value);
+        $this->assertSame([ManualTasks::FILES_DIFFER], $types());
     }
 
     public function testNoRecordIsMadeForAZenodoDoiWithoutOne(): void

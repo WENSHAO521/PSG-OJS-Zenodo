@@ -18,6 +18,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class ManualTasks
 {
     public const FILES_CHANGED = 'filesChanged';
+    /** A record that was there already has other files than OJS. Which are the newer ones is not known. */
+    public const FILES_DIFFER = 'filesDiffer';
     public const UNPUBLISHED = 'unpublishedInOjs';
     public const DOI_UNRESOLVED = 'doiUnresolved';
     public const RETRACTION = 'retraction';
