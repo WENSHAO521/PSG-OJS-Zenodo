@@ -169,6 +169,7 @@ class HistoryTest extends ZenodoTestCase
         // The record has another file than OJS. Nobody knows which is newer, and it is said once.
         $types = fn () => ManualTask::where('record_id', $record->getKey())->pluck('type')->all();
         $this->assertSame([ManualTasks::FILES_DIFFER], $types());
+        $this->assertSame(['by hand.pdf (0.0 KB)'], ManualTask::where('record_id', $record->getKey())->value('params')['remote'], 'So that a person can compare');
         $this->assertSame('succeeded', $this->perform(Operation::Update, $record)->status->value);
         $this->assertSame([ManualTasks::FILES_DIFFER], $types());
     }

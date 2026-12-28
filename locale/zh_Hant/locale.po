@@ -169,7 +169,7 @@ msgid "plugins.generic.psgZenodo.review.manyMatches"
 msgstr "多筆 Zenodo 記錄使用這個 DOI：{$records}。請用 CSV 檔指定一筆。"
 
 msgid "plugins.generic.psgZenodo.task.filesDiffer"
-msgstr "OJS 的檔案和 Zenodo 記錄裡的不同：{$files}。請比對兩份檔案。如果只差版面，例如後來加上 DOI，關閉這項即可；如果內容不同，請在 Zenodo 建立新版本。"
+msgstr "這篇文章在 OJS 和 Zenodo 的檔案不同。OJS：{$files}。Zenodo：{$remote}。請比對兩份檔案。如果只差版面，例如後來加上 DOI，關閉這項即可；如果內容不同，請在 Zenodo 建立新版本。"
 
 msgid "plugins.generic.psgZenodo.task.filesChanged"
 msgstr "記錄發布後，文章檔案有變更：{$files}。已發布記錄的檔案不能替換；如果讀者需要新檔案，請在 Zenodo 建立新版本。"
@@ -367,7 +367,7 @@ msgid "plugins.generic.psgZenodo.fileStatus.mismatch"
 msgstr "與 OJS 不一致"
 
 msgid "plugins.generic.psgZenodo.fileStatus.changed"
-msgstr "OJS 已變更"
+msgstr "OJS 與 Zenodo 不同"
 
 msgid "plugins.generic.psgZenodo.fileStatus.blocked"
 msgstr "無法上傳"

@@ -25,6 +25,7 @@ use APP\plugins\generic\psgZenodo\classes\files\DoiTextCheck;
 use APP\plugins\generic\psgZenodo\classes\files\FileCollector;
 use APP\plugins\generic\psgZenodo\classes\files\FileProblem;
 use APP\plugins\generic\psgZenodo\classes\files\FileSync;
+use APP\plugins\generic\psgZenodo\classes\files\LocalFile;
 use APP\plugins\generic\psgZenodo\classes\history\RecordMatcher;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\metadata\MetadataMapper;
@@ -414,13 +415,21 @@ class Synchronizer
         $this->settle($record, $article, $remote, isMatch: true);
 
         $files = $this->files->collect($article->submission, $article->publication, $article->context);
-        $different = $this->fileSync->compare($record, $client->listRecordFiles($remote->id()), $files);
+        $remoteFiles = $client->listRecordFiles($remote->id());
+        $different = $this->fileSync->compare($record, $remoteFiles, $files);
         $record->fill([
             'file_status' => $different || !$files ? FileStatus::Changed : FileStatus::Verified,
             'files_hash' => $different ? null : FileCollector::hash($files),
         ])->save();
         if ($different) {
-            $this->tasks->open($record, ManualTasks::FILES_DIFFER, ['files' => $different]);
+            $describe = fn (string $name, int $size) => sprintf('%s (%s KB)', $name, number_format($size / 1024, 1, '.', ''));
+            $this->tasks->open($record, ManualTasks::FILES_DIFFER, [
+                'files' => array_map(
+                    fn (LocalFile $file) => $describe($file->key, $file->size),
+                    array_values(array_filter($files, fn (LocalFile $file) => in_array($file->key, $different, true)))
+                ),
+                'remote' => array_map(fn (array $file) => $describe((string) $file['key'], (int) ($file['size'] ?? 0)), $remoteFiles) ?: ['—'],
+            ]);
         }
     }
 
