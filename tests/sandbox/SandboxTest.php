@@ -204,8 +204,12 @@ class SandboxTest extends ZenodoTestCase
         $this->assertCount(1, $client->listDraftFiles($record->zenodo_draft_id));
         $this->assertSame($doi, $this->article($submission)->getDoi());
 
-        $this->finish(Operation::Cancel, $record);
+        // What a journal that is already online can do to try the plugin: nothing changes for its readers
+        $this->finish(Operation::Publish, $record);
+        $this->finish(Operation::Verify, $record);
+        $this->assertSame(['verified', $doi], [$record->workflow_status->value, $record->doi]);
         $this->assertSame($doi, $this->article($submission)->getDoi(), 'The article keeps its DOI');
+        fwrite(STDERR, "\nPublished copy in the sandbox: {$record->zenodo_record_id}\n");
     }
 
     /** The answer of a community, which people give on Zenodo's pages */
