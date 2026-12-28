@@ -62,6 +62,6 @@
 | 項目 | 要求 | 已測 |
 |---|---|---|
 | PHP | 8.2 以上（OJS 3.5 的要求） | 8.2、8.3（整合測試）；8.4（僅語法檢查） |
-| MariaDB／MySQL | 依 OJS 要求 | MariaDB 10.11 |
+| MariaDB／MySQL | 依 OJS 要求 | MariaDB 10.11、MySQL 8.0 與 8.4 |
 | PostgreSQL | 依 OJS 要求 | PostgreSQL 16 |
 | 佇列 | `job_runner`、排程處理或常駐 worker 任一 | `job_runner` 與 `jobs.php work` |

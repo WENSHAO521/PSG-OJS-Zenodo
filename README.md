@@ -6,13 +6,13 @@ It reserves a Zenodo DOI for an article before typesetting, writes it to OJS, de
 
 ## 目前狀態
 
-**0.9.4 測試版。核心流程已在 Zenodo Sandbox 通過，但尚未完成全部驗證，請勿用於正式環境。** 已測與未測的項目見 [測試報告](docs/TEST_REPORT.md)。
+**1.0.0 正式版。** 每本期刊都從 Sandbox 開始，走完一次並驗收後才能切換到正式的 Zenodo。已測與未測的項目見 [測試報告](docs/TEST_REPORT.md)。
 
 | | |
 |---|---|
 | OJS | 3.5.0-0 至 3.5.0-7（全部實測）；3.6 尚未發行，不支援 |
 | PHP | 8.2 以上（實測 8.3） |
-| 資料庫 | MariaDB 10.11、PostgreSQL 16（實測） |
+| 資料庫 | MariaDB 10.11、MySQL 8.0 與 8.4、PostgreSQL 16（實測） |
 | 授權 | GPL v3，保留 PKP 原始版權聲明 |
 
 ## 做什麼
@@ -41,7 +41,7 @@ It reserves a Zenodo DOI for an article before typesetting, writes it to OJS, de
 ## English summary
 
 - Works with **OJS 3.5.0-0 to 3.5.0-7** (all tested). OJS 3.6 has not been released and is not supported.
-- **The core workflow passes against Zenodo's sandbox. New versions were tried there as drafts only. Do not use version 0.9.4 in production.**
+- **Every journal starts in Zenodo's sandbox and can switch to the real Zenodo only after a complete trial there was accepted.** What has and has not been tested is in the [test report](docs/TEST_REPORT.md).
 - Install the package under *Website > Plugins > Upload a new plugin* as a site administrator, enable the plugin, then turn it on for a journal under *Zenodo > Settings*. OJS's scheduled tasks and job queue must be running.
 - The interface is in English, Simplified Chinese, Traditional Chinese and Korean.
 - Derived from PKP's Zenodo plugin, © Simon Fraser University and John Willinsky, GPL v3. This is not a PKP product.
