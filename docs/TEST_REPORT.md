@@ -14,7 +14,7 @@
 | 測試 | 數量 | 環境 |
 |---|---|---|
 | 單元：規則、狀態、四種語言文字完整性 | 14 項 | PHP 8.2、8.3 |
-| 整合：真實 OJS、真實資料庫、模擬 Zenodo | 116 項 | PHP 8.2、8.3；MariaDB 10.11 與 PostgreSQL 16；3.5.0-7 另測 MySQL 8.0、8.4 |
+| 整合：真實 OJS、真實資料庫、模擬 Zenodo | 117 項 | PHP 8.2、8.3；MariaDB 10.11 與 PostgreSQL 16；3.5.0-7 另測 MySQL 8.0、8.4 |
 | 真正的 Zenodo Sandbox | 8 項 | GitHub Actions，PHP 8.3、MariaDB |
 | HTTP：真實 OJS 網站與真實佇列，以不同身分登入 | 13 項 | MariaDB |
 | 介面：用 OJS 自己的前端程式操作後台 11 頁（四種語言）、記錄、預覽、任務與編輯面板 | 9 項 | jsdom |
@@ -79,6 +79,10 @@
 - Funding 外掛的資助資料：依其原始碼撰寫，沒有整合測試。
 
 ## 測試中發現並修正的問題
+
+1.2.0，由新的預覽畫面發現：
+
+- 著作權聲明依操作者的介面語言產生。OJS 沒有該語言的翻譯時，會把 `##submission.copyrightStatement##` 送到 Zenodo。
 
 1.0.0，由已上線的期刊發現：
 

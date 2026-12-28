@@ -176,7 +176,7 @@
 
 /* What comes in from the side leaves the list in view where there is room */
 .pointer-events-auto:has(> * .psgZenodo--side) { max-width: min(62rem, 93vw); }
-.psgZenodo--side { background: #fff; box-sizing: border-box; min-height: 100%; padding: 0 2rem 2rem; }
+.psgZenodo--side { background: #fff; box-sizing: border-box; min-height: 100%; padding: 1.5rem 2rem 2rem; }
 .psgZenodo--side > :first-child { margin-top: 0; }
 .psgZenodo .psgZenodo__notice--bad { background: var(--bad-back); color: var(--bad); margin-bottom: 1rem; }
 .psgZenodo.psgZenodo--side .psgZenodo__bar { border-radius: 0; margin: 1.5rem -2rem -2rem; padding: 0.875rem 2rem; }

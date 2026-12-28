@@ -283,16 +283,17 @@
 		methods: {
 			t,
 			size,
-			agree(closePanel) {
+			agree() {
 				this.answer({confirm: true});
-				closePanel();
+				this.close();
 			},
+			close: () => closePanel(PreviewPanel),
 		},
 		template: `
 			<pkp-side-modal-body>
 				<template #title>{{ title }}</template>
 				<template #description>{{ preview?.title }}</template>
-				<template #default="{closeModal}">
+				<template #default>
 					<div class="psgZenodo psgZenodo--side">
 						<p v-if="hasFailed" class="psgZenodo__empty">{{ t('ui.previewFailed') }}</p>
 						<pkp-spinner v-else-if="!preview"></pkp-spinner>
@@ -300,6 +301,7 @@
 							<div v-if="preview.errors.length" class="psgZenodo__notice psgZenodo__notice--bad" role="alert"><strong>{{ t('ui.previewProblems') }}</strong><ul class="psgZenodo__list"><li v-for="error in preview.errors" :key="error">{{ t(error) }}</li></ul></div>
 							<ul v-if="preview.warnings.length" class="psgZenodo__list psgZenodo__list--attention"><li v-for="code in preview.warnings" :key="code">{{ t(code) }}</li></ul>
 							<p v-if="action === 'update'" class="psgZenodo__muted">{{ t('ui.previewUpdateExplained') }}</p>
+							<dl v-if="!preview.isPublished && preview.doi" class="psgZenodo__facts"><dt>{{ t('ui.doi') }}</dt><dd>{{ preview.doi }}</dd></dl>
 							<psg-fields :preview="preview"></psg-fields>
 							<h3>{{ t('ui.files') }}</h3>
 							<p v-if="!preview.files.length" class="psgZenodo__muted">{{ t('ui.nothing') }}</p>
@@ -308,8 +310,8 @@
 							<div v-if="action" class="psgZenodo__bar">
 								<p v-if="warning" class="psgZenodo__notice">{{ warning }}</p>
 								<div class="psgZenodo__actions">
-									<pkp-button is-primary :is-disabled="!isReady" @click="agree(closeModal)">{{ t('action.' + action) }}</pkp-button>
-									<pkp-button @click="closeModal()">{{ t('ui.cancel') }}</pkp-button>
+									<pkp-button is-primary :is-disabled="!isReady" @click="agree">{{ t('action.' + action) }}</pkp-button>
+									<pkp-button @click="close">{{ t('ui.cancel') }}</pkp-button>
 								</div>
 							</div>
 						</template>
@@ -319,8 +321,11 @@
 	};
 
 	function openPanel(component, props, onClose) {
-		const {useModal} = window.pkp.modules.useModal;
-		useModal().openSideModal(component, props, {onClose});
+		window.pkp.modules.useModal.useModal().openSideModal(component, props, {onClose});
+	}
+
+	function closePanel(component) {
+		window.pkp.modules.useModal.useModal().closeSideModal(component);
 	}
 
 	/** Show what would be on Zenodo. Resolves to the body of the request, or null when the person does not go on. */
@@ -344,5 +349,5 @@
 	window.pkp.registry.registerComponent('PsgDoi', PsgDoi);
 	window.pkp.registry.registerComponent('PsgTrack', PsgTrack);
 	window.pkp.registry.registerComponent('PsgFields', PsgFields);
-	Object.assign(window.psgZenodo, {t, url, call, notify, date, size, confirmAction, askRecordAction, openPanel, preview});
+	Object.assign(window.psgZenodo, {t, url, call, notify, date, size, confirmAction, askRecordAction, openPanel, closePanel, preview});
 })();

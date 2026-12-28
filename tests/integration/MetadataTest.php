@@ -21,6 +21,7 @@ use APP\submission\Submission;
 use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PKP\facades\Locale;
 
 #[CoversClass(MetadataMapper::class)]
 class MetadataTest extends ZenodoTestCase
@@ -97,6 +98,23 @@ class MetadataTest extends ZenodoTestCase
         $related = $record['metadata']['related_identifiers'];
         $this->assertStringEndsWith("/{$this->journal->getPath()}/article/view/{$submission->getId()}", $related[0]['identifier']);
         $this->assertSame('2049-3630', $related[1]['identifier']);
+    }
+
+    public function testWhatIsSentDoesNotDependOnTheLanguageOfTheReader(): void
+    {
+        $submission = $this->publishInOjs($this->createArticle());
+        $notice = [new RelatedNotice(NoticeType::CorrectionNotice, '2026-03-01', 'Table 2 was wrong', null)];
+        $before = Locale::getLocale();
+        $english = $this->map($submission, $notice);
+        $this->assertMatchesRegularExpression('/^Copyright \(c\) \d{4} /', $english['metadata']['copyright']);
+        try {
+            foreach (['zh_Hant', 'ko'] as $locale) {
+                Locale::setLocale($locale);
+                $this->assertSame($english, $this->map($submission, $notice), $locale);
+            }
+        } finally {
+            Locale::setLocale($before);
+        }
     }
 
     public function testReferencesGiveOnlyTheDoisTheySpellOut(): void

@@ -11,6 +11,7 @@
 - 記錄的詳細資料從右側滑出，列表留在原位。篩選選了就生效，不用再按按鈕。
 - 所有期刊：網站管理員可以在一頁看到每本期刊的環境、連線、記錄數和待處理事項。
 - 寄信提醒：每本期刊可以選擇由誰收信。工作失敗或需要人處理時，新的事項合成一封，每小時最多一封。預設不寄信。
+- 修正：送到 Zenodo 的著作權聲明依操作者的介面語言產生，OJS 缺少該語言的翻譯時會送出 `##submission.copyrightStatement##`。現在一律使用英文。
 - API：新增 `GET records/{id}/preview`、`GET history/{id}/preview`、`POST records/update`、`POST tasks/close`、`GET group`；`POST tasks/{id}/close` 由 `POST tasks/close` 取代。
 
 ## 1.1.1.0 (2026-12-28)

@@ -347,7 +347,9 @@ class MetadataMapper
         $holder = $publication->getLocalizedData('copyrightHolder', $locale);
         $year = $publication->getData('copyrightYear');
         return $holder && $year
-            ? __('submission.copyrightStatement', ['copyrightYear' => $year, 'copyrightHolder' => $holder])
+            // In English for every article: OJS has this text in all its releases there, and what is sent may not
+            // depend on the language of whoever starts the job
+            ? __('submission.copyrightStatement', ['copyrightYear' => $year, 'copyrightHolder' => $holder], 'en')
             : null;
     }
 

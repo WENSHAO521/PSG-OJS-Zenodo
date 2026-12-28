@@ -7,7 +7,7 @@
  * @brief The plugin's page: one component for each section.
  */
 (function () {
-	const {t, url, call, notify, date, size, confirmAction, askRecordAction, openPanel, preview} = window.psgZenodo;
+	const {t, url, call, notify, date, size, confirmAction, askRecordAction, openPanel, closePanel, preview} = window.psgZenodo;
 	const ROUTES = ['inherit', 'crossref', 'zenodo', 'existing', 'manual', 'none'];
 	const MODES = ['inherit', 'manual', 'assisted', 'automatic'];
 	const helpers = {t, date, size};
@@ -657,15 +657,16 @@
 				const names = preview.fields.filter((field) => field.isChanged).map((field) => t(`field.${field.name}`));
 				return preview.hasFailed ? t('ui.previewFailed') : names.length ? names.join(', ') : t('ui.noChanges');
 			},
-			agree(closePanel) {
+			agree() {
 				this.answer(this.ready.map(({id}) => id));
-				closePanel();
+				this.close();
 			},
+			close: () => closePanel(UpdatePanel),
 		},
 		template: `
 			<pkp-side-modal-body>
 				<template #title>{{ t('ui.previewUpdate') }}</template>
-				<template #default="{closeModal}">
+				<template #default>
 					<div class="psgZenodo psgZenodo--side">
 						<p class="psgZenodo__muted">{{ t('ui.previewUpdateExplained') }}</p>
 						<ul class="psgZenodo__tasks">
@@ -681,8 +682,8 @@
 						</ul>
 						<div class="psgZenodo__bar">
 							<div class="psgZenodo__actions">
-								<pkp-button is-primary :is-disabled="done < records.length || !ready.length" @click="agree(closeModal)">{{ t('ui.updateCount', {count: ready.length}) }}</pkp-button>
-								<pkp-button @click="closeModal()">{{ t('ui.cancel') }}</pkp-button>
+								<pkp-button is-primary :is-disabled="done < records.length || !ready.length" @click="agree">{{ t('ui.updateCount', {count: ready.length}) }}</pkp-button>
+								<pkp-button @click="close">{{ t('ui.cancel') }}</pkp-button>
 								<span class="psgZenodo__muted" role="status">{{ t('ui.compared', {done, total: records.length}) }}</span>
 							</div>
 						</div>
@@ -1044,6 +1045,7 @@
 						<input v-if="can.manage && task.status === 'open'" v-model="picked" type="checkbox" :value="task.id" :aria-label="task.title || task.text" />
 						<div>
 							<button v-if="task.recordId" type="button" class="psgZenodo__link" @click="showRecord(task.recordId, can)">{{ task.title || task.submissionId }}</button>
+							<span v-else class="psgZenodo__title">{{ task.title }}</span>
 							<span class="psgZenodo__meta">{{ task.submissionId }} · {{ date(task.createdAt) }}</span>
 							<p>{{ task.text }}</p>
 							<p v-if="task.resolution" class="psgZenodo__muted">{{ task.resolution }}</p>
