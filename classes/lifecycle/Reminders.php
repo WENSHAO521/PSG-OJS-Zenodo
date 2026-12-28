@@ -23,6 +23,7 @@ use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
 use APP\plugins\generic\psgZenodo\classes\security\Redactor;
 use APP\plugins\generic\psgZenodo\classes\state\JobStatus;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -103,7 +104,7 @@ class Reminders
     /**
      * @return string[]
      */
-    private function news(Context $context, Carbon $from, Carbon $until): array
+    private function news(Context $context, CarbonInterface $from, CarbonInterface $until): array
     {
         $environment = $this->settings->environment($context->getId());
         $jobs = SyncJob::where('context_id', $context->getId())
