@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.ui.panelTitle"
 msgstr "Zenodo"
 
 msgid "plugins.generic.psgZenodo.ui.page.dashboard"
-msgstr "개요"
+msgstr "이 학술지"
 
 msgid "plugins.generic.psgZenodo.ui.page.records"
 msgstr "레코드"
@@ -1251,9 +1251,6 @@ msgstr "전체"
 msgid "plugins.generic.psgZenodo.ui.search"
 msgstr "검색(제목, DOI 또는 번호)"
 
-msgid "plugins.generic.psgZenodo.ui.filter"
-msgstr "필터"
-
 msgid "plugins.generic.psgZenodo.ui.moreFilters"
 msgstr "필터 더 보기"
 
@@ -1479,9 +1476,6 @@ msgstr "진행 중"
 msgid "plugins.generic.psgZenodo.ui.tasks.done"
 msgstr "완료"
 
-msgid "plugins.generic.psgZenodo.ui.whatWasDone"
-msgstr "처리 내용"
-
 msgid "plugins.generic.psgZenodo.ui.closeTask"
 msgstr "종료"
 
@@ -1586,3 +1580,204 @@ msgstr "테스트 논문을 열어 출판 메뉴의 \"Zenodo\"에서 DOI를 예�
 
 msgid "plugins.generic.psgZenodo.setup.help.sandboxAccepted"
 msgstr "Zenodo에서 테스트 레코드를 확인하고 이상이 없으면 승인하세요."
+
+msgid "plugins.generic.psgZenodo.ui.group.dashboard"
+msgstr "개요"
+
+msgid "plugins.generic.psgZenodo.ui.page.group"
+msgstr "모든 학술지"
+
+msgid "plugins.generic.psgZenodo.ui.workingInShort"
+msgstr "사용 환경"
+
+msgid "plugins.generic.psgZenodo.ui.turnedOff"
+msgstr "꺼져 있음"
+
+msgid "plugins.generic.psgZenodo.ui.newestTasks"
+msgstr "최근 할 일"
+
+msgid "plugins.generic.psgZenodo.ui.nothing"
+msgstr "없음"
+
+msgid "plugins.generic.psgZenodo.ui.showMore"
+msgstr "{$count}개 더 보기"
+
+msgid "plugins.generic.psgZenodo.ui.field"
+msgstr "항목"
+
+msgid "plugins.generic.psgZenodo.ui.onZenodoNow"
+msgstr "현재 Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.afterUpdate"
+msgstr "업데이트 후"
+
+msgid "plugins.generic.psgZenodo.ui.sameLines"
+msgstr "{$count}개 동일"
+
+msgid "plugins.generic.psgZenodo.ui.unchanged"
+msgstr "{$count}개 항목은 그대로입니다"
+
+msgid "plugins.generic.psgZenodo.ui.noChanges"
+msgstr "Zenodo의 내용이 이미 OJS와 같습니다."
+
+msgid "plugins.generic.psgZenodo.ui.previewUpdate"
+msgstr "Zenodo에서 바뀌는 내용"
+
+msgid "plugins.generic.psgZenodo.ui.previewPublish"
+msgstr "Zenodo가 게시할 내용"
+
+msgid "plugins.generic.psgZenodo.ui.previewContent"
+msgstr "내용 보기"
+
+msgid "plugins.generic.psgZenodo.ui.previewFailed"
+msgstr "내용을 읽지 못했습니다. 변경된 것은 없습니다."
+
+msgid "plugins.generic.psgZenodo.ui.previewProblems"
+msgstr "먼저 OJS에서 바로잡아야 합니다:"
+
+msgid "plugins.generic.psgZenodo.ui.previewUpdateExplained"
+msgstr "DOI, 버전, 파일은 그대로입니다. Zenodo에 직접 입력했지만 OJS에 없는 내용은 삭제됩니다."
+
+msgid "plugins.generic.psgZenodo.ui.willOffer"
+msgstr "제출할 커뮤니티"
+
+msgid "plugins.generic.psgZenodo.ui.updateSelected"
+msgstr "메타데이터 업데이트({$count})"
+
+msgid "plugins.generic.psgZenodo.ui.updateSelectedExplained"
+msgstr "보내기 전에 바뀌는 내용을 먼저 보여 줍니다."
+
+msgid "plugins.generic.psgZenodo.ui.updateCount"
+msgstr "레코드 {$count}개 업데이트"
+
+msgid "plugins.generic.psgZenodo.ui.comparing"
+msgstr "Zenodo와 비교 중"
+
+msgid "plugins.generic.psgZenodo.ui.compared"
+msgstr "{$total}개 중 {$done}개 비교함"
+
+msgid "plugins.generic.psgZenodo.ui.closeSelected"
+msgstr "선택 항목 종료({$count})"
+
+msgid "plugins.generic.psgZenodo.ui.noteOptional"
+msgstr "메모(선택 사항)"
+
+msgid "plugins.generic.psgZenodo.ui.tasksClosed"
+msgstr "{$count}개를 종료했습니다."
+
+msgid "plugins.generic.psgZenodo.ui.reminders"
+msgstr "메일 알림"
+
+msgid "plugins.generic.psgZenodo.ui.remindersExplained"
+msgstr "작업이 실패하거나 사람이 처리할 일이 생기면 이 사람들에게 메일을 보냅니다. 새로운 내용을 한 통에 모아 한 시간에 최대 한 통 보냅니다. 아무도 선택하지 않으면 보내지 않습니다."
+
+msgid "plugins.generic.psgZenodo.error.noTasks"
+msgstr "처리할 일을 선택하지 않았습니다."
+
+msgid "plugins.generic.psgZenodo.reminder.subject"
+msgstr "Zenodo: {$journal}에서 확인할 일 {$count}건"
+
+msgid "plugins.generic.psgZenodo.reminder.intro"
+msgstr "{$journal}에 새로 처리할 일이 있습니다:"
+
+msgid "plugins.generic.psgZenodo.reminder.more"
+msgstr "그 외 {$count}건이 더 있습니다."
+
+msgid "plugins.generic.psgZenodo.reminder.open"
+msgstr "OJS에서 Zenodo 페이지 열기"
+
+msgid "plugins.generic.psgZenodo.reminder.why"
+msgstr "학술지의 Zenodo > 설정 > 일반 설정 > 메일 알림에서 선택되어 이 메일을 받았습니다."
+
+msgid "plugins.generic.psgZenodo.access.open"
+msgstr "공개"
+
+msgid "plugins.generic.psgZenodo.access.until"
+msgstr "{$date}까지 파일 비공개"
+
+msgid "plugins.generic.psgZenodo.access.restricted"
+msgstr "파일 비공개"
+
+msgid "plugins.generic.psgZenodo.relation.isidenticalto"
+msgstr "동일"
+
+msgid "plugins.generic.psgZenodo.relation.ispublishedin"
+msgstr "게재지"
+
+msgid "plugins.generic.psgZenodo.relation.ispartof"
+msgstr "포함된 곳"
+
+msgid "plugins.generic.psgZenodo.relation.isnewversionof"
+msgstr "새 버전, 이전 버전"
+
+msgid "plugins.generic.psgZenodo.relation.isreferencedby"
+msgstr "참조한 자료"
+
+msgid "plugins.generic.psgZenodo.relation.references"
+msgstr "참조"
+
+msgid "plugins.generic.psgZenodo.relation.cites"
+msgstr "인용"
+
+msgid "plugins.generic.psgZenodo.field.title"
+msgstr "제목"
+
+msgid "plugins.generic.psgZenodo.field.titles"
+msgstr "다른 제목"
+
+msgid "plugins.generic.psgZenodo.field.creators"
+msgstr "저자"
+
+msgid "plugins.generic.psgZenodo.field.contributors"
+msgstr "기여자"
+
+msgid "plugins.generic.psgZenodo.field.description"
+msgstr "초록"
+
+msgid "plugins.generic.psgZenodo.field.descriptions"
+msgstr "다른 초록과 메모"
+
+msgid "plugins.generic.psgZenodo.field.date"
+msgstr "발행일"
+
+msgid "plugins.generic.psgZenodo.field.journal"
+msgstr "학술지"
+
+msgid "plugins.generic.psgZenodo.field.publisher"
+msgstr "발행처"
+
+msgid "plugins.generic.psgZenodo.field.rights"
+msgstr "라이선스"
+
+msgid "plugins.generic.psgZenodo.field.access"
+msgstr "접근 권한"
+
+msgid "plugins.generic.psgZenodo.field.subjects"
+msgstr "키워드"
+
+msgid "plugins.generic.psgZenodo.field.languages"
+msgstr "언어"
+
+msgid "plugins.generic.psgZenodo.field.version"
+msgstr "버전"
+
+msgid "plugins.generic.psgZenodo.field.copyright"
+msgstr "저작권"
+
+msgid "plugins.generic.psgZenodo.field.funding"
+msgstr "연구비"
+
+msgid "plugins.generic.psgZenodo.field.references"
+msgstr "참고문헌"
+
+msgid "plugins.generic.psgZenodo.field.related"
+msgstr "관련 자료"
+
+msgid "plugins.generic.psgZenodo.field.dates"
+msgstr "기타 날짜"
+
+msgid "plugins.generic.psgZenodo.field.type"
+msgstr "유형"
+
+msgid "plugins.generic.psgZenodo.field.other"
+msgstr "Zenodo에만 있는 내용"

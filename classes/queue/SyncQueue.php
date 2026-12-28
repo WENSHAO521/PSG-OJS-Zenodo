@@ -65,6 +65,12 @@ class SyncQueue
         return $job;
     }
 
+    /** Marks the jobs that were started together */
+    public static function newBatchId(): string
+    {
+        return date('Ymd-His') . '-' . bin2hex(random_bytes(3));
+    }
+
     /**
      * Hand a job to OJS's queue. When that fails, the scheduled task hands it over later.
      */

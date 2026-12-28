@@ -47,7 +47,7 @@ class HistoryCenter
      */
     public function run(array $submissionIds, Context $context, bool $publish, ?int $userId, array $recordIds = []): array
     {
-        $batchId = date('Ymd-His') . '-' . bin2hex(random_bytes(3));
+        $batchId = SyncQueue::newBatchId();
         $queued = $skipped = 0;
         foreach ($this->plan->forArticles(array_slice($submissionIds, 0, self::MAX_ARTICLES), $context) as $plan) {
             $operation = isset($recordIds[$plan['submissionId']]) && $plan['doi'] !== null && $plan['recordId'] === null

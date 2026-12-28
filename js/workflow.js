@@ -7,7 +7,7 @@
  * @brief The Zenodo panel of an article in the editorial workflow.
  */
 (function () {
-	const {t, call, date, confirmRecordAction} = window.psgZenodo;
+	const {t, call, date, askRecordAction} = window.psgZenodo;
 
 	const PsgZenodoPanel = {
 		props: {submissionId: {type: Number, required: true}},
@@ -48,7 +48,7 @@
 				}
 			},
 			async act(action) {
-				const body = await confirmRecordAction(action, this.record);
+				const body = await askRecordAction(action, this.record);
 				if (!body) {
 					return;
 				}

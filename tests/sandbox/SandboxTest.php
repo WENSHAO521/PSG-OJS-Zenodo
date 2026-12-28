@@ -26,6 +26,7 @@ use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
 use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
+use APP\plugins\generic\psgZenodo\classes\sync\RecordPreview;
 use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -109,10 +110,24 @@ class SandboxTest extends ZenodoTestCase
         $this->assertNull($this->article($submission)->getDoi());
     }
 
+    /** Zenodo gives back more than it got, and none of that may look like a change */
+    private function assertNothingDiffers(DepositRecord $record): void
+    {
+        $fields = app(RecordPreview::class)->of($record->refresh())['fields'];
+        $this->assertSame([], array_values(array_filter($fields, fn (array $field) => $field['isChanged'])));
+    }
+
     public function testTheWholeWay(): void
     {
         $this->routeToZenodo();
-        $submission = $this->createArticle(data: ['title' => ['en' => 'PSG-OJS-Zenodo automated test record', 'zh_Hans' => '自动化测试记录']]);
+        $submission = $this->createArticle(data: [
+            'title' => ['en' => 'PSG-OJS-Zenodo automated test record', 'zh_Hans' => '自动化测试记录'],
+            'abstract' => ['en' => "<p>Tests &amp; <em>more</em> tests: a&nbsp;&lt; b.</p>\n<ul><li>One</li><li>Two</li></ul>", 'zh_Hans' => '<p>我们测试了测试。</p>'],
+            'keywords' => ['en' => ['tests', 'Zenodo']],
+            'citationsRaw' => "Li, Y. (2020). A paper. https://doi.org/10.1234/ABC.5\nKim, M. (2019). A book without a DOI.",
+        ]);
+        $authorId = $this->addAuthor($submission->getCurrentPublication()->getId(), $this->journal, 'Mina', 'Kim', ['seq' => 2, 'orcid' => 'https://orcid.org/0000-0002-1825-0097', 'orcidIsVerified' => true]);
+        Repo::affiliation()->add(Repo::affiliation()->newDataObject(['authorId' => $authorId, 'name' => ['en' => 'An institute of tests']]));
         $record = $this->record($submission);
         $this->finish(Operation::Reserve, $record);
         $doi = $record->doi;
@@ -130,6 +145,8 @@ class SandboxTest extends ZenodoTestCase
 
         $this->finish(Operation::Verify, $record);
         $this->assertSame('verified', $record->workflow_status->value);
+
+        $this->assertNothingDiffers($record);
 
         // What Zenodo keeps, read back
         $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
@@ -151,6 +168,7 @@ class SandboxTest extends ZenodoTestCase
         $retracted = $client->getRecord($record->zenodo_record_id);
         $this->assertSame($doi, $retracted['pids']['doi']['identifier']);
         $this->assertStringContainsString('RETRACTED', json_encode($retracted['metadata']));
+        $this->assertNothingDiffers($record);
 
         // How the record of an older article is found by its DOI
         $this->assertSame([$record->zenodo_record_id], $this->search(fn () => $client->searchRecords("pids.doi.identifier:\"{$doi}\"")));

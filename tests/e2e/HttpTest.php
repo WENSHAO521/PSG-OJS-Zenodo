@@ -216,7 +216,7 @@ class HttpTest extends ZenodoTestCase
         foreach ([
             ['PUT', 'settings'], ['PUT', 'connections/sandbox'], ['DELETE', 'connections/sandbox'], ['POST', 'connections/sandbox/test'],
             ['PUT', 'policies'], ['PUT', "policies/journal/{$this->journal->getId()}"], ['POST', 'history/run'], ['POST', 'history/import'], ['POST', 'jobs/retryFailed'],
-            ['POST', 'notices'], ['POST', 'production/accept'], ['POST', 'production/unlock'], ['PUT', 'posiKey'],
+            ['POST', 'notices'], ['POST', 'tasks/close'], ['POST', 'records/update'], ['POST', 'production/accept'], ['POST', 'production/unlock'], ['PUT', 'posiKey'],
         ] as [$method, $path]) {
             $this->assertSame(403, $this->call($auditor, $method, $path)->getStatusCode(), "{$method} {$path}");
         }
@@ -285,6 +285,11 @@ class HttpTest extends ZenodoTestCase
         $this->assertFalse($saved['hasPosiKey']);
         $this->json($this->call($manager, 'PUT', 'settings', ['maxAttempts' => 5000]), 400);
         $this->json($this->call($manager, 'PUT', 'settings', ['auditorUserGroupIds' => [1]]), 400);
+        // Mails go only to those who can do something in this journal
+        $this->assertContains($manager[2], array_column($saved['people'], 'id'));
+        $this->assertSame([$manager[2]], $this->json($this->call($manager, 'PUT', 'settings', ['reminderUserIds' => [$manager[2]]]))['settings']['reminderUserIds']);
+        $stranger = $this->signIn(Role::ROLE_ID_MANAGER, $this->createJournal());
+        $this->json($this->call($manager, 'PUT', 'settings', ['reminderUserIds' => [$stranger[2]]]), 400);
     }
 
     //
@@ -357,12 +362,30 @@ class HttpTest extends ZenodoTestCase
         $readers = (string) $this->browser()->get($this->page("article/view/{$submission->getId()}"))->getBody();
         $this->assertStringContainsString("https://doi.org/{$doi}", $readers);
 
+        // What an update would change is shown first
+        $preview = fn () => $this->json($this->call($manager, 'GET', "records/{$state['record']['id']}/preview"));
+        $this->assertFalse($preview()['hasChanges'], json_encode($preview()['fields']));
+        Repo::publication()->edit($this->article($submission), ['title' => ['en' => 'A better title']]);
+        $changed = array_values(array_filter($preview()['fields'], fn (array $field) => $field['isChanged']));
+        $this->assertSame(['title'], array_column($changed, 'name'));
+        $this->assertSame(['A better title'], $changed[0]['next']);
+        $this->json($this->call($manager, 'POST', 'records/update', ['ids' => [$state['record']['id']]]), 409);
+        $batch = $this->json($this->call($manager, 'POST', 'records/update', ['ids' => [$state['record']['id'], 999999], 'confirm' => true]));
+        $this->assertSame([1, 1], [$batch['queued'], $batch['skipped']]);
+        $this->work();
+        $this->assertFalse($preview()['hasChanges']);
+
         // A retraction stays visible in OJS and marks the record
         $this->json($this->call($manager, 'POST', 'notices', ['submissionId' => $submission->getId(), 'type' => 'retraction_notice', 'effectiveAt' => '2026-03-01']), 400);
         $this->json($this->call($manager, 'POST', 'notices', ['submissionId' => $submission->getId(), 'type' => 'retraction_notice', 'effectiveAt' => '2026-03-01', 'statement' => 'The data were <b>wrong</b>.']));
         $state = $this->json($this->call($manager, 'GET', $path));
         $this->assertSame('synchronization_required', $state['record']['status']);
-        $this->assertSame(1, $this->json($this->call($manager, 'GET', 'tasks'))['total']);
+        $tasks = $this->json($this->call($manager, 'GET', 'tasks'));
+        $this->assertSame(1, $tasks['total']);
+        $stranger = $this->signIn(Role::ROLE_ID_MANAGER, $other = $this->createJournal());
+        $this->json($this->call($stranger, 'POST', 'tasks/close', ['ids' => [$tasks['items'][0]['id']]], $other), 404);
+        $this->assertSame(['closed' => 1], $this->json($this->call($manager, 'POST', 'tasks/close', ['ids' => [$tasks['items'][0]['id']]])));
+        $this->json($this->call($manager, 'POST', 'tasks/close', ['ids' => [$tasks['items'][0]['id']]]), 404);
         $readers = (string) $this->browser()->get($this->page("article/view/{$submission->getId()}"))->getBody();
         $this->assertStringContainsString('RETRACTED', $readers);
         $this->assertStringNotContainsString('<b>wrong</b>', $readers);
@@ -387,6 +410,18 @@ class HttpTest extends ZenodoTestCase
         $this->assertSame('unknownArticle', $items[1]['result']);
         $this->json($this->call($manager, 'POST', 'history/import', ['csv' => "a,b\n1,2\n"]), 400);
         $this->json($this->call($manager, 'POST', 'history/import', ['csv' => "submission_id,zenodo_record_id\n1,../../x\n"]), 400);
+    }
+
+    public function testOnlyAdministratorsSeeAllJournals(): void
+    {
+        $other = $this->createJournal();
+        $this->json($this->call($this->signIn(Role::ROLE_ID_MANAGER), 'GET', 'group'), 403);
+        $group = $this->json($this->call($this->signInAs('admin', 'admin'), 'GET', 'group'));
+        $journals = array_column($group['journals'], null, 'id');
+        $this->assertArrayHasKey($other->getId(), $journals);
+        $this->assertTrue($journals[$this->journal->getId()]['active']);
+        $this->assertMatchesRegularExpression("#/{$other->getPath()}/(en/)?psgZenodo$#", $journals[$other->getId()]['url']);
+        $this->assertSame(0, $journals[$this->journal->getId()]['counts']['published']);
     }
 
     public function testThePosiFeedIsOffUntilItIsTurnedOnAndCanHaveAKey(): void

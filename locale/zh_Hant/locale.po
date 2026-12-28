@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.ui.panelTitle"
 msgstr "Zenodo"
 
 msgid "plugins.generic.psgZenodo.ui.page.dashboard"
-msgstr "總覽"
+msgstr "本期刊"
 
 msgid "plugins.generic.psgZenodo.ui.page.records"
 msgstr "存儲記錄"
@@ -1251,9 +1251,6 @@ msgstr "全部"
 msgid "plugins.generic.psgZenodo.ui.search"
 msgstr "搜尋（標題、DOI 或編號）"
 
-msgid "plugins.generic.psgZenodo.ui.filter"
-msgstr "篩選"
-
 msgid "plugins.generic.psgZenodo.ui.moreFilters"
 msgstr "更多篩選"
 
@@ -1479,11 +1476,8 @@ msgstr "未完成"
 msgid "plugins.generic.psgZenodo.ui.tasks.done"
 msgstr "已完成"
 
-msgid "plugins.generic.psgZenodo.ui.whatWasDone"
-msgstr "處理方式"
-
 msgid "plugins.generic.psgZenodo.ui.closeTask"
-msgstr "結案"
+msgstr "關閉"
 
 msgid "plugins.generic.psgZenodo.ui.outcome"
 msgstr "結果"
@@ -1586,3 +1580,204 @@ msgstr "打開一篇測試文章，在出版選單的「Zenodo」預留 DOI 並�
 
 msgid "plugins.generic.psgZenodo.setup.help.sandboxAccepted"
 msgstr "到 Zenodo 檢查測試記錄，確認無誤後驗收。"
+
+msgid "plugins.generic.psgZenodo.ui.group.dashboard"
+msgstr "總覽"
+
+msgid "plugins.generic.psgZenodo.ui.page.group"
+msgstr "所有期刊"
+
+msgid "plugins.generic.psgZenodo.ui.workingInShort"
+msgstr "使用環境"
+
+msgid "plugins.generic.psgZenodo.ui.turnedOff"
+msgstr "未啟用"
+
+msgid "plugins.generic.psgZenodo.ui.newestTasks"
+msgstr "最新任務"
+
+msgid "plugins.generic.psgZenodo.ui.nothing"
+msgstr "無"
+
+msgid "plugins.generic.psgZenodo.ui.showMore"
+msgstr "另外 {$count} 項"
+
+msgid "plugins.generic.psgZenodo.ui.field"
+msgstr "欄位"
+
+msgid "plugins.generic.psgZenodo.ui.onZenodoNow"
+msgstr "Zenodo 目前內容"
+
+msgid "plugins.generic.psgZenodo.ui.afterUpdate"
+msgstr "更新後"
+
+msgid "plugins.generic.psgZenodo.ui.sameLines"
+msgstr "{$count} 項相同"
+
+msgid "plugins.generic.psgZenodo.ui.unchanged"
+msgstr "{$count} 個欄位不變"
+
+msgid "plugins.generic.psgZenodo.ui.noChanges"
+msgstr "Zenodo 的內容已和 OJS 相同。"
+
+msgid "plugins.generic.psgZenodo.ui.previewUpdate"
+msgstr "Zenodo 上會變更的內容"
+
+msgid "plugins.generic.psgZenodo.ui.previewPublish"
+msgstr "Zenodo 會公開的內容"
+
+msgid "plugins.generic.psgZenodo.ui.previewContent"
+msgstr "查看內容"
+
+msgid "plugins.generic.psgZenodo.ui.previewFailed"
+msgstr "無法讀取內容，沒有做任何變更。"
+
+msgid "plugins.generic.psgZenodo.ui.previewProblems"
+msgstr "請先在 OJS 修正："
+
+msgid "plugins.generic.psgZenodo.ui.previewUpdateExplained"
+msgstr "DOI、版本和檔案都不變。在 Zenodo 手動填寫、但 OJS 沒有的內容會被移除。"
+
+msgid "plugins.generic.psgZenodo.ui.willOffer"
+msgstr "將提交到這些社群"
+
+msgid "plugins.generic.psgZenodo.ui.updateSelected"
+msgstr "更新元資料（{$count}）"
+
+msgid "plugins.generic.psgZenodo.ui.updateSelectedExplained"
+msgstr "送出前會先顯示變更內容。"
+
+msgid "plugins.generic.psgZenodo.ui.updateCount"
+msgstr "更新 {$count} 筆記錄"
+
+msgid "plugins.generic.psgZenodo.ui.comparing"
+msgstr "正在和 Zenodo 比對"
+
+msgid "plugins.generic.psgZenodo.ui.compared"
+msgstr "已比對 {$done} / {$total}"
+
+msgid "plugins.generic.psgZenodo.ui.closeSelected"
+msgstr "關閉所選（{$count}）"
+
+msgid "plugins.generic.psgZenodo.ui.noteOptional"
+msgstr "備註（可不填）"
+
+msgid "plugins.generic.psgZenodo.ui.tasksClosed"
+msgstr "已關閉 {$count} 項。"
+
+msgid "plugins.generic.psgZenodo.ui.reminders"
+msgstr "寄信提醒"
+
+msgid "plugins.generic.psgZenodo.ui.remindersExplained"
+msgstr "工作失敗或需要人處理時，會寄信給這些人。新的事項合成一封，每小時最多一封。沒有勾選任何人就不寄信。"
+
+msgid "plugins.generic.psgZenodo.error.noTasks"
+msgstr "沒有選取未結案的任務。"
+
+msgid "plugins.generic.psgZenodo.reminder.subject"
+msgstr "Zenodo：{$journal} 有 {$count} 項需要處理"
+
+msgid "plugins.generic.psgZenodo.reminder.intro"
+msgstr "{$journal} 有新的事項需要處理："
+
+msgid "plugins.generic.psgZenodo.reminder.more"
+msgstr "另外還有 {$count} 項。"
+
+msgid "plugins.generic.psgZenodo.reminder.open"
+msgstr "在 OJS 開啟 Zenodo 頁面"
+
+msgid "plugins.generic.psgZenodo.reminder.why"
+msgstr "你收到這封信，是因為期刊在「Zenodo > 設定 > 一般設定 > 寄信提醒」勾選了你。"
+
+msgid "plugins.generic.psgZenodo.access.open"
+msgstr "公開"
+
+msgid "plugins.generic.psgZenodo.access.until"
+msgstr "檔案在 {$date} 前不公開"
+
+msgid "plugins.generic.psgZenodo.access.restricted"
+msgstr "檔案不公開"
+
+msgid "plugins.generic.psgZenodo.relation.isidenticalto"
+msgstr "等同於"
+
+msgid "plugins.generic.psgZenodo.relation.ispublishedin"
+msgstr "發表於"
+
+msgid "plugins.generic.psgZenodo.relation.ispartof"
+msgstr "屬於"
+
+msgid "plugins.generic.psgZenodo.relation.isnewversionof"
+msgstr "新版本，取代"
+
+msgid "plugins.generic.psgZenodo.relation.isreferencedby"
+msgstr "被引用於"
+
+msgid "plugins.generic.psgZenodo.relation.references"
+msgstr "參照"
+
+msgid "plugins.generic.psgZenodo.relation.cites"
+msgstr "引用"
+
+msgid "plugins.generic.psgZenodo.field.title"
+msgstr "標題"
+
+msgid "plugins.generic.psgZenodo.field.titles"
+msgstr "其他標題"
+
+msgid "plugins.generic.psgZenodo.field.creators"
+msgstr "作者"
+
+msgid "plugins.generic.psgZenodo.field.contributors"
+msgstr "貢獻者"
+
+msgid "plugins.generic.psgZenodo.field.description"
+msgstr "摘要"
+
+msgid "plugins.generic.psgZenodo.field.descriptions"
+msgstr "其他摘要和說明"
+
+msgid "plugins.generic.psgZenodo.field.date"
+msgstr "出版日期"
+
+msgid "plugins.generic.psgZenodo.field.journal"
+msgstr "期刊"
+
+msgid "plugins.generic.psgZenodo.field.publisher"
+msgstr "出版者"
+
+msgid "plugins.generic.psgZenodo.field.rights"
+msgstr "授權"
+
+msgid "plugins.generic.psgZenodo.field.access"
+msgstr "存取權限"
+
+msgid "plugins.generic.psgZenodo.field.subjects"
+msgstr "關鍵詞"
+
+msgid "plugins.generic.psgZenodo.field.languages"
+msgstr "語言"
+
+msgid "plugins.generic.psgZenodo.field.version"
+msgstr "版本"
+
+msgid "plugins.generic.psgZenodo.field.copyright"
+msgstr "著作權"
+
+msgid "plugins.generic.psgZenodo.field.funding"
+msgstr "資助"
+
+msgid "plugins.generic.psgZenodo.field.references"
+msgstr "參考文獻"
+
+msgid "plugins.generic.psgZenodo.field.related"
+msgstr "相關作品"
+
+msgid "plugins.generic.psgZenodo.field.dates"
+msgstr "其他日期"
+
+msgid "plugins.generic.psgZenodo.field.type"
+msgstr "類型"
+
+msgid "plugins.generic.psgZenodo.field.other"
+msgstr "只在 Zenodo 上有"

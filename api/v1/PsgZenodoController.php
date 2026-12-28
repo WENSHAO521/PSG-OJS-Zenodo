@@ -11,12 +11,14 @@
 
 namespace APP\plugins\generic\psgZenodo\api\v1;
 
+use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\api\ApiException;
 use APP\plugins\generic\psgZenodo\classes\api\ClientFactory;
 use APP\plugins\generic\psgZenodo\classes\audit\AuditLogger;
 use APP\plugins\generic\psgZenodo\classes\community\CommunityService;
 use APP\plugins\generic\psgZenodo\classes\core\Diagnostics;
+use APP\plugins\generic\psgZenodo\classes\core\JournalCounts;
 use APP\plugins\generic\psgZenodo\classes\core\Presenter;
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
 use APP\plugins\generic\psgZenodo\classes\doi\DoiResolver;
@@ -29,6 +31,7 @@ use APP\plugins\generic\psgZenodo\classes\history\HistoryPlan;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryQuery;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\Reminders;
 use APP\plugins\generic\psgZenodo\classes\models\AuditEntry;
 use APP\plugins\generic\psgZenodo\classes\models\Connection;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
@@ -47,6 +50,8 @@ use APP\plugins\generic\psgZenodo\classes\state\JobStatus;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
 use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
+use APP\plugins\generic\psgZenodo\classes\sync\NeedsReview;
+use APP\plugins\generic\psgZenodo\classes\sync\RecordPreview;
 use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
 use APP\plugins\generic\psgZenodo\classes\sync\RetryLater;
 use APP\submission\Submission;
@@ -71,10 +76,13 @@ class PsgZenodoController extends PKPBaseController
 {
     private const PAGE_SIZE = 50;
 
+    /** Each of them is looked up on Zenodo before it is updated */
+    private const MAX_UPDATES = 50;
+
     /** Settings that a manager can change here. The environment is changed by the production check only. */
     private const EDITABLE = [
         'active', 'autoReserve', 'reserveAt', 'autoPublish', 'autoRetry', 'maxAttempts', 'blockPublishWithoutDoi',
-        'includeSupplementary', 'includeJats', 'requireDoiCheck', 'showNotices', 'auditorUserGroupIds', 'posiEnabled',
+        'includeSupplementary', 'includeJats', 'requireDoiCheck', 'showNotices', 'auditorUserGroupIds', 'reminderUserIds', 'posiEnabled',
     ];
 
     public function getHandlerPath(): string
@@ -96,6 +104,7 @@ class PsgZenodoController extends PKPBaseController
         $own = fn (callable $action) => fn (Request $request) => $this->respond($request, null, $action);
 
         Route::get('dashboard', $read($this->dashboard(...)));
+        Route::get('group', $administer($this->getGroup(...)));
         Route::get('diagnostics', $read($this->diagnostics(...)));
         Route::get('settings', $read($this->getSettings(...)));
         Route::put('settings', $manage($this->saveSettings(...)));
@@ -117,7 +126,9 @@ class PsgZenodoController extends PKPBaseController
         Route::put('policies/{scope}/{scopeId}', $manage($this->savePolicy(...)))->whereNumber('scopeId');
 
         Route::get('records', $read($this->getRecords(...)));
+        Route::post('records/update', $manage($this->updateRecords(...)));
         Route::get('records/{recordId}', $read($this->getRecord(...)))->whereNumber('recordId');
+        Route::get('records/{recordId}/preview', $read($this->previewRecord(...)))->whereNumber('recordId');
         Route::post('records/{recordId}/{action}', $manage($this->actOnRecord(...)))->whereNumber('recordId');
         Route::post('records/{recordId}/communities/{communityId}/resubmit', $manage($this->resubmitCommunity(...)))
             ->whereNumber('recordId')->whereNumber('communityId');
@@ -127,6 +138,7 @@ class PsgZenodoController extends PKPBaseController
 
         Route::get('history', $read($this->searchHistory(...)));
         Route::post('history/plan', $manage($this->planHistory(...)));
+        Route::get('history/{submissionId}/preview', $manage($this->previewArticle(...)))->whereNumber('submissionId');
         Route::post('history/run', $manage($this->runHistory(...)));
         Route::post('history/checkDois', $manage($this->checkDois(...)));
         Route::get('history/export', $read($this->exportHistory(...)));
@@ -142,7 +154,7 @@ class PsgZenodoController extends PKPBaseController
         Route::post('notices/{noticeId}/withdraw', $manage($this->withdrawNotice(...)))->whereNumber('noticeId');
 
         Route::get('tasks', $read($this->getTasks(...)));
-        Route::post('tasks/{taskId}/close', $manage($this->closeTask(...)))->whereNumber('taskId');
+        Route::post('tasks/close', $manage($this->closeTasks(...)));
 
         Route::get('audit', $read($this->getAudit(...)));
         Route::get('audit/export', $read($this->exportAudit(...)));
@@ -161,30 +173,15 @@ class PsgZenodoController extends PKPBaseController
 
     private function dashboard(Request $request): array
     {
-        $records = fn () => $this->records();
-        $jobs = fn (string ...$statuses) => SyncJob::where('context_id', $this->contextId())
-            ->where('environment', $this->environment()->value)
-            ->whereIn('status', $statuses)
-            ->count();
         $connection = $this->describeConnection($this->environment());
         return [
             'environment' => $this->environment()->value,
             'active' => $this->settings()->isActive($this->contextId()),
-            'counts' => [
-                'published' => $records()->where('record_status', 'published')->count(),
-                'reserved' => $records()->whereIn('doi_status', ['reserved', 'assigned'])->where('record_status', 'draft')->count(),
-                'waiting' => $jobs('queued', 'running', 'retry_scheduled'),
-                'failed' => $jobs('failed', 'dead'),
-                'review' => $records()->where('workflow_status', WorkflowStatus::ManualReview->value)->count(),
-                'unresolved' => $records()->where('doi_status', 'unresolved')->count(),
-                'files' => $records()->whereIn('file_status', ['mismatch', 'changed', 'blocked'])->count(),
-                'outdated' => $records()->where('workflow_status', WorkflowStatus::SyncRequired->value)->count(),
-                'tasks' => $this->tasks('open')->count(),
-            ],
+            'counts' => app(JournalCounts::class)->of($this->contextId(), $this->environment()),
             'setup' => $this->setup($connection),
             'connection' => $connection,
             'tasks' => $this->tasks('open')->limit(10)->get()->map($this->presenter()->task(...))->all(),
-            'problems' => $records()
+            'problems' => $this->records()
                 ->whereIn('workflow_status', ['failed', 'manual_review_required'])
                 ->orderByDesc('updated_at')
                 ->limit(10)
@@ -192,6 +189,39 @@ class PsgZenodoController extends PKPBaseController
                 ->map($this->presenter()->record(...))
                 ->all(),
         ];
+    }
+
+    /**
+     * All journals of the installation, for its administrators.
+     */
+    private function getGroup(Request $request): array
+    {
+        $names = [];
+        $journals = [];
+        foreach (Application::getContextDAO()->getAll(true)->toIterator() as $journal) { /** @var Context $journal */
+            $environment = $this->settings()->environment($journal->getId());
+            $names[$journal->getId()] = $journal->getLocalizedName();
+            $journals[] = [
+                'id' => $journal->getId(),
+                'name' => $journal->getLocalizedName(),
+                'url' => $this->pageUrl($journal),
+                'active' => $this->settings()->isActive($journal->getId()),
+                'environment' => $environment->value,
+                'connection' => $this->describeConnection($environment, $journal->getId())['status'],
+                'counts' => app(JournalCounts::class)->of($journal->getId(), $environment),
+            ];
+        }
+        return [
+            'journals' => $journals,
+            'tasks' => ManualTask::where('status', 'open')->whereIn('context_id', array_keys($names))->orderByDesc('task_id')->limit(20)->get()
+                ->map(fn (ManualTask $task) => ['journalId' => $task->context_id, 'journal' => $names[$task->context_id]] + $this->presenter()->task($task))
+                ->all(),
+        ];
+    }
+
+    private function pageUrl(Context $journal): string
+    {
+        return $this->getRequest()->getDispatcher()->url($this->getRequest(), Application::ROUTE_PAGE, $journal->getPath(), 'psgZenodo');
     }
 
     /**
@@ -233,11 +263,14 @@ class PsgZenodoController extends PKPBaseController
             'settings' => array_intersect_key($all, array_flip(self::EDITABLE)),
             'environment' => $this->environment()->value,
             'hasPosiKey' => (bool) $all['posiKeyHash'],
-            'posiUrl' => $this->getRequest()->getDispatcher()->url($this->getRequest(), \PKP\core\PKPApplication::ROUTE_API, $this->context()->getPath(), 'psgZenodoPosi'),
+            'posiUrl' => $this->getRequest()->getDispatcher()->url($this->getRequest(), Application::ROUTE_API, $this->context()->getPath(), 'psgZenodoPosi'),
             'userGroups' => UserGroup::withContextIds([$this->contextId()])->get()->map(fn (UserGroup $group) => [
                 'id' => $group->id,
                 'name' => $group->getLocalizedData('name'),
             ])->values()->all(),
+            'people' => $this->permissions()->mayManage($user, $this->contextId())
+                ? array_map(fn (User $person) => ['id' => $person->getId(), 'name' => $person->getFullName(), 'email' => $person->getEmail()], app(Reminders::class)->candidates($this->context()))
+                : [],
             'can' => [
                 'manage' => $this->permissions()->mayManage($user, $this->contextId()),
                 'administer' => $this->permissions()->isAdministrator($user),
@@ -260,6 +293,7 @@ class PsgZenodoController extends PKPBaseController
                 'maxAttempts' => is_int($value) && $value >= 1 && $value <= 20,
                 'reserveAt' => in_array($value, ['accept', 'production'], true),
                 'auditorUserGroupIds' => UserGroup::withContextIds([$this->contextId()])->whereIn('user_group_id', $value)->count() === count($value),
+                'reminderUserIds' => !array_diff($value, array_map(fn (User $person) => $person->getId(), app(Reminders::class)->candidates($this->context()))),
                 default => true,
             };
             if (!$isValid) {
@@ -291,13 +325,14 @@ class PsgZenodoController extends PKPBaseController
 
     private function getConnections(Request $request): array
     {
-        return ['connections' => array_map($this->describeConnection(...), Environment::cases())];
+        return ['connections' => array_map(fn (Environment $environment) => $this->describeConnection($environment), Environment::cases())];
     }
 
-    private function describeConnection(Environment $environment): array
+    private function describeConnection(Environment $environment, ?int $contextId = null): array
     {
-        $token = app(TokenVault::class)->describe($this->contextId(), $environment);
-        $connection = Connection::where('context_id', $token['contextId'] ?? $this->contextId())
+        $contextId ??= $this->contextId();
+        $token = app(TokenVault::class)->describe($contextId, $environment);
+        $connection = Connection::where('context_id', $token['contextId'] ?? $contextId)
             ->where('environment', $environment->value)
             ->first();
         return [
@@ -556,6 +591,49 @@ class PsgZenodoController extends PKPBaseController
         return $this->presenter()->recordWithDetails($this->findRecord($request));
     }
 
+    private function previewRecord(Request $request): array
+    {
+        return app(RecordPreview::class)->of($this->findRecord($request));
+    }
+
+    /**
+     * The same for a published article that may have no record yet. None is made.
+     */
+    private function previewArticle(Request $request): array
+    {
+        $submission = $this->submission((int) $request->route('submissionId'));
+        $publication = $submission->getCurrentPublication();
+        $record = app(RecordStore::class)->find($publication->getId(), $this->environment()) ?? new DepositRecord([
+            'context_id' => $this->contextId(),
+            'submission_id' => $submission->getId(),
+            'publication_id' => $publication->getId(),
+            'environment' => $this->environment(),
+            'purpose' => app(HistoryPlan::class)->forArticle($submission, $this->context())['purpose'] ?? DepositRecord::PURPOSE_SUPPLEMENTARY,
+        ]);
+        return app(RecordPreview::class)->of($record);
+    }
+
+    /**
+     * Update the metadata of several published records.
+     */
+    private function updateRecords(Request $request): array
+    {
+        if (!$request->boolean('confirm')) {
+            $this->refuse('confirmNeeded', 409);
+        }
+        $ids = $this->requestedIds($request, self::MAX_UPDATES);
+        $batchId = SyncQueue::newBatchId();
+        $queued = 0;
+        foreach ($this->records()->whereIn('record_id', $ids)->get() as $record) {
+            if (in_array('update', $this->presenter()->record($record)['actions'], true)) {
+                app(SyncQueue::class)->add(Operation::Update, $record, $this->user()->getId(), ['replace' => true], $batchId);
+                $queued++;
+            }
+        }
+        $this->audit('record.updateSeveral', 'batch', $batchId, ['records' => $ids, 'queued' => $queued]);
+        return ['batchId' => $batchId, 'queued' => $queued, 'skipped' => count($ids) - $queued];
+    }
+
     private function actOnRecord(Request $request): array
     {
         $record = $this->findRecord($request);
@@ -599,7 +677,7 @@ class PsgZenodoController extends PKPBaseController
         if ($record->workflow_status === WorkflowStatus::Cancelled) {
             app(RecordStore::class)->move($record, WorkflowStatus::Pending);
         }
-        app(SyncQueue::class)->add($operation, $record, $this->user()->getId());
+        app(SyncQueue::class)->add($operation, $record, $this->user()->getId(), $operation === Operation::Update ? ['replace' => true] : []);
         $this->audit("record.{$action}", 'record', $record->getKey(), ['doi' => $record->doi, 'environment' => $record->environment->value]);
     }
 
@@ -957,13 +1035,22 @@ class PsgZenodoController extends PKPBaseController
         return $this->page($request, $this->tasks((string) $request->query('status', 'open')), $this->presenter()->task(...));
     }
 
-    private function closeTask(Request $request): array
+    /**
+     * Close one task or several. What was done about them can be noted, and need not be.
+     */
+    private function closeTasks(Request $request): array
     {
-        $task = $this->tasks('open')->find((int) $request->route('taskId')) ?? $this->refuse('notFound', 404);
-        $resolution = trim((string) $request->input('resolution')) ?: $this->refuse('reasonNeeded');
-        app(ManualTasks::class)->close($task, $this->user()->getId(), mb_substr($resolution, 0, 900));
-        $this->audit('task.close', 'task', $task->getKey(), ['type' => $task->type, 'resolution' => $resolution]);
-        return $this->presenter()->task($task->refresh());
+        $ids = array_filter(array_map(intval(...), (array) $request->input('ids', [])));
+        $tasks = $this->tasks('open')->whereIn('task_id', $ids)->limit(self::PAGE_SIZE)->get();
+        if ($tasks->isEmpty()) {
+            $this->refuse('noTasks', 404);
+        }
+        $resolution = mb_substr(trim((string) $request->input('resolution')), 0, 900) ?: null;
+        foreach ($tasks as $task) {
+            app(ManualTasks::class)->close($task, $this->user()->getId(), $resolution);
+            $this->audit('task.close', 'task', $task->getKey(), array_filter(['type' => $task->type, 'resolution' => $resolution]));
+        }
+        return ['closed' => $tasks->count()];
     }
 
     private function getAudit(Request $request): array
@@ -1011,6 +1098,8 @@ class PsgZenodoController extends PKPBaseController
             $result = $action($request);
         } catch (Refusal $refusal) {
             return response()->json(['error' => $refusal->getMessage()], $refusal->status);
+        } catch (NeedsReview $exception) {
+            return response()->json(['error' => $exception->getMessage()], Response::HTTP_CONFLICT);
         } catch (ApiException $exception) {
             return response()->json(['error' => __('plugins.generic.psgZenodo.error.zenodo', ['message' => $exception->getMessage()])], Response::HTTP_BAD_GATEWAY);
         }

@@ -206,18 +206,143 @@
 		});
 	}
 
-	/** The questions for actions on a record that are final */
-	async function confirmRecordAction(action, record) {
-		if (!['publish', 'cancel'].includes(action)) {
+	//
+	// What a record shows, before it does
+	//
+
+	/** The lines of a field. Lists can have a hundred. */
+	const Lines = {
+		props: {lines: {type: Array, required: true}},
+		data: () => ({limit: 6}),
+		methods: {t},
+		template: `
+			<span v-if="!lines.length" class="psgZenodo__muted">{{ t('ui.nothing') }}</span>
+			<div v-for="line in lines.slice(0, limit)" :key="line">{{ line }}</div>
+			<button v-if="lines.length > limit" type="button" class="psgZenodo__link" @click="limit = lines.length">{{ t('ui.showMore', {count: lines.length - limit}) }}</button>`,
+	};
+
+	/** The metadata of a preview: all of it for a new record, the differences for one that is there */
+	const PsgFields = {
+		components: {Lines},
+		props: {preview: {type: Object, required: true}},
+		computed: {
+			changed() {
+				return this.preview.fields
+					.filter((field) => field.isChanged)
+					.map((field) => {
+						// Of a long list only the lines that differ matter, unless only their order does
+						const gone = field.now.filter((line) => !field.next.includes(line));
+						const added = field.next.filter((line) => !field.now.includes(line));
+						const isOrder = !gone.length && !added.length;
+						return {name: field.name, now: isOrder ? field.now : gone, next: isOrder ? field.next : added, same: isOrder ? 0 : field.now.length - gone.length};
+					});
+			},
+			same() {
+				return this.preview.fields.filter((field) => !field.isChanged);
+			},
+		},
+		methods: {t},
+		template: `
+			<template v-if="preview.isPublished">
+				<p v-if="!changed.length" class="psgZenodo__calm">{{ t('ui.noChanges') }}</p>
+				<div v-else class="psgZenodo__scroll"><table class="psgZenodo__table psgZenodo__table--compare">
+					<thead><tr><th scope="col">{{ t('ui.field') }}</th><th scope="col">{{ t('ui.onZenodoNow') }}</th><th scope="col">{{ t('ui.afterUpdate') }}</th></tr></thead>
+					<tbody><tr v-for="field in changed" :key="field.name">
+						<th scope="row">{{ t('field.' + field.name) }} <span v-if="field.same" class="psgZenodo__meta">{{ t('ui.sameLines', {count: field.same}) }}</span></th>
+						<td><lines :lines="field.now"></lines></td>
+						<td><lines :lines="field.next"></lines></td>
+					</tr></tbody>
+				</table></div>
+				<details v-if="same.length" class="psgZenodo__more">
+					<summary>{{ t('ui.unchanged', {count: same.length}) }}</summary>
+					<dl class="psgZenodo__facts"><template v-for="field in same" :key="field.name"><dt>{{ t('field.' + field.name) }}</dt><dd><lines :lines="field.now"></lines></dd></template></dl>
+				</details>
+			</template>
+			<dl v-else class="psgZenodo__facts"><template v-for="field in preview.fields" :key="field.name"><dt>{{ t('field.' + field.name) }}</dt><dd><lines :lines="field.next"></lines></dd></template></dl>`,
+	};
+
+	/** A panel from the side with what an action would put on Zenodo, and the button that does it */
+	const PreviewPanel = {
+		props: {path: {type: String, required: true}, action: {type: String, default: ''}, answer: {type: Function, required: true}},
+		data: () => ({preview: null, hasFailed: false}),
+		computed: {
+			title() {
+				return t(this.action === 'update' ? 'ui.previewUpdate' : this.action ? 'ui.previewPublish' : 'ui.previewContent');
+			},
+			isReady() {
+				return this.preview && this.preview.hasChanges && !this.preview.errors.length;
+			},
+			warning() {
+				return this.action === 'publish' && this.preview ? t(this.preview.environment === 'sandbox' ? 'ui.confirm.publishTest' : 'ui.confirm.publish', {doi: this.preview.doi || ''}) : '';
+			},
+		},
+		async mounted() {
+			this.preview = await call('GET', this.path);
+			this.hasFailed = !this.preview;
+		},
+		methods: {
+			t,
+			size,
+			agree(closePanel) {
+				this.answer({confirm: true});
+				closePanel();
+			},
+		},
+		template: `
+			<pkp-side-modal-body>
+				<template #title>{{ title }}</template>
+				<template #description>{{ preview?.title }}</template>
+				<template #default="{closeModal}">
+					<div class="psgZenodo psgZenodo--side">
+						<p v-if="hasFailed" class="psgZenodo__empty">{{ t('ui.previewFailed') }}</p>
+						<pkp-spinner v-else-if="!preview"></pkp-spinner>
+						<template v-else>
+							<div v-if="preview.errors.length" class="psgZenodo__notice psgZenodo__notice--bad" role="alert"><strong>{{ t('ui.previewProblems') }}</strong><ul class="psgZenodo__list"><li v-for="error in preview.errors" :key="error">{{ t(error) }}</li></ul></div>
+							<ul v-if="preview.warnings.length" class="psgZenodo__list psgZenodo__list--attention"><li v-for="code in preview.warnings" :key="code">{{ t(code) }}</li></ul>
+							<p v-if="action === 'update'" class="psgZenodo__muted">{{ t('ui.previewUpdateExplained') }}</p>
+							<psg-fields :preview="preview"></psg-fields>
+							<h3>{{ t('ui.files') }}</h3>
+							<p v-if="!preview.files.length" class="psgZenodo__muted">{{ t('ui.nothing') }}</p>
+							<ul v-else class="psgZenodo__list"><li v-for="file in preview.files" :key="file.name">{{ file.name }} <span class="psgZenodo__muted">{{ size(file.size) }}</span></li></ul>
+							<template v-if="preview.communities.length"><h3>{{ t('ui.willOffer') }}</h3><p>{{ preview.communities.join(', ') }}</p></template>
+							<div v-if="action" class="psgZenodo__bar">
+								<p v-if="warning" class="psgZenodo__notice">{{ warning }}</p>
+								<div class="psgZenodo__actions">
+									<pkp-button is-primary :is-disabled="!isReady" @click="agree(closeModal)">{{ t('action.' + action) }}</pkp-button>
+									<pkp-button @click="closeModal()">{{ t('ui.cancel') }}</pkp-button>
+								</div>
+							</div>
+						</template>
+					</div>
+				</template>
+			</pkp-side-modal-body>`,
+	};
+
+	function openPanel(component, props, onClose) {
+		const {useModal} = window.pkp.modules.useModal;
+		useModal().openSideModal(component, props, {onClose});
+	}
+
+	/** Show what would be on Zenodo. Resolves to the body of the request, or null when the person does not go on. */
+	function preview(path, action = '') {
+		return new Promise((resolve) => openPanel(PreviewPanel, {path, action, answer: resolve}, () => resolve(null)));
+	}
+
+	/** What a person sees before an action on a record starts */
+	async function askRecordAction(action, record) {
+		if (['publish', 'update'].includes(action)) {
+			return preview(`records/${record.id}/preview`, action);
+		}
+		if (action !== 'cancel') {
 			return {};
 		}
-		const isTest = record?.environment === 'sandbox';
-		const message = t(`ui.confirm.${action}${isTest ? 'Test' : ''}`, {doi: record?.doi || ''});
-		return (await confirmAction(t(`action.${action}`), message, t(`action.${action}`))) ? {confirm: true} : null;
+		const message = t(record?.environment === 'sandbox' ? 'ui.confirm.cancelTest' : 'ui.confirm.cancel', {doi: record?.doi || ''});
+		return (await confirmAction(t('action.cancel'), message, t('action.cancel'))) ? {confirm: true} : null;
 	}
 
 	window.pkp.registry.registerComponent('PsgState', PsgState);
 	window.pkp.registry.registerComponent('PsgDoi', PsgDoi);
 	window.pkp.registry.registerComponent('PsgTrack', PsgTrack);
-	Object.assign(window.psgZenodo, {t, url, call, notify, date, size, confirmAction, confirmRecordAction});
+	window.pkp.registry.registerComponent('PsgFields', PsgFields);
+	Object.assign(window.psgZenodo, {t, url, call, notify, date, size, confirmAction, askRecordAction, openPanel, preview});
 })();

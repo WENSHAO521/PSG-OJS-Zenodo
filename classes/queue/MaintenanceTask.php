@@ -12,6 +12,7 @@
 namespace APP\plugins\generic\psgZenodo\classes\queue;
 
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\Reminders;
 use APP\plugins\generic\psgZenodo\classes\migration\SchemaMigration;
 use APP\plugins\generic\psgZenodo\classes\models\HistoryEntry;
 use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
@@ -36,9 +37,10 @@ class MaintenanceTask extends ScheduledTask
         $reconciler = app(Reconciler::class);
         $outdated = $reconciler->run();
         $reconciler->followUp();
+        $mails = app(Reminders::class)->send();
         $this->prune();
         app(Settings::class)->set(0, 'maintainedAt', now()->toIso8601String());
-        $this->addExecutionLogEntry("Reclaimed: {$reclaimed}; dispatched: {$dispatched}; out of date: {$outdated}");
+        $this->addExecutionLogEntry("Reclaimed: {$reclaimed}; dispatched: {$dispatched}; out of date: {$outdated}; reminders: {$mails}");
         return true;
     }
 

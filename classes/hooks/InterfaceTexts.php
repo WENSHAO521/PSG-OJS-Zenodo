@@ -19,7 +19,7 @@ class InterfaceTexts
     private const GROUPS = [
         'ui', 'status', 'doiStatus', 'fileStatus', 'recordStatus', 'communityStatus', 'ojsStatus', 'lifecycle', 'provider', 'route',
         'mode', 'scope', 'operation', 'jobStatus', 'conflict', 'gate', 'setup', 'notice', 'task', 'metadata', 'file', 'plan', 'action', 'setting',
-        'check', 'connection', 'environment', 'outcome', 'doiCheck', 'purpose',
+        'check', 'connection', 'environment', 'outcome', 'doiCheck', 'purpose', 'field',
     ];
 
     /**

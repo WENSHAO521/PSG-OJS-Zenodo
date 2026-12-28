@@ -8,8 +8,9 @@
  */
 import assert from 'node:assert/strict';
 import {open} from './browser.mjs';
+import {editByHand} from './zenodo.mjs';
 
-const {journal, user, pass, draftId, publishedId, sectionId, locale = 'en', part} = JSON.parse(process.argv[2]);
+const {journal, user, pass, draftId, publishedId, sectionId, zenodo, locale = 'en', part} = JSON.parse(process.argv[2]);
 
 /** The browser page and the things a person does on it */
 async function visit(path) {
@@ -70,7 +71,7 @@ const parts = {
 				await look(tab);
 			}
 		}
-		assert.equal(seen.length, 6 + 9, `Six entries, and four of them have nine pages: ${seen}`);
+		assert.equal(seen.length, 6 + 11, `Six entries, and five of them have eleven pages: ${seen}`);
 		assert.deepEqual(page.errors, []);
 	},
 
@@ -120,6 +121,88 @@ const parts = {
 		await page.until(() => page.text().includes('1 in the queue, 0 left out.'));
 		// The queue opens by itself, with the jobs of this batch
 		await page.until(() => /Prepare record/.test(page.text(page.d.querySelector('.psgZenodo__page'))));
+		assert.deepEqual(page.errors, []);
+	},
+
+	/** Publish a record, look at it in the panel from the side, and see that an update would change nothing */
+	async records() {
+		const page = await visit('psgZenodo');
+		const {d, text, until, find} = page;
+		const panel = (title) => until(() => [...d.querySelectorAll('[role=dialog]')].find((dialog) => text(dialog).includes(title)));
+		const content = () => text(d.querySelector('.psgZenodo__page'));
+		await page.tab('Articles', 'Published articles');
+		await page.check(await until(() => d.querySelector(`.psgZenodo__page tbody input[value="${publishedId}"]`)));
+		await page.press('Preview (1)');
+		await page.press('Show content');
+		let side = await panel('Show content');
+		await until(() => /Title .+ Authors .+ Abstract .+ Publication date/.test(text(side)));
+		assert.match(text(side), /\.pdf \d/, 'The files are named with their sizes');
+		assert.equal(find('button', 'Publish on Zenodo', side), undefined, 'This is only for looking');
+		find('button', 'Close', side).click();
+		await until(() => !d.querySelector('.psgZenodo--side'));
+
+		await page.press('Start and publish');
+		await page.press('Start', () => find('[role=dialog]'));
+		await until(() => /Publish record/.test(content()));
+		// The list is there still when the panel closes, and a filter takes effect without a button
+		await until(() => {
+			const select = d.querySelector('.psgZenodo__filters select');
+			if (!/Done/.test(content())) {
+				page.choose(select, select.value === 'done' ? '' : 'done');
+			}
+			return /Publish record.+Done/.test(content());
+		}, 40000, 1500);
+
+		await page.tab('Articles', 'Records');
+		const box = await until(() => d.querySelector('.psgZenodo__page tbody input[type=checkbox]:not([disabled])'));
+		page.check(box);
+		await page.press('Update metadata (1)');
+		side = await panel('What will change on Zenodo');
+		await until(() => /Zenodo already shows what OJS has/.test(text(side)) && /1 of 1 compared/.test(text(side)));
+		assert.ok(find('button', 'Update 0 records', side).disabled);
+		find('button', 'Cancel', side).click();
+		await until(() => !d.querySelector('.psgZenodo--side'));
+
+		d.querySelector('.psgZenodo__page tbody .psgZenodo__link').click();
+		side = await until(() => d.querySelector('.psgZenodo--side dl')?.closest('[role=dialog]'));
+		assert.equal(isUntranslated(text(side)), null, text(side));
+		await page.press('Update metadata', () => side);
+		const second = await panel('What will change on Zenodo');
+		await until(() => /Zenodo already shows what OJS has/.test(text(second)));
+		assert.ok(find('button', 'Update metadata', second).disabled, 'There is nothing to send');
+		assert.equal(isUntranslated(text(second)), null, text(second));
+		find('button', 'Cancel', second).click();
+		await until(() => d.querySelectorAll('.psgZenodo--side').length === 1);
+		find('button', 'Close', side).click();
+		await until(() => !d.querySelector('.psgZenodo--side'));
+
+		// Someone changes the record on Zenodo. The update names what it takes away, and takes it away.
+		await editByHand(...zenodo, d.querySelector('.psgZenodo__page tbody a[href*="/records/"]').href.split('/').pop());
+		await page.press('Update metadata (1)');
+		side = await panel('What will change on Zenodo');
+		await until(() => /Title, Publisher, Keywords/.test(text(side)));
+		assert.match(text(side), /PSG Panorama Scholarly Group/);
+		assert.match(text(side), /added on Zenodo/);
+		await page.press('Update 1 records', () => side);
+		await until(() => text().includes('1 in the queue, 0 left out.') && /Update metadata/.test(content()));
+		assert.deepEqual(page.errors, []);
+	},
+
+	/** Close one task, then the others together, without a word about them */
+	async tasks() {
+		const page = await visit('psgZenodo');
+		const {d, text, until, find} = page;
+		await page.tab('To do', 'Tasks');
+		const boxes = () => [...d.querySelectorAll('.psgZenodo__task input[type=checkbox]')];
+		await until(() => boxes().length === 3);
+		await page.press('Close', () => d.querySelector('.psgZenodo__task'));
+		await until(() => text().includes('1 closed.') && boxes().length === 2);
+		page.check(find('label', 'Choose all on this page').querySelector('input'));
+		await until(() => find('button', 'Close selected (2)'));
+		page.submit(d.querySelector('.psgZenodo__bar'));
+		await until(() => text().includes('There are no tasks.'));
+		page.choose(d.querySelector('.psgZenodo__filters select'), 'done');
+		await until(() => d.querySelectorAll('.psgZenodo__task').length === 3 && boxes().length === 0);
 		assert.deepEqual(page.errors, []);
 	},
 

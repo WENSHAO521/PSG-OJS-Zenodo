@@ -399,6 +399,34 @@ class FakeZenodo
         return $errors;
     }
 
+    /** The real Zenodo adds the names of what was sent as an id, and puts names together */
+    private function expand(array $metadata): array
+    {
+        $titled = fn (array $entry) => isset($entry['id']) ? $entry + ['title' => ['en' => 'Title of ' . $entry['id'], 'de' => 'x']] : $entry;
+        foreach (['creators', 'contributors'] as $field) {
+            foreach ($metadata[$field] ?? [] as $index => $person) {
+                $name = $person['person_or_org'];
+                $person['person_or_org'] += ['name' => implode(', ', array_filter([$name['family_name'] ?? null, $name['given_name'] ?? null]))];
+                if (isset($person['affiliations'])) {
+                    $person['affiliations'] = array_map(fn (array $affiliation) => $affiliation + ['name' => 'Name of ' . ($affiliation['id'] ?? '')], $person['affiliations']);
+                }
+                $metadata[$field][$index] = $person;
+            }
+        }
+        foreach (['languages', 'rights'] as $field) {
+            if (isset($metadata[$field])) {
+                $metadata[$field] = array_map($titled, $metadata[$field]);
+            }
+        }
+        if (isset($metadata['resource_type'])) {
+            $metadata['resource_type'] = $titled($metadata['resource_type']);
+        }
+        foreach ($metadata['related_identifiers'] ?? [] as $index => $related) {
+            $metadata['related_identifiers'][$index]['relation_type'] = $titled($related['relation_type']);
+        }
+        return $metadata;
+    }
+
     private function show(array $record, bool $isDraft): array
     {
         $body = ($isDraft ? $record['draftBody'] : $record['body']) ?? [];
@@ -408,7 +436,7 @@ class FakeZenodo
             'created' => $record['created'],
             'parent' => ['id' => $record['parent'], 'communities' => $record['communities'] ? ['ids' => $record['communities']] : new \stdClass()],
             'pids' => $record['doi'] ? ['doi' => ['identifier' => $record['doi'], 'provider' => $record['provider']] + ($record['provider'] === 'datacite' ? ['client' => 'datacite'] : [])] : new \stdClass(),
-            'metadata' => $body['metadata'] ?? new \stdClass(),
+            'metadata' => $this->expand($body['metadata'] ?? []) ?: new \stdClass(),
             'custom_fields' => $body['custom_fields'] ?? new \stdClass(),
             'access' => $body['access'] ?? ['record' => 'public', 'files' => 'public'],
             'files' => ['enabled' => $body['files']['enabled'] ?? true],

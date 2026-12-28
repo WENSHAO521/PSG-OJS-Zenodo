@@ -14,7 +14,9 @@ namespace APP\plugins\generic\psgZenodo\tests\e2e;
 use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
+use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\NoticeService;
+use APP\plugins\generic\psgZenodo\classes\models\ManualTask;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
@@ -43,6 +45,8 @@ class UiTest extends ZenodoTestCase
             'every page, in Korean' => ['pages', 'ko'],
             'policies and settings' => ['settings', 'en'],
             'older articles' => ['history', 'en'],
+            'a record, its preview and its update' => ['records', 'en'],
+            'tasks' => ['tasks', 'en'],
             'an article in the workflow' => ['workflow', 'en'],
             'pictures of the pages' => ['pictures', 'en'],
             'pictures in Traditional Chinese' => ['pictures', 'zh_Hant'],
@@ -78,6 +82,13 @@ class UiTest extends ZenodoTestCase
 
         app(NoticeService::class)->create($published, NoticeType::CorrectionNotice, 'Table 2 had the wrong unit.', '2026-03-01', null, null, 1);
 
+        foreach ([ManualTasks::RETRACTION, ManualTasks::ARTICLE_DELETED, ManualTasks::DOI_UNRESOLVED] as $index => $type) {
+            ManualTask::create([
+                'context_id' => $this->journal->getId(), 'submission_id' => $published->getId(), 'type' => $type,
+                'params' => ['doi' => '10.5072/zenodo.1'], 'status' => 'open', 'open_key' => "ui{$index}:{$published->getId()}",
+            ]);
+        }
+
         $argument = json_encode([
             'part' => $part,
             'locale' => $locale,
@@ -87,13 +98,20 @@ class UiTest extends ZenodoTestCase
             'draftId' => $draft->getId(),
             'publishedId' => $published->getId(),
             'sectionId' => $this->sectionId,
+            // Of the simulated Zenodo
+            'zenodo' => [getenv('PSG_SANDBOX_API') ?: 'http://127.0.0.1:8099/api/', $this->zenodo->token],
             'labels' => [
                 'reserve' => __('plugins.generic.psgZenodo.action.reserve', [], $locale),
                 'cancel' => __('plugins.generic.psgZenodo.action.cancel', [], $locale),
+                'preview' => __('plugins.generic.psgZenodo.ui.preview', ['count' => 1], $locale),
+                'content' => __('plugins.generic.psgZenodo.ui.previewContent', [], $locale),
+                'publish' => __('plugins.generic.psgZenodo.ui.runPublish', [], $locale),
+                'start' => __('plugins.generic.psgZenodo.ui.runBatch', [], $locale),
+                'update' => __('plugins.generic.psgZenodo.action.update', [], $locale),
                 'reserved' => __('plugins.generic.psgZenodo.status.doi_assigned', [], $locale),
             ],
         ]);
-        exec('timeout 60 node ' . escapeshellarg(__DIR__ . '/ui/' . ($part === 'pictures' ? 'pictures.mjs' : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
+        exec('timeout 90 node ' . escapeshellarg(__DIR__ . '/ui/' . ($part === 'pictures' ? 'pictures.mjs' : 'run.mjs')) . ' ' . escapeshellarg($argument) . ' 2>&1', $output, $status);
         $this->assertSame(0, $status, implode("\n", array_slice($output, 0, 40)));
     }
 }

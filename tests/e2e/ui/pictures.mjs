@@ -8,8 +8,9 @@
  */
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {editByHand} from './zenodo.mjs';
 
-const {journal, user, pass, draftId, publishedId, locale, labels} = JSON.parse(process.argv[2]);
+const {journal, user, pass, draftId, publishedId, zenodo, locale, labels} = JSON.parse(process.argv[2]);
 const base = `${process.env.PSG_E2E_URL}/index.php/${journal}/${locale}`;
 const folder = `${process.env.PSG_PICTURES}/${locale}`;
 mkdirSync(folder, {recursive: true});
@@ -84,11 +85,42 @@ await page.getByRole('button', {name: labels.cancel, exact: true}).click();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/confirm.png`});
 
+// What would be published, from the side and with the list still in view
+const press = (name, root = page) => root.getByRole('button', {name, exact: true}).last().click();
+const side = page.locator('.psgZenodo--side').last();
+await page.goto(`${base}/psgZenodo#history`);
+await page.locator(`.psgZenodo__table input[value="${publishedId}"]`).check();
+await press(labels.preview);
+await press(labels.content);
+await side.locator('dl').first().waitFor();
+await page.waitForTimeout(800);
+await page.screenshot({path: `${folder}/preview.png`});
+const box = await side.boundingBox();
+if (box.x < 250) {
+	problems.push(`The panel from the side covers the list: ${JSON.stringify(box)}`);
+}
+await page.keyboard.press('Escape');
+await side.waitFor({state: 'detached'});
+await press(labels.publish);
+await press(labels.start);
+
+// What an update would change after somebody edited the record on Zenodo
 await page.goto(`${base}/psgZenodo#records`);
-await page.locator('.psgZenodo__table .psgZenodo__link').first().click();
+const link = page.locator('.psgZenodo__table a[href*="/records/"]').first();
+for (let round = 0; round < 30 && !(await link.count()); round++) {
+	await page.waitForTimeout(1500);
+	await page.reload();
+	await page.locator('.psgZenodo__table').waitFor();
+}
+await editByHand(...zenodo, (await link.getAttribute('href')).split('/').pop());
+await page.locator('.psgZenodo__table tr', {has: link}).locator('.psgZenodo__link').click();
 await page.locator('.psgZenodo__facts--wide').waitFor();
-await page.waitForTimeout(600);
-await page.screenshot({path: `${folder}/record.png`, fullPage: true});
+await page.waitForTimeout(800);
+await page.screenshot({path: `${folder}/record.png`});
+await press(labels.update, side);
+await page.locator('.psgZenodo__table--compare').waitFor();
+await page.waitForTimeout(800);
+await page.screenshot({path: `${folder}/changes.png`});
 
 await page.setViewportSize({width: 390, height: 844});
 await page.goto(`${base}/psgZenodo`);

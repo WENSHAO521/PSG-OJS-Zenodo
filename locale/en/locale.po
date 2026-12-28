@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.ui.panelTitle"
 msgstr "Zenodo"
 
 msgid "plugins.generic.psgZenodo.ui.page.dashboard"
-msgstr "Overview"
+msgstr "This journal"
 
 msgid "plugins.generic.psgZenodo.ui.page.records"
 msgstr "Records"
@@ -1251,9 +1251,6 @@ msgstr "All"
 msgid "plugins.generic.psgZenodo.ui.search"
 msgstr "Search (title, DOI or number)"
 
-msgid "plugins.generic.psgZenodo.ui.filter"
-msgstr "Filter"
-
 msgid "plugins.generic.psgZenodo.ui.moreFilters"
 msgstr "More filters"
 
@@ -1479,9 +1476,6 @@ msgstr "Open"
 msgid "plugins.generic.psgZenodo.ui.tasks.done"
 msgstr "Done"
 
-msgid "plugins.generic.psgZenodo.ui.whatWasDone"
-msgstr "What was done"
-
 msgid "plugins.generic.psgZenodo.ui.closeTask"
 msgstr "Close"
 
@@ -1586,3 +1580,204 @@ msgstr "Open a test article, reserve its DOI under \"Zenodo\" in the publication
 
 msgid "plugins.generic.psgZenodo.setup.help.sandboxAccepted"
 msgstr "Look at the test record on Zenodo, and accept the results if they are right."
+
+msgid "plugins.generic.psgZenodo.ui.group.dashboard"
+msgstr "Overview"
+
+msgid "plugins.generic.psgZenodo.ui.page.group"
+msgstr "All journals"
+
+msgid "plugins.generic.psgZenodo.ui.workingInShort"
+msgstr "Works in"
+
+msgid "plugins.generic.psgZenodo.ui.turnedOff"
+msgstr "Not turned on"
+
+msgid "plugins.generic.psgZenodo.ui.newestTasks"
+msgstr "Newest tasks"
+
+msgid "plugins.generic.psgZenodo.ui.nothing"
+msgstr "Nothing"
+
+msgid "plugins.generic.psgZenodo.ui.showMore"
+msgstr "{$count} more"
+
+msgid "plugins.generic.psgZenodo.ui.field"
+msgstr "Field"
+
+msgid "plugins.generic.psgZenodo.ui.onZenodoNow"
+msgstr "On Zenodo now"
+
+msgid "plugins.generic.psgZenodo.ui.afterUpdate"
+msgstr "After the update"
+
+msgid "plugins.generic.psgZenodo.ui.sameLines"
+msgstr "{$count} the same"
+
+msgid "plugins.generic.psgZenodo.ui.unchanged"
+msgstr "{$count} fields stay as they are"
+
+msgid "plugins.generic.psgZenodo.ui.noChanges"
+msgstr "Zenodo already shows what OJS has."
+
+msgid "plugins.generic.psgZenodo.ui.previewUpdate"
+msgstr "What will change on Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.previewPublish"
+msgstr "What Zenodo will publish"
+
+msgid "plugins.generic.psgZenodo.ui.previewContent"
+msgstr "Show content"
+
+msgid "plugins.generic.psgZenodo.ui.previewFailed"
+msgstr "The content could not be read. Nothing has been changed."
+
+msgid "plugins.generic.psgZenodo.ui.previewProblems"
+msgstr "This has to be put right in OJS first:"
+
+msgid "plugins.generic.psgZenodo.ui.previewUpdateExplained"
+msgstr "The DOI, the version and the files stay as they are. What was filled in on Zenodo by hand and is not in OJS is taken away."
+
+msgid "plugins.generic.psgZenodo.ui.willOffer"
+msgstr "Offered to these communities"
+
+msgid "plugins.generic.psgZenodo.ui.updateSelected"
+msgstr "Update metadata ({$count})"
+
+msgid "plugins.generic.psgZenodo.ui.updateSelectedExplained"
+msgstr "You see what changes before anything is sent."
+
+msgid "plugins.generic.psgZenodo.ui.updateCount"
+msgstr "Update {$count} records"
+
+msgid "plugins.generic.psgZenodo.ui.comparing"
+msgstr "Comparing with Zenodo"
+
+msgid "plugins.generic.psgZenodo.ui.compared"
+msgstr "{$done} of {$total} compared"
+
+msgid "plugins.generic.psgZenodo.ui.closeSelected"
+msgstr "Close selected ({$count})"
+
+msgid "plugins.generic.psgZenodo.ui.noteOptional"
+msgstr "Note (optional)"
+
+msgid "plugins.generic.psgZenodo.ui.tasksClosed"
+msgstr "{$count} closed."
+
+msgid "plugins.generic.psgZenodo.ui.reminders"
+msgstr "Mail reminders"
+
+msgid "plugins.generic.psgZenodo.ui.remindersExplained"
+msgstr "These people get a mail when a job has failed or something needs a person. One mail tells of everything new, at most one an hour. If nobody is chosen, no mail is sent."
+
+msgid "plugins.generic.psgZenodo.error.noTasks"
+msgstr "No open tasks were chosen."
+
+msgid "plugins.generic.psgZenodo.reminder.subject"
+msgstr "Zenodo: {$count} to look at in {$journal}"
+
+msgid "plugins.generic.psgZenodo.reminder.intro"
+msgstr "These are new in {$journal} and need a person:"
+
+msgid "plugins.generic.psgZenodo.reminder.more"
+msgstr "And {$count} more."
+
+msgid "plugins.generic.psgZenodo.reminder.open"
+msgstr "Open Zenodo in OJS"
+
+msgid "plugins.generic.psgZenodo.reminder.why"
+msgstr "You get this mail because you were chosen in the journal under Zenodo, Settings, General settings, Mail reminders."
+
+msgid "plugins.generic.psgZenodo.access.open"
+msgstr "Open"
+
+msgid "plugins.generic.psgZenodo.access.until"
+msgstr "Files closed until {$date}"
+
+msgid "plugins.generic.psgZenodo.access.restricted"
+msgstr "Files closed"
+
+msgid "plugins.generic.psgZenodo.relation.isidenticalto"
+msgstr "Same as"
+
+msgid "plugins.generic.psgZenodo.relation.ispublishedin"
+msgstr "Published in"
+
+msgid "plugins.generic.psgZenodo.relation.ispartof"
+msgstr "Part of"
+
+msgid "plugins.generic.psgZenodo.relation.isnewversionof"
+msgstr "New version of"
+
+msgid "plugins.generic.psgZenodo.relation.isreferencedby"
+msgstr "Referenced by"
+
+msgid "plugins.generic.psgZenodo.relation.references"
+msgstr "References"
+
+msgid "plugins.generic.psgZenodo.relation.cites"
+msgstr "Cites"
+
+msgid "plugins.generic.psgZenodo.field.title"
+msgstr "Title"
+
+msgid "plugins.generic.psgZenodo.field.titles"
+msgstr "Other titles"
+
+msgid "plugins.generic.psgZenodo.field.creators"
+msgstr "Authors"
+
+msgid "plugins.generic.psgZenodo.field.contributors"
+msgstr "Contributors"
+
+msgid "plugins.generic.psgZenodo.field.description"
+msgstr "Abstract"
+
+msgid "plugins.generic.psgZenodo.field.descriptions"
+msgstr "Other abstracts and notes"
+
+msgid "plugins.generic.psgZenodo.field.date"
+msgstr "Publication date"
+
+msgid "plugins.generic.psgZenodo.field.journal"
+msgstr "Journal"
+
+msgid "plugins.generic.psgZenodo.field.publisher"
+msgstr "Publisher"
+
+msgid "plugins.generic.psgZenodo.field.rights"
+msgstr "License"
+
+msgid "plugins.generic.psgZenodo.field.access"
+msgstr "Access"
+
+msgid "plugins.generic.psgZenodo.field.subjects"
+msgstr "Keywords"
+
+msgid "plugins.generic.psgZenodo.field.languages"
+msgstr "Languages"
+
+msgid "plugins.generic.psgZenodo.field.version"
+msgstr "Version"
+
+msgid "plugins.generic.psgZenodo.field.copyright"
+msgstr "Copyright"
+
+msgid "plugins.generic.psgZenodo.field.funding"
+msgstr "Funding"
+
+msgid "plugins.generic.psgZenodo.field.references"
+msgstr "References"
+
+msgid "plugins.generic.psgZenodo.field.related"
+msgstr "Related works"
+
+msgid "plugins.generic.psgZenodo.field.dates"
+msgstr "Other dates"
+
+msgid "plugins.generic.psgZenodo.field.type"
+msgstr "Type"
+
+msgid "plugins.generic.psgZenodo.field.other"
+msgstr "Only on Zenodo"

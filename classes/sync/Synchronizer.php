@@ -29,6 +29,7 @@ use APP\plugins\generic\psgZenodo\classes\files\LocalFile;
 use APP\plugins\generic\psgZenodo\classes\history\RecordMatcher;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\metadata\MetadataMapper;
+use APP\plugins\generic\psgZenodo\classes\metadata\MetadataSummary;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\models\FileFingerprint;
 use APP\plugins\generic\psgZenodo\classes\models\RecordVersion;
@@ -61,6 +62,7 @@ class Synchronizer
         private readonly RoutingEngine $routing,
         private readonly AssignmentService $assignment,
         private readonly MetadataMapper $mapper,
+        private readonly MetadataSummary $summary,
         private readonly FileCollector $files,
         private readonly FileSync $fileSync,
         private readonly DoiTextCheck $doiText,
@@ -95,7 +97,7 @@ class Synchronizer
             Operation::Reserve => $this->reserve($record, $article, $client),
             Operation::Prepare => $this->prepare($record, $article, $client),
             Operation::Publish => $this->publish($record, $article, $client),
-            Operation::Update => $this->update($record, $article, $client),
+            Operation::Update => $this->update($record, $article, $client, (bool) ($payload['replace'] ?? false)),
             Operation::Verify => $this->verify($record, $article, $client),
             Operation::Communities => $this->offerToCommunities($record, $article, $client),
             Operation::Match => $this->match($record, $article, $client, $payload),
@@ -261,8 +263,10 @@ class Synchronizer
 
     /**
      * Bring the metadata of a published record in line with OJS. Its files can not be changed.
+     *
+     * @param bool $isReplacing Whether to undo what was changed on Zenodo by hand, which only a person asks for
      */
-    private function update(DepositRecord $record, Article $article, ZenodoClient $client): void
+    private function update(DepositRecord $record, Article $article, ZenodoClient $client, bool $isReplacing = false): void
     {
         $id = $record->zenodo_record_id ?? throw new NeedsReview('notPublished');
         $remote = RemoteState::observe($client, $id);
@@ -276,7 +280,7 @@ class Synchronizer
             throw new NeedsReview('metadata', ['fields' => $this->labels('metadata', $problems['errors'])]);
         }
         $hash = MetadataMapper::hash($body);
-        if ($record->metadata_hash !== $hash) {
+        if ($record->metadata_hash !== $hash || ($isReplacing && $this->summary->isChanged($body, $remote->data))) {
             $draft = RemoteState::draft($client->editRecord($id));
             $draft = RemoteState::draft($client->updateDraft($id, $body + ['pids' => ($draft->data['pids'] ?? []) ?: new \stdClass()]));
             if ($draft->errors()) {
