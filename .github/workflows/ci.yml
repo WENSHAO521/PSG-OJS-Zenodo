@@ -85,6 +85,31 @@ jobs:
       - run: php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/integration
         working-directory: ojs
 
+  # OJS runs on MySQL as well as on MariaDB
+  mysql:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['8.0', '8.4']
+    services:
+      mysql:
+        image: mysql:${{ matrix.version }}
+        env: {MYSQL_DATABASE: ojs, MYSQL_USER: ojs, MYSQL_PASSWORD: ojs, MYSQL_ROOT_PASSWORD: root}
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -uojs -pojs" --health-interval=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v5
+        with: {path: plugin}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, fileinfo, ftp, gd, intl, mbstring, mysqli, pdo_mysql, xml, xsl, zip
+          tools: composer
+      - run: plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" mysqli
+      - run: php lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml --no-coverage plugins/generic/psgZenodo/tests/integration
+        working-directory: ojs
+
   quality:
     runs-on: ubuntu-24.04
     steps:

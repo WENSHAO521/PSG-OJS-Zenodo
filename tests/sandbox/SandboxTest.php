@@ -25,6 +25,7 @@ use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
+use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
 use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -182,6 +183,23 @@ class SandboxTest extends ZenodoTestCase
         $this->finish(Operation::Cancel, $second);
         $client = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox);
         $this->assertSame($first->doi, $client->getRecord($first->zenodo_record_id)['pids']['doi']['identifier'], 'Giving up the second leaves the first as it is');
+
+        // And now a second version that is published, with a file of its own
+        app(RecordStore::class)->move($second->refresh(), WorkflowStatus::Pending);
+        $this->finish(Operation::Reserve, $second);
+        foreach (Repo::galley()->getCollector()->filterByPublicationIds([$latest->getId()])->getMany()->all() as $galley) {
+            Repo::galley()->delete($galley);
+        }
+        $this->addGalley($submission, $this->pdf("Second version. https://doi.org/{$second->doi}"), publication: Repo::publication()->get($latest->getId()));
+        Repo::publication()->publish(Repo::publication()->get($latest->getId()));
+        $this->finish(Operation::Publish, $second);
+        $this->finish(Operation::Verify, $second);
+        $this->assertSame('verified', $second->workflow_status->value);
+        $records = array_map(fn (DepositRecord $record) => $client->getRecord($record->zenodo_record_id), [$first, $second]);
+        $this->assertSame([$first->doi, $second->doi], array_map(fn (array $record) => $record['pids']['doi']['identifier'], $records));
+        $this->assertSame($records[0]['parent']['id'], $records[1]['parent']['id'], 'Two versions of one record');
+        $this->assertSame([false, true], array_map(fn (array $record) => $record['versions']['is_latest'], $records));
+        fwrite(STDERR, "\nTwo versions in the sandbox: {$first->zenodo_record_id} and {$second->zenodo_record_id}\n");
     }
 
     /** An additional record for an article with a DOI of its own. 10.5555 is the prefix for examples. It stays a draft and is deleted. */

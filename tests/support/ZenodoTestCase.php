@@ -264,7 +264,7 @@ abstract class ZenodoTestCase extends PKPTestCase
      * Add a galley. The content of a PDF is not checked beyond its first bytes, so a short one will do.
      */
     /** @param string|\SplFileInfo $content The content, or a file to copy it from */
-    protected function addGalley(Submission $submission, string|\SplFileInfo $content, string $extension = 'pdf', int $fileStage = SubmissionFile::SUBMISSION_FILE_PROOF, string $label = 'PDF'): int
+    protected function addGalley(Submission $submission, string|\SplFileInfo $content, string $extension = 'pdf', int $fileStage = SubmissionFile::SUBMISSION_FILE_PROOF, string $label = 'PDF', ?Publication $publication = null): int
     {
         $contextId = (int) $submission->getData('contextId');
         $directory = Repo::submissionFile()->getSubmissionDir($contextId, $submission->getId());
@@ -277,7 +277,7 @@ abstract class ZenodoTestCase extends PKPTestCase
         /** @var \PKP\submission\GenreDAO $genres */
         $genres = DAORegistry::getDAO('GenreDAO');
         $genre = $genres->getPrimaryByContextId($contextId)->next();
-        $publication = $submission->getCurrentPublication();
+        $publication ??= $submission->getCurrentPublication();
         $galleyId = Repo::galley()->add(Repo::galley()->newDataObject([
             'publicationId' => $publication->getId(),
             'label' => $label,

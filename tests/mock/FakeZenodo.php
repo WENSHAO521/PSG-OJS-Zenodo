@@ -412,7 +412,7 @@ class FakeZenodo
             'custom_fields' => $body['custom_fields'] ?? new \stdClass(),
             'access' => $body['access'] ?? ['record' => 'public', 'files' => 'public'],
             'files' => ['enabled' => $body['files']['enabled'] ?? true],
-            'versions' => ['index' => $record['version'], 'is_latest' => true],
+            'versions' => ['index' => $record['version'], 'is_latest' => !array_filter($this->published(), fn (array $other) => $other['parent'] === $record['parent'] && $other['version'] > $record['version'])],
             'is_published' => $record['published'],
             'is_draft' => $isDraft,
             'links' => ['self_html' => $site . ($isDraft ? 'uploads/' : 'records/') . $record['id']],
