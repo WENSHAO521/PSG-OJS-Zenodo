@@ -53,6 +53,23 @@ for (let index = 0; index < (await tabs.count()); index++) {
 			await pages.nth(second).click();
 		}
 		await picture();
+		const bar = page.locator('.psgZenodo__saveBar');
+		if (await bar.count()) {
+			// The button for all rows is in view before the end of the table is, and says how much is not saved
+			const rows = page.locator('.psgZenodo__table select:enabled');
+			await rows.nth(0).selectOption('crossref');
+			await rows.nth(2).selectOption('zenodo');
+			await page.setViewportSize({width: 1400, height: 560});
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await page.waitForTimeout(400);
+			const box = await bar.boundingBox();
+			if (!box || box.y + box.height > 561) {
+				problems.push(`The button that saves all rows is out of view: ${JSON.stringify(box)}`);
+			}
+			await page.screenshot({path: `${folder}/save-all.png`});
+			await page.setViewportSize({width: 1400, height: 900});
+			await bar.locator('button').nth(1).click();
+		}
 	}
 }
 

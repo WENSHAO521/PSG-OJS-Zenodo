@@ -6,7 +6,7 @@ It reserves a Zenodo DOI for an article before typesetting, writes it to OJS, de
 
 ## 目前狀態
 
-**1.0.0 正式版。** 每本期刊都從 Sandbox 開始，走完一次並驗收後才能切換到正式的 Zenodo。已測與未測的項目見 [測試報告](docs/TEST_REPORT.md)。
+**1.1.0 正式版。** 每本期刊都從 Sandbox 開始，走完一次並驗收後才能切換到正式的 Zenodo。已測與未測的項目見 [測試報告](docs/TEST_REPORT.md)。
 
 | | |
 |---|---|

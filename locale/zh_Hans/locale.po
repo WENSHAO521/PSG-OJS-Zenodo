@@ -235,10 +235,10 @@ msgid "plugins.generic.psgZenodo.error.channelLocked"
 msgstr "文章已有 DOI {$doi}。请先取消预留；已注册的 DOI 会保留。"
 
 msgid "plugins.generic.psgZenodo.error.noCommunitySandbox"
-msgstr "Zenodo Sandbox 没有这个名称的社群。正式 Zenodo 的社群要切换到正式环境后才能填。"
+msgstr "Zenodo Sandbox 没有名为“{$community}”的社群。正式 Zenodo 的社群要切换到正式环境后才能填。"
 
 msgid "plugins.generic.psgZenodo.error.noCommunity"
-msgstr "Zenodo 没有这个名称的社群。"
+msgstr "Zenodo 没有名为“{$community}”的社群。"
 
 msgid "plugins.generic.psgZenodo.error.noArticles"
 msgstr "没有选取文章。"
@@ -1217,6 +1217,18 @@ msgstr "已保存。"
 
 msgid "plugins.generic.psgZenodo.ui.save"
 msgstr "保存"
+
+msgid "plugins.generic.psgZenodo.ui.saveAll"
+msgstr "全部保存"
+
+msgid "plugins.generic.psgZenodo.ui.undoChanges"
+msgstr "撤销变更"
+
+msgid "plugins.generic.psgZenodo.ui.unsaved"
+msgstr "{$count} 项尚未保存"
+
+msgid "plugins.generic.psgZenodo.ui.notSaved"
+msgstr "尚未保存"
 
 msgid "plugins.generic.psgZenodo.ui.cancel"
 msgstr "取消"

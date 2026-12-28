@@ -80,11 +80,16 @@ const parts = {
 		await page.tab('Settings', 'DOI channels');
 		const row = () => [...page.d.querySelectorAll('.psgZenodo__page tr')].find((tr) => page.text(tr).startsWith('News'));
 		await page.until(row);
+		const other = () => [...page.d.querySelectorAll('.psgZenodo__page tr')].find((tr) => page.text(tr).startsWith('Journal'));
 		const [route, mode] = row().querySelectorAll('select');
 		page.choose(route, 'zenodo');
 		page.choose(mode, 'assisted');
-		await page.press('Save', row);
-		await page.until(() => /Zenodo\s+Section/.test(page.text(row())));
+		page.choose(other().querySelector('select'), 'crossref');
+		await page.until(() => page.text().includes('2 not saved yet'));
+		// One button saves every row that was changed
+		await page.press('Save all');
+		await page.until(() => /Zenodo\s+Section/.test(page.text(row())) && /Crossref\s+Journal/.test(page.text(other())));
+		assert.ok(!page.text().includes('not saved yet'));
 		await page.tab('Settings', 'General settings');
 		await page.until(() => page.find('label', 'Deposit the JATS XML too'));
 		page.check(page.find('label', 'Deposit the JATS XML too').querySelector('input'));

@@ -178,6 +178,30 @@ class HttpTest extends ZenodoTestCase
         }
     }
 
+    public function testSeveralPoliciesAreSavedTogetherOrNotAtAll(): void
+    {
+        $manager = $this->signIn(Role::ROLE_ID_MANAGER);
+        $journal = ['scope' => 'journal', 'scopeId' => $this->journal->getId(), 'route' => 'crossref', 'mode' => 'inherit', 'communities' => []];
+        $section = ['scope' => 'section', 'scopeId' => $this->sectionId, 'route' => 'zenodo', 'mode' => 'manual', 'communities' => ['psg-group']];
+        $save = fn (array ...$policies) => $this->call($manager, 'PUT', 'policies', ['policies' => $policies]);
+        $before = $this->json($this->call($manager, 'GET', 'policies'));
+
+        // The first is fine and is not saved either, because the second is refused
+        $this->json($save($journal, ['route' => 'elsewhere'] + $section), 400);
+        $this->json($save($journal, ['communities' => ['not a name']] + $section), 400);
+        $this->json($save($journal, ['scopeId' => 999999] + $section), 400);
+        $this->json($save($journal, ['scope' => 'group', 'scopeId' => 0] + $section), 403);
+        $this->json($save($journal, ['scope' => 'article', 'scopeId' => $this->createArticle()->getId(), 'reason' => 'x'] + $section), 400);
+        $this->json($this->call($manager, 'PUT', 'policies', ['policies' => ['journal']]), 400);
+        $this->assertSame($before, $this->json($this->call($manager, 'GET', 'policies')));
+
+        $after = $this->json($save($journal, $section));
+        $this->assertSame('crossref', $after['journal']['route']);
+        $saved = collect($after['sections'])->firstWhere('id', $this->sectionId);
+        $this->assertSame(['zenodo', 'manual', ['psg-group']], [$saved['route'], $saved['mode'], $saved['communities']]);
+        $this->assertSame(['route' => 'zenodo', 'source' => 'section'], $saved['effective']);
+    }
+
     public function testAuditorsSeeEverythingAndChangeNothing(): void
     {
         $group = UserGroup::withContextIds([$this->journal->getId()])->withRoleIds([Role::ROLE_ID_ASSISTANT])->first();
@@ -191,7 +215,7 @@ class HttpTest extends ZenodoTestCase
         $this->assertFalse($this->json($this->call($auditor, 'GET', 'settings'))['can']['manage']);
         foreach ([
             ['PUT', 'settings'], ['PUT', 'connections/sandbox'], ['DELETE', 'connections/sandbox'], ['POST', 'connections/sandbox/test'],
-            ['PUT', "policies/journal/{$this->journal->getId()}"], ['POST', 'history/run'], ['POST', 'history/import'], ['POST', 'jobs/retryFailed'],
+            ['PUT', 'policies'], ['PUT', "policies/journal/{$this->journal->getId()}"], ['POST', 'history/run'], ['POST', 'history/import'], ['POST', 'jobs/retryFailed'],
             ['POST', 'notices'], ['POST', 'production/accept'], ['POST', 'production/unlock'], ['PUT', 'posiKey'],
         ] as [$method, $path]) {
             $this->assertSame(403, $this->call($auditor, $method, $path)->getStatusCode(), "{$method} {$path}");

@@ -55,6 +55,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use PKP\context\Context;
@@ -112,6 +113,7 @@ class PsgZenodoController extends PKPBaseController
         Route::post('production/lock', $manage($this->lockProduction(...)));
 
         Route::get('policies', $read($this->getPolicies(...)));
+        Route::put('policies', $manage($this->savePolicies(...)));
         Route::put('policies/{scope}/{scopeId}', $manage($this->savePolicy(...)))->whereNumber('scopeId');
 
         Route::get('records', $read($this->getRecords(...)));
@@ -347,8 +349,16 @@ class PsgZenodoController extends PKPBaseController
     private function findCommunity(Request $request): array
     {
         $client = app(ClientFactory::class)->withToken($this->environment(), app(TokenVault::class)->token($this->contextId(), $this->environment()));
-        $community = app(CommunityService::class)->find($client, (string) $request->route('community'));
-        return ['community' => $community ?? $this->refuse($this->environment() === Environment::Sandbox ? 'noCommunitySandbox' : 'noCommunity', 404)];
+        $name = (string) $request->route('community');
+        $community = app(CommunityService::class)->find($client, $name);
+        $error = $this->environment() === Environment::Sandbox ? 'noCommunitySandbox' : 'noCommunity';
+        return ['community' => $community ?? $this->refuse($error, 404, ['community' => $this->communityName($name)])];
+    }
+
+    /** What a person typed as a community, for a message */
+    private function communityName(string $typed): string
+    {
+        return mb_substr(preg_replace('/[^\p{L}\p{N}._-]/u', '', $typed) ?? '', 0, 100);
     }
 
     /**
@@ -431,36 +441,70 @@ class PsgZenodoController extends PKPBaseController
 
     private function savePolicy(Request $request): array
     {
-        $scope = PolicyScope::tryFrom((string) $request->route('scope'));
-        $scopeId = (int) $request->route('scopeId');
-        $contextId = $this->contextId();
-        $reason = trim((string) $request->input('reason'));
+        $policy = $this->readPolicy($request->route('scope'), $request->route('scopeId'), $request->all());
+        $this->storePolicy($policy);
+        return $policy['scope'] === PolicyScope::Article ? $this->describeSubmission($this->submission($policy['scopeId'])) : $this->getPolicies($request);
+    }
+
+    /**
+     * Several levels at once: all of them are saved, or none when one can not be.
+     */
+    private function savePolicies(Request $request): array
+    {
+        $policies = [];
+        foreach ((array) $request->input('policies') as $input) {
+            $policy = is_array($input) ? $this->readPolicy($input['scope'] ?? '', $input['scopeId'] ?? 0, $input) : $this->refuse('invalidPolicy');
+            if ($policy['scope'] === PolicyScope::Article) {
+                $this->refuse('invalidPolicy');
+            }
+            $policies[] = $policy;
+        }
+        DB::transaction(fn () => array_walk($policies, $this->storePolicy(...)));
+        return $this->getPolicies($request);
+    }
+
+    /**
+     * @return array{scope: PolicyScope, scopeId: int, route: DoiRoute, mode: AutomationMode, communities: string[], reason: string}
+     */
+    private function readPolicy(mixed $scope, mixed $scopeId, array $input): array
+    {
+        $text = fn (mixed $value) => is_scalar($value) ? trim((string) $value) : '';
+        $scope = PolicyScope::tryFrom($text($scope));
+        $scopeId = (int) $text($scopeId);
+        $reason = $text($input['reason'] ?? '');
         $isKnown = match ($scope) {
             PolicyScope::Group => $scopeId === 0 && ($this->permissions()->isAdministrator($this->user()) ?: $this->refuse('forbidden', 403)),
-            PolicyScope::Journal => $scopeId === $contextId,
-            PolicyScope::Section => Repo::section()->exists($scopeId, $contextId),
+            PolicyScope::Journal => $scopeId === $this->contextId(),
+            PolicyScope::Section => Repo::section()->exists($scopeId, $this->contextId()),
             PolicyScope::Article => $this->submission($scopeId)->getId() === $scopeId && ($reason !== '' ?: $this->refuse('reasonNeeded')),
             default => false,
         };
-        $route = DoiRoute::tryFrom((string) $request->input('route', 'inherit'));
-        $mode = AutomationMode::tryFrom((string) $request->input('mode', 'inherit'));
+        $route = DoiRoute::tryFrom($text($input['route'] ?? 'inherit'));
+        $mode = AutomationMode::tryFrom($text($input['mode'] ?? 'inherit'));
         if (!$isKnown || !$route || !$mode) {
             $this->refuse('invalidPolicy');
         }
 
-        $communities = array_values(array_unique(array_filter(array_map(trim(...), (array) $request->input('communities', [])))));
+        $communities = array_values(array_unique(array_filter(array_map($text, (array) ($input['communities'] ?? [])))));
         foreach ($communities as $community) {
             if (!preg_match('/^[A-Za-z0-9_-]{1,100}$/', $community)) {
-                $this->refuse('noCommunity');
+                $this->refuse('noCommunity', params: ['community' => $this->communityName($community)]);
             }
         }
         if ($scope === PolicyScope::Article) {
             $this->assertChannelIsFree($scopeId, $route);
         }
+        return compact('scope', 'scopeId', 'route', 'mode', 'communities', 'reason');
+    }
+
+    private function storePolicy(array $policy): void
+    {
+        ['scope' => $scope, 'scopeId' => $scopeId, 'route' => $route, 'mode' => $mode, 'communities' => $communities, 'reason' => $reason] = $policy;
+        $contextId = $scope === PolicyScope::Group ? 0 : $this->contextId();
         app(PolicyRepository::class)->save(
             $scope,
             $scopeId,
-            $scope === PolicyScope::Group ? 0 : $contextId,
+            $contextId,
             $route,
             $mode,
             $communities ? ['communities' => $communities] : [],
@@ -472,8 +516,7 @@ class PsgZenodoController extends PKPBaseController
             'mode' => $mode->value,
             'communities' => $communities,
             'reason' => $reason,
-        ], $scope === PolicyScope::Group ? 0 : $contextId);
-        return $scope === PolicyScope::Article ? $this->describeSubmission($this->submission($scopeId)) : $this->getPolicies($request);
+        ], $contextId);
     }
 
     /**

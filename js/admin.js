@@ -313,80 +313,96 @@
 	// Policies
 	//
 
-	const PolicyRow = {
-		props: {scope: String, scopeId: Number, name: String, policy: Object, mayEdit: Boolean},
-		emits: ['saved'],
-		data() {
-			return {route: this.policy.route, mode: this.policy.mode, communities: this.policy.communities.join(', '), busy: false};
-		},
+	const Policies = {
+		props: {can: Object, journalId: Number},
+		data: () => ({rows: null, busy: false}),
 		computed: {
-			isChanged() {
-				return this.route !== this.policy.route || this.mode !== this.policy.mode || this.communities !== this.policy.communities.join(', ');
+			changed() {
+				return this.rows.filter((row) => row.route !== row.saved.route || row.mode !== row.saved.mode || row.communities !== row.saved.communities);
 			},
+		},
+		async mounted() {
+			window.addEventListener('beforeunload', this.warn);
+			this.show(await call('GET', 'policies'));
+		},
+		beforeUnmount() {
+			window.removeEventListener('beforeunload', this.warn);
 		},
 		methods: {
 			...helpers,
 			routes: () => ROUTES,
 			modes: () => MODES,
+			show(policies) {
+				if (!policies) {
+					return;
+				}
+				const row = (scope, scopeId, name, mayEdit, {route, mode, communities, effective}) => {
+					const saved = {route, mode, communities: communities.join(', ')};
+					return {key: `${scope}/${scopeId}`, scope, scopeId, name, mayEdit, effective, saved, ...saved};
+				};
+				this.rows = [
+					row('group', 0, t('scope.group'), this.can.administer, policies.group),
+					row('journal', this.journalId, t('scope.journal'), this.can.manage, policies.journal),
+					...policies.sections.map((section) => row('section', section.id, section.title, this.can.manage, section)),
+				];
+			},
+			/** The browser asks before it leaves the page with changes that are not saved */
+			warn(event) {
+				if (this.rows && this.changed.length) {
+					event.preventDefault();
+				}
+			},
+			undo() {
+				this.changed.forEach((row) => Object.assign(row, row.saved));
+			},
+			/** All changed rows go in one request: they are saved together or not at all */
 			async save() {
+				const names = (row) => row.communities.split(/[\s,]+/).filter(Boolean);
+				const policies = this.changed.map((row) => ({scope: row.scope, scopeId: row.scopeId, route: row.route, mode: row.mode, communities: names(row)}));
+				const known = this.rows.flatMap((row) => row.saved.communities.split(', '));
 				this.busy = true;
-				const communities = this.communities.split(/[\s,]+/).filter(Boolean);
-				for (const community of communities) {
-					if (!(await call('GET', `communities/${encodeURIComponent(community)}`))) {
+				for (const community of new Set(policies.flatMap((policy) => policy.communities))) {
+					if (!known.includes(community) && !(await call('GET', `communities/${encodeURIComponent(community)}`))) {
 						this.busy = false;
 						return;
 					}
 				}
-				const policies = await call('PUT', `policies/${this.scope}/${this.scopeId}`, {body: {route: this.route, mode: this.mode, communities}});
+				const answer = await call('PUT', 'policies', {body: {policies}});
 				this.busy = false;
-				if (policies) {
+				if (answer) {
+					this.show(answer);
 					notify(t('ui.saved'));
-					this.$emit('saved', policies);
 				}
 			},
 		},
 		template: `
-			<tr>
-				<th scope="row">{{ name }}</th>
-				<td><select v-model="route" :disabled="!mayEdit" :aria-label="t('ui.channel') + ': ' + name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
-				<td><select v-model="mode" :disabled="!mayEdit" :aria-label="t('ui.mode') + ': ' + name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
-				<td><input v-model="communities" type="text" :disabled="!mayEdit" :aria-label="t('ui.communities') + ': ' + name" /></td>
-				<td><template v-if="policy.effective">{{ t('route.' + policy.effective.route) }} <span class="psgZenodo__muted">{{ policy.effective.source ? t('scope.' + policy.effective.source) : t('scope.default') }}</span></template></td>
-				<td><pkp-button v-if="mayEdit" size-variant="compact" :is-disabled="!isChanged || busy" @click="save">{{ t('ui.save') }}</pkp-button></td>
-			</tr>`,
-	};
-
-	const Policies = {
-		components: {PolicyRow},
-		props: {can: Object, journalId: Number},
-		data: () => ({policies: null, version: 0}),
-		async mounted() {
-			this.policies = await call('GET', 'policies');
-		},
-		methods: {
-			...helpers,
-			show(policies) {
-				this.policies = policies;
-				// The rows keep their own copies, so they are made again
-				this.version++;
-			},
-		},
-		template: `
-			<pkp-spinner v-if="!policies"></pkp-spinner>
-			<template v-else>
+			<pkp-spinner v-if="!rows"></pkp-spinner>
+			<form v-else @submit.prevent="save">
 				<p>{{ t('ui.routingExplained') }}</p>
 				<div class="psgZenodo__scroll">
-					<table class="psgZenodo__table" :key="version">
-						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th><th scope="col"><span class="-screenReader">{{ t('ui.actions') }}</span></th></tr></thead>
+					<table class="psgZenodo__table">
+						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th></tr></thead>
 						<tbody>
-							<policy-row scope="group" :scope-id="0" :name="t('scope.group')" :policy="policies.group" :may-edit="can.administer" @saved="show"></policy-row>
-							<policy-row scope="journal" :scope-id="journalId" :name="t('scope.journal')" :policy="policies.journal" :may-edit="can.manage" @saved="show"></policy-row>
-							<policy-row v-for="section in policies.sections" :key="section.id" scope="section" :scope-id="section.id" :name="section.title" :policy="section" :may-edit="can.manage" @saved="show"></policy-row>
+							<tr v-for="row in rows" :key="row.key" :class="{'psgZenodo__changed': changed.includes(row)}">
+								<th scope="row">{{ row.name }}</th>
+								<td><select v-model="row.route" :disabled="!row.mayEdit || busy" :aria-label="t('ui.channel') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
+								<td><select v-model="row.mode" :disabled="!row.mayEdit || busy" :aria-label="t('ui.mode') + ': ' + row.name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
+								<td><input v-model="row.communities" type="text" :disabled="!row.mayEdit || busy" :aria-label="t('ui.communities') + ': ' + row.name" /></td>
+								<td>
+									<span v-if="changed.includes(row)" class="psgZenodo__muted">{{ t('ui.notSaved') }}</span>
+									<template v-else-if="row.effective">{{ t('route.' + row.effective.route) }} <span class="psgZenodo__muted">{{ row.effective.source ? t('scope.' + row.effective.source) : t('scope.default') }}</span></template>
+								</td>
+							</tr>
 						</tbody>
 					</table>
 				</div>
 				<p class="psgZenodo__muted">{{ t('ui.communitiesExplained') }}</p>
-			</template>`,
+				<div v-if="can.manage" class="psgZenodo__actions psgZenodo__saveBar">
+					<pkp-button type="submit" is-primary :is-disabled="!changed.length || busy">{{ t('ui.saveAll') }}</pkp-button>
+					<pkp-button v-if="changed.length" :is-disabled="busy" @click="undo">{{ t('ui.undoChanges') }}</pkp-button>
+					<span role="status">{{ changed.length ? t('ui.unsaved', {count: changed.length}) : '' }}</span>
+				</div>
+			</form>`,
 	};
 
 	//

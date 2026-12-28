@@ -235,10 +235,10 @@ msgid "plugins.generic.psgZenodo.error.channelLocked"
 msgstr "The article has the DOI {$doi}. Cancel its reservation first; a registered DOI stays."
 
 msgid "plugins.generic.psgZenodo.error.noCommunitySandbox"
-msgstr "Zenodo Sandbox has no community with this name. Communities of the real Zenodo can be entered after the switch to production."
+msgstr "Zenodo Sandbox has no community named “{$community}”. Communities of the real Zenodo can be entered after the switch to production."
 
 msgid "plugins.generic.psgZenodo.error.noCommunity"
-msgstr "Zenodo has no community with this name."
+msgstr "Zenodo has no community named “{$community}”."
 
 msgid "plugins.generic.psgZenodo.error.noArticles"
 msgstr "No articles were chosen."
@@ -1217,6 +1217,18 @@ msgstr "Saved."
 
 msgid "plugins.generic.psgZenodo.ui.save"
 msgstr "Save"
+
+msgid "plugins.generic.psgZenodo.ui.saveAll"
+msgstr "Save all"
+
+msgid "plugins.generic.psgZenodo.ui.undoChanges"
+msgstr "Undo changes"
+
+msgid "plugins.generic.psgZenodo.ui.unsaved"
+msgstr "{$count} not saved yet"
+
+msgid "plugins.generic.psgZenodo.ui.notSaved"
+msgstr "Not saved yet"
 
 msgid "plugins.generic.psgZenodo.ui.cancel"
 msgstr "Cancel"
