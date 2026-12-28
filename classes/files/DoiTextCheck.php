@@ -12,9 +12,9 @@
 namespace APP\plugins\generic\psgZenodo\classes\files;
 
 use APP\plugins\generic\psgZenodo\classes\doi\DoiIdentifier;
-use Exception;
 use PKP\config\Config;
 use PKP\search\SearchHelperParser;
+use Throwable;
 
 class DoiTextCheck
 {
@@ -206,8 +206,8 @@ class DoiTextCheck
                 $text .= $line;
             }
             $parser->close();
-        } catch (Exception) {
-            // A PDF the converter can not read is reported as unknown
+        } catch (Throwable) {
+            // A PDF the converter can not read is reported as unknown, also where the server does not allow popen()
         }
         $this->converted = trim($text) !== '';
         return $text;
