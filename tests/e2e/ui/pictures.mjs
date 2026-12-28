@@ -113,7 +113,7 @@ for (let round = 0; round < 30 && !(await link.count()); round++) {
 	await page.locator('.psgZenodo__table').waitFor();
 }
 await editByHand(...zenodo, (await link.getAttribute('href')).split('/').pop());
-await page.locator('.psgZenodo__table tr', {has: link}).locator('.psgZenodo__link').click();
+await page.locator('.psgZenodo__table tr:has(a[href*="/records/"]) .psgZenodo__link').first().click();
 await page.locator('.psgZenodo__facts--wide').waitFor();
 await page.waitForTimeout(800);
 await page.screenshot({path: `${folder}/record.png`});

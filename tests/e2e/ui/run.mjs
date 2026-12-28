@@ -165,12 +165,14 @@ const parts = {
 
 		d.querySelector('.psgZenodo__page tbody .psgZenodo__link').click();
 		side = await until(() => d.querySelector('.psgZenodo--side dl')?.closest('[role=dialog]'));
-		assert.equal(isUntranslated(text(side)), null, text(side));
+		// OJS's own head of the panel can lack a text
+		const own = (dialog) => text(dialog.querySelector('.psgZenodo--side'));
+		assert.equal(isUntranslated(own(side)), null, own(side));
 		await page.press('Update metadata', () => side);
 		const second = await panel('What will change on Zenodo');
 		await until(() => /Zenodo already shows what OJS has/.test(text(second)));
 		assert.ok(find('button', 'Update metadata', second).disabled, 'There is nothing to send');
-		assert.equal(isUntranslated(text(second)), null, text(second));
+		assert.equal(isUntranslated(own(second)), null, own(second));
 		find('button', 'Cancel', second).click();
 		await until(() => d.querySelectorAll('.psgZenodo--side').length === 1);
 		find('button', 'Close', side).click();
