@@ -263,4 +263,48 @@ class SandboxTest extends ZenodoTestCase
         $this->assertSame([$record->doi, 'registered'], [$remote['pids']['doi']['identifier'], $record->doi_status->value]);
         $this->assertSame($record->doi, $this->article($submission)->getDoi());
     }
+
+    /** A long PDF and a large archive, on a server with little memory. The draft is deleted again. */
+    public function testLargeFilesArriveWhole(): void
+    {
+        $limit = ini_set('memory_limit', '256M');
+        $sizes = ['pdf' => (int) (getenv('PSG_LARGE_PDF') ?: 95_000_000), 'zip' => (int) (getenv('PSG_LARGE_ZIP') ?: 1_000_000_000)];
+        try {
+            $this->routeToZenodo();
+            $submission = $this->createArticle(data: ['title' => ['en' => 'PSG-OJS-Zenodo automated test of large files']]);
+            $record = $this->record($submission);
+            $this->finish(Operation::Reserve, $record);
+            foreach ($sizes as $extension => $size) {
+                $file = $this->largeFile($extension, $size, "https://doi.org/{$record->doi}");
+                $this->addGalley($submission, $file, $extension, label: strtoupper($extension));
+                unlink($file->getPathname());
+            }
+            $submission = $this->publishInOjs($submission);
+            $start = microtime(true);
+            $this->finish(Operation::Prepare, $record);
+            fwrite(STDERR, sprintf("\nLarge files: %d MB in %d s, at most %d MB of memory\n", array_sum($sizes) / 1e6, microtime(true) - $start, memory_get_peak_usage(true) / 1e6));
+
+            $this->assertSame('verified', $record->file_status->value);
+            $files = app(ClientFactory::class)->forContext($this->journal->getId(), Environment::Sandbox)->listDraftFiles($record->zenodo_draft_id);
+            $this->assertEqualsCanonicalizing(array_values($sizes), array_column($files, 'size'));
+            $this->finish(Operation::Cancel, $record);
+        } finally {
+            ini_set('memory_limit', $limit);
+        }
+    }
+
+    /** Random bytes that begin and end as the type does, with the text of a PDF at its very end */
+    private function largeFile(string $extension, int $size, string $text): \SplFileInfo
+    {
+        [$head, $tail] = $extension === 'pdf' ? ["%PDF-1.4\n", "\n" . $this->pdf($text)] : ["PK\x03\x04\x14\0\0\0\0\0", "PK\x05\x06" . str_repeat("\0", 18)];
+        $path = tempnam(sys_get_temp_dir(), 'large');
+        $stream = fopen($path, 'w');
+        fwrite($stream, $head);
+        for ($left = $size - strlen($head) - strlen($tail); $left > 0; $left -= $length) {
+            fwrite($stream, random_bytes($length = min($left, 1 << 20)));
+        }
+        fwrite($stream, $tail);
+        fclose($stream);
+        return new \SplFileInfo($path);
+    }
 }

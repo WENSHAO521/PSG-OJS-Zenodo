@@ -156,6 +156,10 @@ class FilesTest extends ZenodoTestCase
             "%PDF-1.4\n1 0 obj\n<<>>\nstream\n" . gzcompress('/URI (https://doi.org/10.5281/zenodo.1234)') . "\nendstream\n%%EOF" => 'found',
             $this->pdf("https://doi.org/10.5281/\nzenodo.1234") => 'found',
             $this->pdf('https://doi.org/10.5281/zenodo.12345') => 'other',
+            // Read piece by piece: across the end of a piece, and behind a large image
+            '%PDF-1.4' . str_repeat('.', 999_980) . 'https://doi.org/10.5281/zenodo.1234 ' . str_repeat('.', 1_500_000) => 'found',
+            '%PDF-1.4' . str_repeat('.', 999_957) . 'https://doi.org/10.5281/zenodo.12345 ' . str_repeat('.', 1_500_000) => 'other',
+            "%PDF-1.4\nstream\n" . str_repeat('x', 7_000_000) . "\nendstream\nstream\r\n" . gzcompress('/URI (https://doi.org/10.5281/zenodo.1234)') . "\r\nendstream\n" => 'found',
         ] as $content => $expected) {
             $galley = Repo::galley()->get($this->addGalley($submission, $content));
             [$files] = $this->collect($submission);

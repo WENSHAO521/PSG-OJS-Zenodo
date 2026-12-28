@@ -263,13 +263,14 @@ abstract class ZenodoTestCase extends PKPTestCase
     /**
      * Add a galley. The content of a PDF is not checked beyond its first bytes, so a short one will do.
      */
-    protected function addGalley(Submission $submission, string $content, string $extension = 'pdf', int $fileStage = SubmissionFile::SUBMISSION_FILE_PROOF, string $label = 'PDF'): int
+    /** @param string|\SplFileInfo $content The content, or a file to copy it from */
+    protected function addGalley(Submission $submission, string|\SplFileInfo $content, string $extension = 'pdf', int $fileStage = SubmissionFile::SUBMISSION_FILE_PROOF, string $label = 'PDF'): int
     {
         $contextId = (int) $submission->getData('contextId');
         $directory = Repo::submissionFile()->getSubmissionDir($contextId, $submission->getId());
         $this->paths[] = $directory;
         $temporary = tempnam(sys_get_temp_dir(), 'psg');
-        file_put_contents($temporary, $content);
+        $content instanceof \SplFileInfo ? copy($content->getPathname(), $temporary) : file_put_contents($temporary, $content);
         $fileId = app()->get('file')->add($temporary, "{$directory}/" . uniqid() . ".{$extension}");
         unlink($temporary);
 

@@ -25,8 +25,16 @@ class DoiTextCheck
     /** The text of the file could not be read */
     public const UNKNOWN = 'unknown';
 
-    /** Files larger than this are not searched */
-    private const MAX_SIZE = 100_000_000;
+    /** Files larger than this are not searched. A PDF is read piece by piece, the others as a whole. */
+    private const MAX_PDF = 2_000_000_000;
+    private const MAX_TEXT = 20_000_000;
+
+    private const PIECE = 1_000_000;
+    /** Pieces overlap by more than a DOI with line breaks in it is long */
+    private const OVERLAP = 500;
+    /** Compressed parts of a PDF larger than this are images, and too many of them are not opened */
+    private const MAX_PART = 5_000_000;
+    private const MAX_PARTS = 2000;
 
     /** Whether a converter gave the text of the last PDF */
     private bool $converted = false;
@@ -55,15 +63,27 @@ class DoiTextCheck
 
     private function checkFile(LocalFile $file, string $extension, string $doi): string
     {
-        if ($file->size > self::MAX_SIZE) {
+        $isPdf = $extension === 'pdf';
+        if ($file->size > ($isPdf ? self::MAX_PDF : self::MAX_TEXT)) {
             return self::UNKNOWN;
         }
-        $stream = FileCollector::open($file);
-        $content = stream_get_contents($stream);
-        fclose($stream);
+        $isOther = false;
+        foreach ($isPdf ? $this->pdfTexts($file) : $this->plainText($file) as $text) {
+            $result = $this->search($text, $doi);
+            if ($result === self::FOUND) {
+                return $result;
+            }
+            $isOther = $isOther || $result === self::OTHER;
+        }
+        if ($isOther) {
+            return self::OTHER;
+        }
+        // Without a converter, a PDF that does not show the DOI proves nothing: its text may be encoded
+        return $isPdf && !$this->converted ? self::UNKNOWN : self::NOT_FOUND;
+    }
 
-        $isPdf = $extension === 'pdf';
-        $text = $isPdf ? $this->pdfText($file, $content) : html_entity_decode($content, ENT_QUOTES | ENT_HTML5);
+    private function search(string $text, string $doi): string
+    {
         // Line breaks inside a DOI are common in typeset text
         $compact = preg_replace('/\s+/', '', $text);
         $pattern = '#' . preg_quote($doi, '#') . '(?!\d)#i';
@@ -71,31 +91,101 @@ class DoiTextCheck
             return self::FOUND;
         }
         $expected = DoiIdentifier::prefix($doi);
-        if (preg_match('#' . preg_quote($expected, '#') . '/zenodo\.\d+#i', $compact)) {
-            return self::OTHER;
-        }
-        // Without a converter, a PDF that does not show the DOI proves nothing: its text may be encoded
-        return $isPdf && !$this->converted ? self::UNKNOWN : self::NOT_FOUND;
+        return preg_match('#' . preg_quote($expected, '#') . '/zenodo\.\d+#i', $compact) ? self::OTHER : self::NOT_FOUND;
+    }
+
+    /** @return iterable<string> */
+    private function plainText(LocalFile $file): iterable
+    {
+        $stream = FileCollector::open($file);
+        $content = stream_get_contents($stream);
+        fclose($stream);
+        yield html_entity_decode($content, ENT_QUOTES | ENT_HTML5);
     }
 
     /**
      * The text by the converter that OJS uses for its search index, when one is configured, together
      * with the links and uncompressed strings in the file itself.
+     *
+     * @return iterable<string>
      */
-    private function pdfText(LocalFile $file, string $content): string
+    private function pdfTexts(LocalFile $file): iterable
     {
-        $text = $this->converterText($file);
-        $text .= $content;
-        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $content, $matches)) {
-            foreach (array_slice($matches[1], 0, 2000) as $stream) {
-                // Link targets are often in compressed object streams
-                $inflated = @gzuncompress($stream, 5_000_000);
-                if ($inflated !== false && str_contains($inflated, 'doi')) {
-                    $text .= $inflated;
-                }
+        yield $this->converterText($file);
+        foreach ([$this->pieces(...), $this->compressedParts(...)] as $read) {
+            // Opened anew, because not every storage can go back to the start of a file
+            $stream = FileCollector::open($file);
+            try {
+                yield from $read($stream);
+            } finally {
+                fclose($stream);
             }
         }
-        return $text;
+    }
+
+    /**
+     * @param resource $stream
+     *
+     * @return iterable<string>
+     */
+    private function pieces($stream): iterable
+    {
+        $end = '';
+        while (($piece = (string) stream_get_contents($stream, self::PIECE)) !== '') {
+            // A number that the piece cuts off could look like a shorter DOI: read on to where it ends
+            while (ctype_digit(substr($piece, -1)) && ($next = (string) fread($stream, 1)) !== '') {
+                $piece .= $next;
+            }
+            yield $end . $piece;
+            $end = substr($piece, -self::OVERLAP);
+        }
+    }
+
+    /**
+     * Link targets are often in compressed object streams.
+     *
+     * @param resource $stream
+     *
+     * @return iterable<string>
+     */
+    private function compressedParts($stream): iterable
+    {
+        $buffer = '';
+        $isInside = $isTooLarge = false;
+        $count = 0;
+        while ($count < self::MAX_PARTS && ($piece = (string) stream_get_contents($stream, self::PIECE)) !== '') {
+            $buffer .= $piece;
+            while ($count < self::MAX_PARTS) {
+                if (!$isInside) {
+                    if (!preg_match('/stream\r?\n/', $buffer, $match, PREG_OFFSET_CAPTURE)) {
+                        $buffer = substr($buffer, -strlen("stream\r"));
+                        break;
+                    }
+                    $buffer = substr($buffer, $match[0][1] + strlen($match[0][0]));
+                    $isInside = true;
+                    $isTooLarge = false;
+                }
+                $end = strpos($buffer, 'endstream');
+                if ($end === false) {
+                    if (strlen($buffer) > self::MAX_PART) {
+                        $isTooLarge = true;
+                        $buffer = substr($buffer, -strlen('endstrea'));
+                    }
+                    break;
+                }
+                if (!$isTooLarge) {
+                    $count++;
+                    $inflated = @gzuncompress(rtrim(substr($buffer, 0, $end), "\r\n"), self::MAX_PART);
+                    // A last byte of the data that looks like a line end was cut off too
+                    $inflated = $inflated === false ? @gzuncompress(substr($buffer, 0, $end), self::MAX_PART) : $inflated;
+                    if ($inflated !== false && str_contains($inflated, 'doi')) {
+                        yield $inflated;
+                    }
+                }
+                $buffer = substr($buffer, $end + strlen('endstream'));
+                $isInside = false;
+            }
+        }
     }
 
     /**
