@@ -181,7 +181,7 @@ class MetadataSummary
         $affiliations = $entry['affiliations'] ?? [];
         $about = array_filter([
             $orcid ? "ORCID {$orcid}" : null,
-            ...array_map(fn (array $affiliation) => $affiliation['name'] ?? $affiliation['id'] ?? null, $affiliations),
+            ...array_map($this->institution(...), $affiliations),
             $entry['role']['id'] ?? null,
         ]);
         return [
@@ -190,13 +190,28 @@ class MetadataSummary
         ];
     }
 
+    /** Show the identifier as well as the name so a ROR downgrade is visible in the preview. */
+    private function institution(array $entry): string
+    {
+        $name = (string) ($entry['name'] ?? '');
+        $id = (string) ($entry['id'] ?? '');
+        if ($id === '') {
+            return $name;
+        }
+        if ($name === '' || $name === $id) {
+            return $id;
+        }
+        $label = preg_match('/^0[0-9abcdefghjkmnpqrstvwxyz]{6}[0-9]{2}$/iD', $id) ? 'ROR' : 'ID';
+        return "{$name} ({$label}: {$id})";
+    }
+
     private function funding(array $entry): array
     {
         $funder = $entry['funder'] ?? [];
         $award = (string) ($entry['award']['number'] ?? $this->name($entry['award']['title'] ?? ''));
         return [
             ($funder['id'] ?? $funder['name'] ?? '') . '|' . $award,
-            trim(($funder['name'] ?? $funder['id'] ?? '') . ($award !== '' ? ", {$award}" : ''), ', '),
+            trim($this->institution($funder) . ($award !== '' ? ", {$award}" : ''), ', '),
         ];
     }
 

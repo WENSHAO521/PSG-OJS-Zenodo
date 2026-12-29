@@ -144,6 +144,23 @@ class PreviewTest extends ZenodoTestCase
         $this->assertSame(['Another text.'], $this->changes($record)['description']['next']);
     }
 
+    public function testRorOnlyChangesAreVisibleInPreview(): void
+    {
+        $next = ['metadata' => [
+            'creators' => [['person_or_org' => ['family_name' => 'Lee'], 'affiliations' => [['name' => 'Institute', 'id' => '01x7hvy53']]]],
+            'funding' => [['funder' => ['name' => 'Institute', 'id' => '01x7hvy53']]],
+        ]];
+        $remote = $next;
+        unset($remote['metadata']['creators'][0]['affiliations'][0]['id'], $remote['metadata']['funding'][0]['funder']['id']);
+        $fields = array_column(app(MetadataSummary::class)->compare($next, $remote), null, 'name');
+        foreach (['creators', 'funding'] as $field) {
+            $this->assertTrue($fields[$field]['isChanged']);
+            $this->assertStringContainsString('ROR: 01x7hvy53', $fields[$field]['next'][0]);
+            $this->assertStringNotContainsString('ROR:', $fields[$field]['now'][0]);
+            $this->assertNotSame($fields[$field]['now'], $fields[$field]['next']);
+        }
+    }
+
     public function testARecordThatIsGoneIsNotCompared(): void
     {
         [, $record] = $this->depositedArticle();

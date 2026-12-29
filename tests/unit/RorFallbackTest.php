@@ -43,10 +43,10 @@ class RorFallbackTest extends TestCase
     public function testOnlyRejectedRorIsReplacedWithItsExistingName(): void
     {
         $record = $this->record();
+        $record['metadata']['funding'][0]['funder']['id'] = '03yrm5c26';
         $expected = $record;
         unset($expected['metadata']['creators'][0]['affiliations'][0]['id']);
         unset($expected['metadata']['contributors'][0]['affiliations'][0]['id']);
-        unset($expected['metadata']['funding'][0]['funder']['id']);
         $error = new ApiException(ErrorKind::Invalid, 'Zenodo answered 400: Invalid value 01x7hvy53.', 400);
         $this->assertSame(['01x7hvy53'], RorFallback::apply($record, $error));
         $this->assertSame($expected, $record);
@@ -63,6 +63,40 @@ class RorFallbackTest extends TestCase
         $this->assertSame(['03yrm5c26'], RorFallback::apply($record, $error));
         $this->assertSame(['name' => 'Other institution'], $record['metadata']['creators'][0]['affiliations'][1]);
         $this->assertSame('01x7hvy53', $record['metadata']['creators'][0]['affiliations'][0]['id']);
+    }
+
+    public function testPreciseFieldErrorPreservesSameIdElsewhere(): void
+    {
+        $record = $this->record();
+        $error = new ApiException(ErrorKind::Invalid, 'Zenodo answered 400: Invalid value 01x7hvy53.', 400, [[
+            'field' => 'metadata.creators.0.affiliations.0.id',
+            'messages' => ['Invalid value 01x7hvy53.'],
+        ]]);
+        $this->assertSame(['01x7hvy53'], RorFallback::apply($record, $error));
+        $expected = $this->record();
+        unset($expected['metadata']['creators'][0]['affiliations'][0]['id']);
+        $this->assertSame($expected, $record);
+    }
+
+    public function testPreciseFundingErrorPreservesAffiliations(): void
+    {
+        $record = $this->record();
+        $error = new ApiException(ErrorKind::Invalid, 'Validation error', 400, [[
+            'field' => 'metadata.funding[0].funder.id',
+            'messages' => ['Invalid value 01x7hvy53.'],
+        ]]);
+        $this->assertSame(['01x7hvy53'], RorFallback::apply($record, $error));
+        $expected = $this->record();
+        unset($expected['metadata']['funding'][0]['funder']['id']);
+        $this->assertSame($expected, $record);
+    }
+
+    public function testUnscopedErrorForTwoVocabulariesDoesNotGuess(): void
+    {
+        $record = $this->record();
+        $error = new ApiException(ErrorKind::Invalid, 'Zenodo answered 400: Invalid value 01x7hvy53.', 400);
+        $this->assertSame([], RorFallback::apply($record, $error));
+        $this->assertSame($this->record(), $record);
     }
 
     public function testUnrelatedOrUncertainErrorsDoNotChangeMetadata(): void

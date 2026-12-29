@@ -357,6 +357,30 @@ class HttpTest extends ZenodoTestCase
     // The whole way
     //
 
+    public function testUncertainDraftCancellationNeedsSpecificCurrentConfirmation(): void
+    {
+        $manager = $this->signIn(Role::ROLE_ID_MANAGER);
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $record->fill([
+            'create_marker' => 'urn:psg-ojs:http-test:pub-' . $record->publication_id,
+            'create_attempted_at' => now()->subMinutes(6),
+            'workflow_status' => 'manual_review_required',
+        ])->save();
+        $path = "records/{$record->getKey()}";
+        $state = $this->json($this->call($manager, 'GET', $path));
+        $this->assertNotEmpty($state['uncertainDraftAt']);
+        $this->json($this->call($manager, 'POST', "{$path}/cancel", ['confirm' => true]), 409);
+        $this->json($this->call($manager, 'POST', "{$path}/cancel", ['confirm' => true, 'confirmedMissingDraftAt' => 'stale']), 409);
+        $this->assertSame(0, SyncJob::where('record_id', $record->getKey())->count());
+        $this->json($this->call($manager, 'POST', "{$path}/cancel", ['confirm' => true, 'confirmedMissingDraftAt' => $state['uncertainDraftAt']]));
+        $this->work();
+        $state = $this->json($this->call($manager, 'GET', $path));
+        $this->assertSame('cancelled', $state['status'], json_encode($state));
+        $this->assertNull($state['uncertainDraftAt']);
+    }
+
     public function testAnArticleFromReservationToTheReadersPage(): void
     {
         $manager = $this->signIn(Role::ROLE_ID_MANAGER);

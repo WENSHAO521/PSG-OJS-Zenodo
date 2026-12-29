@@ -157,6 +157,7 @@ class JobExecutor
         };
         $this->finish($job, $status, $code, $message);
         $needsPerson = $exception instanceof NeedsReview
+            || $record->hasUncertainCreation()
             || $isCancelled
             || ($exception instanceof ApiException && $exception->outcomeUnknown);
         $this->interrupt($record, $needsPerson ? WorkflowStatus::ManualReview : WorkflowStatus::Failed, $code, $message, $job->operation);

@@ -48,8 +48,11 @@ msgstr "已更新 Zenodo 上的元数据。"
 msgid "plugins.generic.psgZenodo.history.rorFallback"
 msgstr "Zenodo 不接受 ROR {$ids}；改用原机构名称重试。OJS 原始元数据不变。"
 
+msgid "plugins.generic.psgZenodo.history.draftAbsenceConfirmed"
+msgstr "管理员已确认 Zenodo 上传记录中没有草稿，最后一次搜索也未找到；将取消本地尝试。"
+
 msgid "plugins.generic.psgZenodo.history.waitingForDraft"
-msgstr "创建草稿的回应遗失。会先在 Zenodo 找出那份草稿，再做其他动作。"
+msgstr "创建草稿的响应丢失。只重试搜索，不另建草稿。"
 
 msgid "plugins.generic.psgZenodo.history.doiNotYet"
 msgstr "doi.org 目前还查不到这个 DOI。发布后可能需要一段时间。"
@@ -125,6 +128,18 @@ msgstr "文章尚未在 OJS 发表。Zenodo 记录会在 OJS 发表之后才发�
 
 msgid "plugins.generic.psgZenodo.review.articleDeleted"
 msgstr "文章已在 OJS 删除。"
+
+msgid "plugins.generic.psgZenodo.review.draftUncertain"
+msgstr "Zenodo 尚未确认是否创建草稿。请检查账户的上传记录。可重试搜索；至少等待五分钟并确认没有草稿后，才可取消本地尝试。"
+
+msgid "plugins.generic.psgZenodo.review.multipleDrafts"
+msgstr "此次草稿尝试对应多条 Zenodo 记录：{$ids}。请人工核对；未选择任何记录。"
+
+msgid "plugins.generic.psgZenodo.review.draftFoundForCancel"
+msgstr "已找到并关联草稿。请核对记录后重新确认取消。"
+
+msgid "plugins.generic.psgZenodo.review.draftStateChanged"
+msgstr "确认后草稿状态发生变化。请重新加载并核对后再取消。"
 
 msgid "plugins.generic.psgZenodo.review.draftGone"
 msgstr "预留 DOI {$doi} 的草稿已不在 Zenodo，系统没有另外创建记录。如果这个 DOI 还没有使用，请取消预留后重新预留。"
@@ -1202,6 +1217,9 @@ msgstr "这会在 Zenodo Sandbox 发布测试记录。DOI {$doi} 并非真实。
 
 msgid "plugins.generic.psgZenodo.ui.confirm.cancel"
 msgstr "Zenodo 上的草稿会删除，DOI {$doi} 将永久失效。如果 PDF 已标明这个 DOI，必须更改。"
+
+msgid "plugins.generic.psgZenodo.ui.confirm.cancelUncertain"
+msgstr "请在创建尝试后至少等待五分钟，并检查 Zenodo 账户内该文章的上传记录（包括草稿）。只有确认没有草稿时才可继续。插件会再搜索一次后重置本地尝试；若找到草稿，不会自动删除。"
 
 msgid "plugins.generic.psgZenodo.ui.confirm.cancelTest"
 msgstr "Zenodo Sandbox 上的测试草稿会删除。"
