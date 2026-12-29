@@ -59,7 +59,12 @@ class Reconciler
                     if (!$this->settings->mayRunJob($record->context_id, $record->environment)) {
                         return false;
                     }
-                    $article = Article::of($record);
+                    try {
+                        $article = Article::of($record);
+                    } catch (NeedsReview) {
+                        // The local article is no longer available; continue with the next record.
+                        return false;
+                    }
                     $filesChanged = $this->files->check($record, $article);
                     if ($record->isPrimary() && $article->publication->getDoi() && !DoiIdentifier::same($article->publication->getDoi(), $record->doi)) {
                         // The guard prevents this; a direct database change would show up here
@@ -71,8 +76,8 @@ class Reconciler
                     $this->autopilot->needsUpdate($record, $this->routing->mode($article->submission, $article->publication, $record->context_id));
                     return true;
                 });
-            } catch (RetryLater | NeedsReview) {
-                // Another worker has the record or the local article is no longer available.
+            } catch (RetryLater) {
+                // Another worker has the record.
                 continue;
             }
         }
