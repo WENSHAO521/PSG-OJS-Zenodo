@@ -21,8 +21,9 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 #[CoversNothing]
 class RorRecoveryTest extends ZenodoTestCase
 {
-    private const ROR = '01x7hvy53';
-    private const NAME = 'Panorama Scholarly Group Limited';
+    // The OJS fixture already imports real RORs; use an isolated synthetic identity here.
+    private const ROR = '0zzzzzz02';
+    private const NAME = 'Test Research Institute';
 
     private function articleWithRor(): Submission
     {
@@ -33,7 +34,7 @@ class RorRecoveryTest extends ZenodoTestCase
             'ror' => 'https://ror.org/' . self::ROR,
             'displayLocale' => 'en',
             'isActive' => true,
-            'searchPhrase' => 'panorama',
+            'searchPhrase' => 'test research institute',
             'name' => ['en' => self::NAME],
         ]));
         Repo::affiliation()->add(Repo::affiliation()->newDataObject([
