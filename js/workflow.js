@@ -81,6 +81,8 @@
 							{{ t('route.' + state.decision.route) }}
 							<span class="psgZenodo__muted">{{ state.decision.source ? t('scope.' + state.decision.source) : t('scope.default') }}</span>
 						</dd>
+						<dt>{{ t('ui.submissionDatePolicy') }}</dt>
+						<dd>{{ state.initialSubmissionDate || '–' }}</dd>
 						<dt>{{ t('ui.doi') }}</dt>
 						<dd>
 							<psg-doi v-if="record?.doi || state.decision.doi" :doi="record?.doi || state.decision.doi" :is-registered="isRegistered || !record" :is-test="state.environment === 'sandbox' && !!record"></psg-doi>

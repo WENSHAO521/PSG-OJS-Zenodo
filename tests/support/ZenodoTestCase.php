@@ -219,7 +219,7 @@ abstract class ZenodoTestCase extends PKPTestCase
     /**
      * An article in the copyediting stage, with one author and no file.
      */
-    protected function createArticle(?Journal $journal = null, ?int $sectionId = null, array $data = []): Submission
+    protected function createArticle(?Journal $journal = null, ?int $sectionId = null, array $data = [], string $dateSubmitted = '2026-01-10 10:00:00'): Submission
     {
         $journal ??= $this->journal;
         $submission = Repo::submission()->newDataObject([
@@ -228,7 +228,7 @@ abstract class ZenodoTestCase extends PKPTestCase
             'status' => Submission::STATUS_QUEUED,
             'stageId' => WORKFLOW_STAGE_ID_EDITING,
             'submissionProgress' => '',
-            'dateSubmitted' => '2026-01-10 10:00:00',
+            'dateSubmitted' => $dateSubmitted,
         ]);
         $publication = Repo::publication()->newDataObject($data + [
             'sectionId' => $sectionId ?? $this->sectionId,

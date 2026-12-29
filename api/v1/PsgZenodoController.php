@@ -25,6 +25,7 @@ use APP\plugins\generic\psgZenodo\classes\doi\DoiResolver;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyRepository;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
+use APP\plugins\generic\psgZenodo\classes\doi\SubmissionDatePolicy;
 use APP\plugins\generic\psgZenodo\classes\history\CsvFile;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryCenter;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryPlan;
@@ -457,6 +458,8 @@ class PsgZenodoController extends PKPBaseController
             'route' => $policy?->doi_route->value ?? 'inherit',
             'mode' => $policy?->automation_mode->value ?? 'inherit',
             'communities' => $policy?->options['communities'] ?? [],
+            'effectiveFrom' => $policy?->options['effectiveFrom'] ?? '',
+            'priorRoute' => $policy?->options['priorRoute'] ?? 'crossref',
         ];
         $effective = function (?int $sectionId) use ($routing) {
             [$route, $source] = $routing->sectionRoute($sectionId, $this->contextId());
@@ -499,7 +502,7 @@ class PsgZenodoController extends PKPBaseController
     }
 
     /**
-     * @return array{scope: PolicyScope, scopeId: int, route: DoiRoute, mode: AutomationMode, communities: string[], reason: string}
+     * @return array{scope: PolicyScope, scopeId: int, route: DoiRoute, mode: AutomationMode, communities: string[], effectiveFrom: string, priorRoute: DoiRoute, reason: string}
      */
     private function readPolicy(mixed $scope, mixed $scopeId, array $input): array
     {
@@ -526,23 +529,38 @@ class PsgZenodoController extends PKPBaseController
                 $this->refuse('noCommunity', params: ['community' => $this->communityName($community)]);
             }
         }
+        // Older callers that omit the new fields must not erase an existing transition.
+        $previous = app(PolicyRepository::class)->find($scope, $scopeId);
+        $effectiveFrom = array_key_exists('effectiveFrom', $input)
+            ? $input['effectiveFrom'] : ($previous?->options['effectiveFrom'] ?? '');
+        $prior = array_key_exists('priorRoute', $input)
+            ? $input['priorRoute'] : ($previous?->options['priorRoute'] ?? 'crossref');
+        $priorRoute = is_string($prior) ? DoiRoute::tryFrom($prior) : null;
+        if (!is_string($effectiveFrom) || ($effectiveFrom !== '' && !SubmissionDatePolicy::validDate($effectiveFrom)) || !$priorRoute
+            || ($scope === PolicyScope::Article && $effectiveFrom !== '')) {
+            $this->refuse('invalidPolicyDate');
+        }
         if ($scope === PolicyScope::Article) {
             $this->assertChannelIsFree($scopeId, $route);
         }
-        return compact('scope', 'scopeId', 'route', 'mode', 'communities', 'reason');
+        return compact('scope', 'scopeId', 'route', 'mode', 'communities', 'effectiveFrom', 'priorRoute', 'reason');
     }
 
     private function storePolicy(array $policy): void
     {
-        ['scope' => $scope, 'scopeId' => $scopeId, 'route' => $route, 'mode' => $mode, 'communities' => $communities, 'reason' => $reason] = $policy;
+        ['scope' => $scope, 'scopeId' => $scopeId, 'route' => $route, 'mode' => $mode, 'communities' => $communities, 'effectiveFrom' => $effectiveFrom, 'priorRoute' => $priorRoute, 'reason' => $reason] = $policy;
         $contextId = $scope === PolicyScope::Group ? 0 : $this->contextId();
+        $options = $communities ? ['communities' => $communities] : [];
+        if ($effectiveFrom !== '') {
+            $options += ['effectiveFrom' => $effectiveFrom, 'priorRoute' => $priorRoute->value];
+        }
         app(PolicyRepository::class)->save(
             $scope,
             $scopeId,
             $contextId,
             $route,
             $mode,
-            $communities ? ['communities' => $communities] : [],
+            $options,
             $this->user()->getId(),
             $reason ?: null
         );
@@ -550,6 +568,8 @@ class PsgZenodoController extends PKPBaseController
             'route' => $route->value,
             'mode' => $mode->value,
             'communities' => $communities,
+            'effectiveFrom' => $effectiveFrom,
+            'priorRoute' => $effectiveFrom !== '' ? $priorRoute->value : null,
             'reason' => $reason,
         ], $contextId);
     }
@@ -735,6 +755,7 @@ class PsgZenodoController extends PKPBaseController
         $job = $record ? SyncJob::where('record_id', $record->getKey())->whereNotNull('active_key')->first() : null;
         return [
             'submissionId' => $submission->getId(),
+            'initialSubmissionDate' => SubmissionDatePolicy::submissionDay($submission->getData('dateSubmitted')),
             'active' => $this->settings()->isActive($this->contextId()),
             'environment' => $this->environment()->value,
             'decision' => $decision->toArray(),

@@ -7,6 +7,8 @@
 3. 外掛清單 > PSG Zenodo > 升級，上傳新的安裝檔。資料表會自動逐步升級，既有資料保留。
 4. 看「系統 > 系統診斷」，資料表應顯示正常。
 
+自 1.2.2.0 起可設定首次投稿生效日期。欄目／期刊／集團原有 DOI 設定不會被自動更改，日期留空與升級前一致。需要過渡政策的期刊須自行填寫生效日期與舊路由，並在 Sandbox 驗收；既有 DOI 和資料庫記錄不會被批次修改。無需新增資料表，日期設定沿用現有政策的 options 欄位。
+
 升級中斷時：重新執行 `php lib/pkp/tools/installPluginVersion.php plugins/generic/psgZenodo/version.xml`。已完成的步驟會自動略過。
 
 ## 升級 OJS

@@ -102,6 +102,10 @@
 .psgZenodo__table th[scope="row"] { font-weight: 600; }
 .psgZenodo__table select, .psgZenodo__table input[type="text"] { width: 100%; }
 .psgZenodo__table--form th, .psgZenodo__table--form td { vertical-align: middle; }
+.psgZenodo__date-policy { min-width: 10rem; }
+.psgZenodo__date-policy label { display: block; font-size: 0.8125rem; }
+.psgZenodo__date-policy label + label { margin-top: 0.5rem; }
+.psgZenodo__date-policy input[type="date"], .psgZenodo__date-policy select { display: block; width: 100%; }
 .psgZenodo__date { white-space: nowrap; }
 .psgZenodo__title { font-weight: 600; }
 .psgZenodo__meta { color: var(--muted); display: block; font-size: 0.8125rem; }

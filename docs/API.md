@@ -29,3 +29,8 @@
 
 `/<期刊>/api/v1/psgZenodo/...` 供本外掛的介面使用，需要登入。變更類請求要帶 `X-Csrf-Token`。路由與權限定義在 `api/v1/PsgZenodoController.php`，不保證跨版本相容。
 任何回應都不含權杖。
+
+
+### DOI 路由生效日期
+
+`GET policies` 的集團、期刊及欄目資料增加 `effectiveFrom`（YYYY-MM-DD；空字串表示不限日期）、`priorRoute`（舊路由，預設 `crossref`）。`PUT policies` 或 `PUT policies/{scope}/{scopeId}` 接受相同欄位，未提供時保留已儲存的轉換設定；明確傳入空字串移除日期。無效日期、未知路由或文章層級的日期轉換會拒絕儲存（400）。批次仍為原子操作。文章詳情增加 `initialSubmissionDate`（YYYY-MM-DD 或 null），實際路由已含首次投稿日期判定。日期按 OJS 儲存的日曆日判定，不使用錄用、出版或付款日期。

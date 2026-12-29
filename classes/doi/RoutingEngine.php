@@ -90,7 +90,7 @@ class RoutingEngine
         $isPublished = (int) $publication->getData('status') === PKPSubmission::STATUS_PUBLISHED;
         return $this->firstRoute($isPublished
             ? $this->publishedLevels($submission)
-            : $this->unpublishedLevels($submission, $publication, $contextId));
+            : $this->unpublishedLevels($submission, $publication, $contextId), $submission);
     }
 
     /**
@@ -149,7 +149,7 @@ class RoutingEngine
         // The article is published by now, but the policies of this moment are the ones that count for it
         $route = $publication->getDoi()
             ? $this->resolve($submission, $publication, app()->get('context')->get($contextId))->route
-            : $this->firstRoute($this->unpublishedLevels($submission, $publication, $contextId))[0];
+            : $this->firstRoute($this->unpublishedLevels($submission, $publication, $contextId), $submission)[0];
         $this->policies->save(PolicyScope::Published, $submission->getId(), $contextId, $route, AutomationMode::Inherit);
     }
 
@@ -160,11 +160,21 @@ class RoutingEngine
      *
      * @return array{DoiRoute, ?PolicyScope}
      */
-    private function firstRoute(iterable $levels): array
+    private function firstRoute(iterable $levels, ?Submission $submission = null): array
     {
         foreach ($levels as $policy) {
-            if ($policy && $policy->doi_route !== DoiRoute::Inherit) {
-                return [$policy->doi_route, PolicyScope::from($policy->scope)];
+            if (!$policy) {
+                continue;
+            }
+            $scope = PolicyScope::from($policy->scope);
+            $route = $policy->doi_route;
+            // Article overrides and the frozen publication policy outrank new dates.
+            // A section-only preview has no submission: show the configured route.
+            if ($submission !== null && in_array($scope, [PolicyScope::Section, PolicyScope::Journal, PolicyScope::Group], true)) {
+                $route = SubmissionDatePolicy::route($route, $policy->options ?? [], $submission->getData('dateSubmitted'));
+            }
+            if ($route !== DoiRoute::Inherit) {
+                return [$route, $scope];
             }
         }
         return [DoiRoute::Crossref, null];

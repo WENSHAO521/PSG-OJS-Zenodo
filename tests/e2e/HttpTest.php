@@ -202,6 +202,34 @@ class HttpTest extends ZenodoTestCase
         $this->assertSame(['route' => 'zenodo', 'source' => 'section'], $saved['effective']);
     }
 
+    public function testDatePolicyRoundTripAndValidation(): void
+    {
+        $manager = $this->signIn(Role::ROLE_ID_MANAGER);
+        $section = ['scope' => 'section', 'scopeId' => $this->sectionId, 'route' => 'zenodo', 'mode' => 'manual', 'communities' => []];
+        $transition = ['effectiveFrom' => '2027-01-01', 'priorRoute' => 'crossref'];
+        $save = fn (array ...$policies) => $this->call($manager, 'PUT', 'policies', ['policies' => $policies]);
+        $get = fn () => $this->json($this->call($manager, 'GET', 'policies'));
+        $saved = fn (array $data) => collect($data['sections'])->firstWhere('id', $this->sectionId);
+        $before = $get();
+        foreach ([
+            ['effectiveFrom' => '2027-02-30'],
+            ['effectiveFrom' => []],
+            ['effectiveFrom' => null],
+            ['priorRoute' => 'unknown'],
+        ] as $invalid) {
+            $this->json($save($invalid + $transition + $section), 400);
+            $this->assertSame($before, $get());
+        }
+        $this->json($save($transition + $section));
+        $this->assertSame('2027-01-01', $saved($get())['effectiveFrom']);
+        $this->assertSame('crossref', $saved($get())['priorRoute']);
+        // Legacy API requests cannot silently remove a date gate.
+        $this->json($save(['mode' => 'assisted'] + $section));
+        $this->assertSame('2027-01-01', $saved($get())['effectiveFrom']);
+        $this->json($save(['effectiveFrom' => ''] + $section));
+        $this->assertSame('', $saved($get())['effectiveFrom']);
+    }
+
     public function testAuditorsSeeEverythingAndChangeNothing(): void
     {
         $group = UserGroup::withContextIds([$this->journal->getId()])->withRoleIds([Role::ROLE_ID_ASSISTANT])->first();
