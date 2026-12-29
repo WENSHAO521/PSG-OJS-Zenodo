@@ -61,6 +61,12 @@ const parts = {
 			seen.push(text(tab));
 			const content = text(d.querySelector('.psgZenodo'));
 			assert.equal(isUntranslated(content), null, `${text(tab)}: ${content}`);
+			for (const date of d.querySelectorAll('.psgZenodo__date-text')) {
+				assert.equal(date.placeholder, 'YYYY-MM-DD', 'The date format stays the same in every language');
+				assert.ok(date.getAttribute('aria-label'));
+				const picker = date.closest('.psgZenodo__date-control').querySelector('input[type="date"]');
+				assert.ok(picker.getAttribute('aria-label') && !isUntranslated(picker.getAttribute('aria-label')));
+			}
 			for (const input of d.querySelectorAll('.psgZenodo__page input, .psgZenodo__page select, .psgZenodo__page textarea')) {
 				assert.ok(input.closest('label') || input.getAttribute('aria-label') || d.querySelector(`label[for="${input.id}"]`), `${text(tab)}: a field without a label: ${input.outerHTML.slice(0, 200)}`);
 			}
@@ -91,10 +97,19 @@ const parts = {
 		await page.press('Save all');
 		await page.until(() => /Zenodo\s+Section/.test(page.text(row())) && /Crossref\s+Journal/.test(page.text(other())));
 		assert.ok(!page.text().includes('not saved yet'));
-		const dateInput = () => row().querySelector('input[type="date"]');
+		const dateInput = () => row().querySelector('.psgZenodo__date-text');
+		const datePicker = () => row().querySelector('input[type="date"]');
+		assert.equal(dateInput().placeholder, 'YYYY-MM-DD');
 		assert.ok(dateInput().closest('label').querySelector('.-screenReader'), 'The repeated date label is visually hidden');
 		assert.match(dateInput().getAttribute('aria-label'), /Effective from/);
-		page.type(dateInput(), '2027-01-01');
+		assert.match(datePicker().getAttribute('aria-label'), /Choose effective date/);
+		page.type(dateInput(), '2027-02-30');
+		await page.until(() => dateInput().getAttribute('aria-invalid') === 'true' && page.find('button', 'Save all').disabled);
+		page.type(dateInput(), '2027-01-02');
+		await page.until(() => datePicker().value === '2027-01-02' && dateInput().getAttribute('aria-invalid') === 'false');
+		// Selecting the same kind of date in the native calendar updates the ISO text, not the browser locale.
+		page.type(datePicker(), '2027-01-01');
+		await page.until(() => dateInput().value === '2027-01-01');
 		await page.until(() => row().querySelector('.psgZenodo__date-policy select'));
 		page.choose(row().querySelector('.psgZenodo__date-policy select'), 'crossref');
 		await page.press('Save all');
@@ -103,6 +118,7 @@ const parts = {
 		await page.tab('Settings', 'DOI channels');
 		await page.until(() => row() && dateInput()?.value === '2027-01-01');
 		assert.equal(row().querySelector('.psgZenodo__date-policy select').value, 'crossref');
+		assert.equal(datePicker().value, '2027-01-01');
 		// Restore the original fixture so the remaining publication tests keep their old route.
 		page.type(dateInput(), '');
 		await page.press('Save all');

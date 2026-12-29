@@ -1788,6 +1788,12 @@ msgstr "Initial submission date"
 msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
 msgstr "Effective from (inclusive)"
 
+msgid "plugins.generic.psgZenodo.ui.chooseEffectiveDate"
+msgstr "Choose effective date"
+
+msgid "plugins.generic.psgZenodo.ui.invalidEffectiveDate"
+msgstr "Enter a valid date in YYYY-MM-DD format."
+
 msgid "plugins.generic.psgZenodo.ui.priorRoute"
 msgstr "Route before this date"
 

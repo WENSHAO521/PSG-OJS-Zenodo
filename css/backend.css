@@ -104,18 +104,37 @@
 .psgZenodo__table--form th, .psgZenodo__table--form td { vertical-align: middle; }
 .psgZenodo__date-policy { min-width: 10rem; }
 .psgZenodo__date-policy label { display: block; font-size: 0.8125rem; }
-.psgZenodo__date-policy label + label { margin-top: 0.5rem; }
-.psgZenodo__date-policy input[type="date"], .psgZenodo__date-policy select { display: block; width: 100%; }
-/* Style the native calendar affordance without replacing its picker or keyboard behavior.
-   Other engines retain their own calendar indicator. */
-.psgZenodo__date-policy input[type="date"]::-webkit-calendar-picker-indicator {
-	background: center / 1.125rem no-repeat url("../images/calendar.svg");
-	border-radius: 4px; cursor: pointer; height: 1.125rem; padding: 0.125rem; width: 1.125rem;
+.psgZenodo__date-policy > label { margin-top: 0.5rem; }
+.psgZenodo__date-policy select { display: block; width: 100%; }
+.psgZenodo__date-control { position: relative; }
+.psgZenodo .psgZenodo__date-control > label > input.psgZenodo__date-text {
+	width: 100%; box-sizing: border-box; padding-inline-end: 2.5rem; font-variant-numeric: tabular-nums;
 }
-.psgZenodo__date-policy input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator:hover { background-color: #eaf2f6; }
-.psgZenodo__date-policy input[type="date"]:disabled::-webkit-calendar-picker-indicator { cursor: default; opacity: 0.5; }
+.psgZenodo .psgZenodo__date-control > label > input.psgZenodo__date-text[aria-invalid="true"] { border-color: var(--bad); }
+.psgZenodo__date-error { display: block; color: var(--bad); font-size: 0.75rem; margin-top: 0.25rem; }
+/* A real native input supplies the picker, but the user's visible date is always the ISO text.
+   The original neutral icon remains visible regardless of the browser's date locale. */
+.psgZenodo__date-picker {
+	position: absolute; inset-block: 1px; inset-inline-end: 1px; width: 2.375rem;
+	border-radius: 5px; background: center / 1.125rem no-repeat url("../images/calendar.svg");
+}
+.psgZenodo__date-picker:hover { background-color: #eaf2f6; }
+.psgZenodo__date-picker:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.psgZenodo .psgZenodo__date-control .psgZenodo__date-picker > input[type="date"] {
+	position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; box-sizing: border-box;
+	padding: 0; margin: 0; opacity: 0; cursor: pointer;
+}
+.psgZenodo__date-picker > input[type="date"]::-webkit-calendar-picker-indicator {
+	position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer;
+}
+.psgZenodo__date-picker:has(input:disabled) { opacity: 0.5; background-color: transparent; }
+.psgZenodo__date-picker > input:disabled { cursor: default; }
 @media (forced-colors: active) {
-	.psgZenodo__date-policy input[type="date"]::-webkit-calendar-picker-indicator { background: revert; }
+	.psgZenodo__date-picker { background: none; border: 1px solid ButtonText; }
+	.psgZenodo__date-picker::before {
+		content: ""; position: absolute; inset: 0; background-color: ButtonText; forced-color-adjust: none;
+		mask: center / 1.125rem no-repeat url("../images/calendar.svg"); pointer-events: none;
+	}
 }
 .psgZenodo__date { white-space: nowrap; }
 .psgZenodo__title { font-weight: 600; }

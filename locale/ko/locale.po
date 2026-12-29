@@ -1788,6 +1788,12 @@ msgstr "최초 투고일"
 msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
 msgstr "적용 시작일(당일 포함)"
 
+msgid "plugins.generic.psgZenodo.ui.chooseEffectiveDate"
+msgstr "적용 시작일 선택"
+
+msgid "plugins.generic.psgZenodo.ui.invalidEffectiveDate"
+msgstr "YYYY-MM-DD 형식의 올바른 날짜를 입력하세요."
+
 msgid "plugins.generic.psgZenodo.ui.priorRoute"
 msgstr "이 날짜 이전 DOI 경로"
 

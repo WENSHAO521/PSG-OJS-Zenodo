@@ -1788,6 +1788,12 @@ msgstr "首次投稿日期"
 msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
 msgstr "生效日期（含当日）"
 
+msgid "plugins.generic.psgZenodo.ui.chooseEffectiveDate"
+msgstr "选择生效日期"
+
+msgid "plugins.generic.psgZenodo.ui.invalidEffectiveDate"
+msgstr "请输入有效的 YYYY-MM-DD 日期。"
+
 msgid "plugins.generic.psgZenodo.ui.priorRoute"
 msgstr "此日期之前的 DOI 路由"
 
