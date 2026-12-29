@@ -45,6 +45,9 @@ msgstr "Zenodo has no community with this name."
 msgid "plugins.generic.psgZenodo.history.metadataUpdated"
 msgstr "The metadata on Zenodo was updated."
 
+msgid "plugins.generic.psgZenodo.history.rorFallback"
+msgstr "Zenodo refused ROR {$ids}; retrying with the institution name. Original OJS metadata is unchanged."
+
 msgid "plugins.generic.psgZenodo.history.waitingForDraft"
 msgstr "The answer to creating the draft was lost. Looking for it on Zenodo before anything else is done."
 

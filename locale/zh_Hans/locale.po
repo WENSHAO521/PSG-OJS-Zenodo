@@ -45,6 +45,9 @@ msgstr "Zenodo 没有这个名称的社群。"
 msgid "plugins.generic.psgZenodo.history.metadataUpdated"
 msgstr "已更新 Zenodo 上的元数据。"
 
+msgid "plugins.generic.psgZenodo.history.rorFallback"
+msgstr "Zenodo 不接受 ROR {$ids}；改用原机构名称重试。OJS 原始元数据不变。"
+
 msgid "plugins.generic.psgZenodo.history.waitingForDraft"
 msgstr "创建草稿的回应遗失。会先在 Zenodo 找出那份草稿，再做其他动作。"
 

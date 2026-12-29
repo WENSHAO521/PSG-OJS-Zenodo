@@ -87,6 +87,11 @@ class Synchronizer
             message: "{$method} {$path}",
             httpStatus: $status
         ));
+        $client->observeRorFallback(fn (array $ids) => $this->records->history(
+            $record,
+            'rorFallback',
+            message: __('plugins.generic.psgZenodo.history.rorFallback', ['ids' => implode(', ', $ids)])
+        ));
         if ($operation === Operation::Cancel) {
             $this->cancel($record, $client);
             return;
@@ -473,11 +478,21 @@ class Synchronizer
         }
 
         $marker = "urn:psg-ojs:{$this->settings->installationId()}:pub-{$record->publication_id}";
-        $record->fill(['create_marker' => $marker, 'create_attempted_at' => now()])->save();
         $body = $this->bodies->build($record, $article);
         $body['metadata']['identifiers'] = [['scheme' => 'urn', 'identifier' => $marker]];
         $pids = $this->pids($record, null);
-        return $this->adoptDraft($record, RemoteState::draft($client->createDraft($body + ['pids' => $pids])));
+        $record->fill(['create_marker' => $marker, 'create_attempted_at' => now()])->save();
+        try {
+            $created = $client->createDraft($body + ['pids' => $pids]);
+        } catch (ApiException $exception) {
+            // A definite validation refusal did not create a draft. Keep the marker for an uncertain
+            // outcome (including losing the answer to a ROR fallback request).
+            if ($exception->kind === ErrorKind::Invalid && in_array($exception->status, [400, 422], true) && !$exception->outcomeUnknown) {
+                $record->fill(['create_attempted_at' => null])->save();
+            }
+            throw $exception;
+        }
+        return $this->adoptDraft($record, RemoteState::draft($created));
     }
 
     private function adoptDraft(DepositRecord $record, RemoteState $remote): RemoteState

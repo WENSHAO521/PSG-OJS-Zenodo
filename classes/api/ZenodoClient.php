@@ -36,6 +36,9 @@ class ZenodoClient
     /** @var ?Closure(string $method, string $path, ?int $status): void */
     private ?Closure $observer = null;
 
+    /** @var ?Closure(string[] $ids): void */
+    private ?Closure $rorFallbackObserver = null;
+
     public function __construct(
         private readonly ClientInterface $http,
         public readonly Environment $environment,
@@ -53,6 +56,12 @@ class ZenodoClient
         $this->observer = $observer ? $observer(...) : null;
     }
 
+    /** @param ?callable(string[] $ids): void $observer */
+    public function observeRorFallback(?callable $observer): void
+    {
+        $this->rorFallbackObserver = $observer ? $observer(...) : null;
+    }
+
     //
     // Drafts
     //
@@ -62,7 +71,7 @@ class ZenodoClient
      */
     public function createDraft(array $record): array
     {
-        return $this->json('POST', 'records', $record);
+        return $this->writeMetadata('POST', 'records', $record);
     }
 
     public function getDraft(string $id): array
@@ -72,7 +81,29 @@ class ZenodoClient
 
     public function updateDraft(string $id, array $record): array
     {
-        return $this->json('PUT', $this->recordPath($id, '/draft'), $record);
+        return $this->writeMetadata('PUT', $this->recordPath($id, '/draft'), $record);
+    }
+
+    /**
+     * Zenodo may reject a ROR absent from its own vocabulary. Retry only after a definite 400,
+     * with the named institution in the original request. Bound the number of writes even when
+     * Zenodo reports unknown IDs one at a time.
+     */
+    private function writeMetadata(string $method, string $path, array $record): array
+    {
+        $remaining = 5;
+        while (true) {
+            try {
+                return $this->json($method, $path, $record);
+            } catch (ApiException $exception) {
+                if ($remaining-- <= 0 || !($ids = RorFallback::apply($record, $exception))) {
+                    throw $exception;
+                }
+                if ($this->rorFallbackObserver) {
+                    ($this->rorFallbackObserver)($ids);
+                }
+            }
+        }
     }
 
     /**

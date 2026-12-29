@@ -374,7 +374,7 @@ class MetadataMapper
     {
         $funding = [];
         foreach ($this->compat->funding($submission) as $funder) {
-            $field = $funder['ror'] ? ['id' => $this->rorId($funder['ror'])] : ['name' => $funder['name']];
+            $field = ($funder['ror'] ? ['id' => $this->rorId($funder['ror'])] : []) + ['name' => $funder['name']];
             if (!$funder['awards']) {
                 $funding[] = ['funder' => $field];
             }
