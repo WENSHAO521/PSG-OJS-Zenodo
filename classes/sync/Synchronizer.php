@@ -49,6 +49,8 @@ class Synchronizer
 {
     /** How long to wait for Zenodo's search to show a draft whose creation got no answer */
     private const SEARCH_DELAY = 90;
+    /** After five minutes of search-only recovery, ask a manager rather than risk another create. */
+    private const SEARCH_LIMIT = 300;
 
     /** The states before publication, in order */
     private const PROGRESS = [
@@ -93,7 +95,12 @@ class Synchronizer
             message: __('plugins.generic.psgZenodo.history.rorFallback', ['ids' => implode(', ', $ids)])
         ));
         if ($operation === Operation::Cancel) {
-            $this->cancel($record, $client);
+            $this->cancel($record, $client, is_string($payload['confirmedMissingDraftAt'] ?? null) ? $payload['confirmedMissingDraftAt'] : null);
+            return;
+        }
+        // A job queued before an operator cancelled must not recreate the reservation.
+        // An explicit later action moves the record back to Pending before queueing.
+        if ($record->workflow_status === WorkflowStatus::Cancelled) {
             return;
         }
 
@@ -362,8 +369,24 @@ class Synchronizer
     /**
      * Give up a reservation. The draft is deleted on Zenodo and its DOI is lost for good.
      */
-    private function cancel(DepositRecord $record, ZenodoClient $client): void
+    private function cancel(DepositRecord $record, ZenodoClient $client, ?string $confirmedMissingDraftAt = null): void
     {
+        if ($confirmedMissingDraftAt !== null && !$record->hasUncertainCreation()) {
+            throw new NeedsReview('draftStateChanged');
+        }
+        if ($record->hasUncertainCreation()) {
+            // The ordinary cancellation confirmation cannot clear an unresolved write. If a draft
+            // is discovered, link it but require a fresh explicit cancellation of that known draft.
+            if ($remote = $this->findUncertainDraft($record, $client)) {
+                $this->adoptDraft($record, $remote);
+                throw new NeedsReview('draftFoundForCancel');
+            }
+            if (!$this->creationSearchExpired($record) || $confirmedMissingDraftAt !== $record->create_attempted_at?->toIso8601String()) {
+                throw new NeedsReview('draftUncertain');
+            }
+            $this->records->history($record, 'draftAbsenceConfirmed', message: __('plugins.generic.psgZenodo.history.draftAbsenceConfirmed'));
+        }
+
         if ($record->remoteId()) {
             $remote = RemoteState::observe($client, $record->remoteId());
             if ($remote->isPublished()) {
@@ -460,15 +483,16 @@ class Synchronizer
             $this->lost($record, $remote);
         }
 
-        if ($record->create_attempted_at) {
-            $marker = addcslashes($record->create_marker, '"\\');
-            $found = $client->searchOwnRecords("metadata.identifiers.identifier:\"{$marker}\"");
-            if ($found) {
-                return $this->adoptDraft($record, RemoteState::observe($client, (string) $found[0]['id']));
+        if ($record->hasUncertainCreation()) {
+            if ($remote = $this->findUncertainDraft($record, $client)) {
+                return $this->adoptDraft($record, $remote);
             }
-            if ($record->create_attempted_at->addSeconds(self::SEARCH_DELAY)->isFuture()) {
+            // A negative search can be just an indexing delay, even minutes later. Never
+            // issue a second POST merely because the previous attempt got no answer.
+            if (!$this->creationSearchExpired($record)) {
                 throw new RetryLater(self::SEARCH_DELAY, __('plugins.generic.psgZenodo.history.waitingForDraft'));
             }
+            throw new NeedsReview('draftUncertain');
         }
 
         $previous = $record->isPrimary() ? $this->bodies->previousVersion($record, $article) : null;
@@ -485,14 +509,42 @@ class Synchronizer
         try {
             $created = $client->createDraft($body + ['pids' => $pids]);
         } catch (ApiException $exception) {
-            // A definite validation refusal did not create a draft. Keep the marker for an uncertain
-            // outcome (including losing the answer to a ROR fallback request).
-            if ($exception->kind === ErrorKind::Invalid && in_array($exception->status, [400, 422], true) && !$exception->outcomeUnknown) {
+            // Only known no-write outcomes can clear this marker. A timeout or gateway error
+            // may conceal a successful creation, including on a ROR fallback request.
+            if (!$exception->outcomeUnknown && (
+                in_array($exception->status, [400, 401, 403, 422, 429], true)
+                || ($exception->kind === ErrorKind::Transient && $exception->status === null)
+            )) {
                 $record->fill(['create_attempted_at' => null])->save();
             }
             throw $exception;
         }
         return $this->adoptDraft($record, RemoteState::draft($created));
+    }
+
+    private function creationSearchExpired(DepositRecord $record): bool
+    {
+        return $record->create_attempted_at !== null
+            && !$record->create_attempted_at->copy()->addSeconds(self::SEARCH_LIMIT)->isFuture();
+    }
+
+    /** Search only. Multiple matches and stale search hits must never select an arbitrary draft. */
+    private function findUncertainDraft(DepositRecord $record, ZenodoClient $client): ?RemoteState
+    {
+        if (!$record->create_marker) {
+            throw new NeedsReview('draftUncertain');
+        }
+        $marker = addcslashes($record->create_marker, '"\\');
+        $found = $client->searchOwnRecords("metadata.identifiers.identifier:\"{$marker}\"");
+        $ids = array_values(array_unique(array_map(fn (array $item) => (string) ($item['id'] ?? ''), $found)));
+        if (count($ids) > 1) {
+            throw new NeedsReview('multipleDrafts', ['ids' => $ids]);
+        }
+        if (!$ids || $ids[0] === '') {
+            return null;
+        }
+        $remote = RemoteState::observe($client, $ids[0]);
+        return $remote->isDraft() || $remote->isPublished() ? $remote : null;
     }
 
     private function adoptDraft(DepositRecord $record, RemoteState $remote): RemoteState

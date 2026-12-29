@@ -125,6 +125,12 @@ class DepositRecord extends Model
         return $this->purpose === self::PURPOSE_PRIMARY;
     }
 
+    /** The create request may have completed, but its remote identifier is not known yet. */
+    public function hasUncertainCreation(): bool
+    {
+        return !$this->remoteId() && $this->create_attempted_at !== null;
+    }
+
     public function isPublished(): bool
     {
         return $this->record_status === RecordStatus::Published;

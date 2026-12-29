@@ -65,6 +65,7 @@ class Presenter
             'doiCheck' => $record->doi_check,
             'errorCode' => $record->last_error_code,
             'error' => $record->last_error,
+            'uncertainDraftAt' => $record->hasUncertainCreation() ? $this->date($record->create_attempted_at) : null,
             'reservedAt' => $this->date($record->reserved_at),
             'publishedAt' => $this->date($record->published_at),
             'verifiedAt' => $this->date($record->verified_at),

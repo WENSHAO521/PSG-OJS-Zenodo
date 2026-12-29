@@ -48,8 +48,11 @@ msgstr "The metadata on Zenodo was updated."
 msgid "plugins.generic.psgZenodo.history.rorFallback"
 msgstr "Zenodo refused ROR {$ids}; retrying with the institution name. Original OJS metadata is unchanged."
 
+msgid "plugins.generic.psgZenodo.history.draftAbsenceConfirmed"
+msgstr "The manager confirmed that no draft exists in Zenodo uploads. The final search found none; the local attempt will be cancelled."
+
 msgid "plugins.generic.psgZenodo.history.waitingForDraft"
-msgstr "The answer to creating the draft was lost. Looking for it on Zenodo before anything else is done."
+msgstr "The draft creation response was lost. Only search is retried; no second draft is created."
 
 msgid "plugins.generic.psgZenodo.history.doiNotYet"
 msgstr "doi.org does not know the DOI yet. This can take a while after publication."
@@ -125,6 +128,18 @@ msgstr "The article has not been published in OJS yet. The Zenodo record follows
 
 msgid "plugins.generic.psgZenodo.review.articleDeleted"
 msgstr "The article was deleted in OJS."
+
+msgid "plugins.generic.psgZenodo.review.draftUncertain"
+msgstr "Zenodo has not confirmed whether the draft was created. Check the account uploads. Retry to search again, or cancel only after at least five minutes and confirming no draft exists there."
+
+msgid "plugins.generic.psgZenodo.review.multipleDrafts"
+msgstr "More than one Zenodo record matches this draft attempt: {$ids}. Check them manually; no record was selected."
+
+msgid "plugins.generic.psgZenodo.review.draftFoundForCancel"
+msgstr "A draft was found and linked. Review the record before confirming cancellation again."
+
+msgid "plugins.generic.psgZenodo.review.draftStateChanged"
+msgstr "The draft state changed after your confirmation. Reload and review it before cancelling."
 
 msgid "plugins.generic.psgZenodo.review.draftGone"
 msgstr "The draft with the reserved DOI {$doi} is no longer on Zenodo. No other record was made. If the DOI is not in use yet, cancel the reservation and reserve a new one."
@@ -1202,6 +1217,9 @@ msgstr "This publishes a test record on Zenodo Sandbox. The DOI {$doi} is not re
 
 msgid "plugins.generic.psgZenodo.ui.confirm.cancel"
 msgstr "The draft on Zenodo is deleted and the DOI {$doi} is lost for good. If a PDF already shows this DOI, it has to be changed."
+
+msgid "plugins.generic.psgZenodo.ui.confirm.cancelUncertain"
+msgstr "Wait at least five minutes after the creation attempt. Check the Zenodo account uploads for this article, including drafts. Confirm only if you have verified no draft exists. The plugin searches once more before resetting the local attempt. If a draft is found, it is not deleted automatically."
 
 msgid "plugins.generic.psgZenodo.ui.confirm.cancelTest"
 msgstr "The test draft on Zenodo Sandbox is deleted."

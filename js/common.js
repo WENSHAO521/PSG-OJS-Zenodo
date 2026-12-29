@@ -370,6 +370,10 @@
 		if (action !== 'cancel') {
 			return {};
 		}
+		if (record?.uncertainDraftAt) {
+			return (await confirmAction(t('action.cancel'), t('ui.confirm.cancelUncertain'), t('action.cancel')))
+				? {confirm: true, confirmedMissingDraftAt: record.uncertainDraftAt} : null;
+		}
 		const message = t(record?.environment === 'sandbox' ? 'ui.confirm.cancelTest' : 'ui.confirm.cancel', {doi: record?.doi || ''});
 		return (await confirmAction(t('action.cancel'), message, t('action.cancel'))) ? {confirm: true} : null;
 	}

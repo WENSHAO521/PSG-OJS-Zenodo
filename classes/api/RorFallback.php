@@ -26,53 +26,114 @@ class RorFallback
             return [];
         }
 
-        $messages = [$exception->getMessage()];
+        // Collect each precise error path. A field-specific refusal must not remove the same ROR
+        // from another creator, contributor or the separate funder vocabulary.
+        $scoped = [];
+        $hasField = false;
         foreach ($exception->errors as $error) {
-            // Some versions put the error under a specific metadata field instead of in the top-level message.
-            if (preg_match('/^(?:metadata\.)?(?:(?:creators|contributors)\.(?:\d+\.)?affiliations|funding\.(?:\d+\.)?funder)(?:\.|$)/', $error['field'])) {
-                array_push($messages, ...$error['messages']);
+            $field = preg_replace('/\[(\d+)\]/', '.$1', $error['field']);
+            if ($field !== '' && $field !== 'metadata') {
+                $hasField = true;
             }
-        }
-        $rejected = [];
-        foreach ($messages as $message) {
-            if (preg_match('~^(?:Zenodo answered 400: )?Invalid value (?:https://ror\.org/)?(0[0-9abcdefghjkmnpqrstvwxyz]{6}[0-9]{2})\.?$~i', trim($message), $match)) {
-                $rejected[] = strtolower($match[1]);
+            $scope = self::scope((string) $field);
+            if ($scope === null) {
+                continue;
             }
-        }
-        if (!$rejected) {
-            return [];
+            foreach ($error['messages'] as $message) {
+                if ($id = self::rejectedId($message)) {
+                    $scoped[$id][] = $scope;
+                }
+            }
         }
 
-        $changed = [];
+        // Old Zenodo responses carry only "Invalid value <ROR>." Without an error path,
+        // downgrade only if the ID occurs in one vocabulary; otherwise fail closed.
+        if (!$hasField && ($id = self::rejectedId($exception->getMessage()))) {
+            $scoped[$id] = [[]];
+        }
+        if (!$scoped && !$hasField) {
+            foreach ($exception->errors as $error) {
+                foreach ($error['messages'] as $message) {
+                    if ($id = self::rejectedId($message)) {
+                        $scoped[$id] = [[]];
+                    }
+                }
+            }
+        }
+
+        $locations = [];
         foreach (['creators', 'contributors'] as $field) {
             foreach ($record['metadata'][$field] ?? [] as $index => $person) {
                 foreach ($person['affiliations'] ?? [] as $position => $affiliation) {
-                    if (self::canReplace($affiliation, $rejected)) {
-                        $id = $affiliation['id'];
-                        unset($record['metadata'][$field][$index]['affiliations'][$position]['id']);
-                        $changed[] = $id;
+                    if (is_string($affiliation['id'] ?? null)) {
+                        $locations[strtolower($affiliation['id'])][] = [$field, $index, $position, $affiliation];
                     }
                 }
             }
         }
         foreach ($record['metadata']['funding'] ?? [] as $index => $funding) {
             $funder = $funding['funder'] ?? [];
-            if (self::canReplace($funder, $rejected)) {
-                $id = $funder['id'];
-                unset($record['metadata']['funding'][$index]['funder']['id']);
-                $changed[] = $id;
+            if (is_string($funder['id'] ?? null)) {
+                $locations[strtolower($funder['id'])][] = ['funding', $index, null, $funder];
+            }
+        }
+
+        $changed = [];
+        foreach ($scoped as $id => $scopes) {
+            $entries = $locations[$id] ?? [];
+            if (in_array([], $scopes, true)) {
+                $vocabularies = array_unique(array_map(fn (array $entry) => $entry[0] === 'funding' ? 'funding' : 'affiliations', $entries));
+                if (count($vocabularies) !== 1) {
+                    continue;
+                }
+            }
+            foreach ($entries as [$field, $index, $position, $entry]) {
+                if (!self::hasName($entry) || !self::matches($scopes, $field, $index, $position)) {
+                    continue;
+                }
+                if ($field === 'funding') {
+                    unset($record['metadata']['funding'][$index]['funder']['id']);
+                } else {
+                    unset($record['metadata'][$field][$index]['affiliations'][$position]['id']);
+                }
+                $changed[] = $entry['id'];
             }
         }
 
         return array_values(array_unique($changed));
     }
 
-    private static function canReplace(array $entry, array $rejected): bool
+    /** @return ?array{0: string, 1: ?int, 2: ?int} */
+    private static function scope(string $field): ?array
     {
-        return isset($entry['id'], $entry['name'])
-            && is_string($entry['id'])
-            && is_string($entry['name'])
-            && trim($entry['name']) !== ''
-            && in_array(strtolower($entry['id']), $rejected, true);
+        if (preg_match('/^(?:metadata\.)?(creators|contributors)(?:\.(\d+))?\.affiliations(?:\.(\d+))?(?:\.id)?$/D', $field, $parts, PREG_UNMATCHED_AS_NULL)) {
+            return [$parts[1], isset($parts[2]) ? (int) $parts[2] : null, isset($parts[3]) ? (int) $parts[3] : null];
+        }
+        if (preg_match('/^(?:metadata\.)?(funding)(?:\.(\d+))?\.funder(?:\.id)?$/D', $field, $parts, PREG_UNMATCHED_AS_NULL)) {
+            return [$parts[1], isset($parts[2]) ? (int) $parts[2] : null, null];
+        }
+        return null;
+    }
+
+    private static function rejectedId(string $message): ?string
+    {
+        return preg_match('~^(?:Zenodo answered 400: )?Invalid value (?:https://ror\.org/)?(0[0-9abcdefghjkmnpqrstvwxyz]{6}[0-9]{2})\.?$~i', trim($message), $match)
+            ? strtolower($match[1]) : null;
+    }
+
+    private static function matches(array $scopes, string $field, int $index, ?int $position): bool
+    {
+        foreach ($scopes as $scope) {
+            if (!$scope || ($scope[0] === $field && ($scope[1] === null || $scope[1] === $index)
+                && ($scope[2] === null || $scope[2] === $position))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function hasName(array $entry): bool
+    {
+        return isset($entry['name']) && is_string($entry['name']) && trim($entry['name']) !== '';
     }
 }

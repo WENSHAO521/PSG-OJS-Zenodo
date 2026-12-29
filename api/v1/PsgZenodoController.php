@@ -708,7 +708,15 @@ class PsgZenodoController extends PKPBaseController
         if ($record->workflow_status === WorkflowStatus::Cancelled) {
             app(RecordStore::class)->move($record, WorkflowStatus::Pending);
         }
-        app(SyncQueue::class)->add($operation, $record, $this->user()->getId(), $operation === Operation::Update ? ['replace' => true] : []);
+        $payload = $operation === Operation::Update ? ['replace' => true] : [];
+        if ($operation === Operation::Cancel && ($record->hasUncertainCreation() || $request->has('confirmedMissingDraftAt'))) {
+            $confirmation = $request->input('confirmedMissingDraftAt');
+            if (!$record->hasUncertainCreation() || !is_string($confirmation) || $confirmation !== $record->create_attempted_at?->toIso8601String()) {
+                $this->refuse('confirmNeeded', 409);
+            }
+            $payload['confirmedMissingDraftAt'] = $confirmation;
+        }
+        app(SyncQueue::class)->add($operation, $record, $this->user()->getId(), $payload);
         $this->audit("record.{$action}", 'record', $record->getKey(), ['doi' => $record->doi, 'environment' => $record->environment->value]);
     }
 
