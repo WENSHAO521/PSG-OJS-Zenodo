@@ -954,6 +954,9 @@ msgstr "更正與撤稿"
 msgid "plugins.generic.psgZenodo.ui.page.tasks"
 msgstr "人工任務"
 
+msgid "plugins.generic.psgZenodo.ui.page.dateRouting"
+msgstr "日期路由"
+
 msgid "plugins.generic.psgZenodo.ui.page.routing"
 msgstr "DOI 路由"
 
@@ -1786,13 +1789,22 @@ msgid "plugins.generic.psgZenodo.ui.submissionDatePolicy"
 msgstr "首次投稿日期"
 
 msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
-msgstr "生效日期（含當日）"
+msgstr "生效日期"
+
+msgid "plugins.generic.psgZenodo.ui.dateRuleActive"
+msgstr "已設定日期規則"
+
+msgid "plugins.generic.psgZenodo.ui.chooseEffectiveDate"
+msgstr "選擇生效日期"
+
+msgid "plugins.generic.psgZenodo.ui.invalidEffectiveDate"
+msgstr "請輸入有效的 YYYY-MM-DD 日期。"
 
 msgid "plugins.generic.psgZenodo.ui.priorRoute"
 msgstr "此日期之前的 DOI 路由"
 
 msgid "plugins.generic.psgZenodo.ui.submissionDateExplained"
-msgstr "日期留空表示適用所有稿件。設定日期後，以 OJS 記錄的首次投稿日期判定路由，不以錄用、出版、轉欄或 APC 為準。請確認 OJS 日期所用時區與期刊政策一致。結果欄顯示新政策的配置；預留 DOI 前須核對個別稿件的實際路由。首次投稿日期缺失或無效時，須人工核對 DOI。"
+msgstr "選填。日期留空時，所有稿件均採用已設定渠道；填入日期後，日期之前採用舊渠道，當日及之後採用已設定渠道。以 OJS 首次投稿日期為準，日期不明時須人工核對。"
 
 msgid "plugins.generic.psgZenodo.error.invalidPolicyDate"
 msgstr "請填寫有效的 YYYY-MM-DD 生效日期及舊 DOI 路由。日期轉換僅適用於欄目、期刊或集團層級。"

@@ -517,20 +517,30 @@ class PsgZenodoController extends PKPBaseController
             PolicyScope::Article => $this->submission($scopeId)->getId() === $scopeId && ($reason !== '' ?: $this->refuse('reasonNeeded')),
             default => false,
         };
-        $route = DoiRoute::tryFrom($text($input['route'] ?? 'inherit'));
-        $mode = AutomationMode::tryFrom($text($input['mode'] ?? 'inherit'));
-        if (!$isKnown || !$route || !$mode) {
+        if (!$isKnown || !$scope) {
+            $this->refuse('invalidPolicy');
+        }
+        $previous = app(PolicyRepository::class)->find($scope, $scopeId);
+        // The dedicated date page must not write a stale copy of the DOI channel, mode or communities.
+        $dateOnly = ($input['dateOnly'] ?? false) === true;
+        if ($dateOnly && ($scope === PolicyScope::Article || !array_key_exists('effectiveFrom', $input)
+            || array_key_exists('route', $input) || array_key_exists('mode', $input) || array_key_exists('communities', $input))) {
+            $this->refuse('invalidPolicy');
+        }
+        $route = $dateOnly ? ($previous->doi_route ?? DoiRoute::Inherit) : DoiRoute::tryFrom($text($input['route'] ?? 'inherit'));
+        $mode = $dateOnly ? ($previous->automation_mode ?? AutomationMode::Inherit) : AutomationMode::tryFrom($text($input['mode'] ?? 'inherit'));
+        if (!$route || !$mode) {
             $this->refuse('invalidPolicy');
         }
 
-        $communities = array_values(array_unique(array_filter(array_map($text, (array) ($input['communities'] ?? [])))));
+        $communityInput = $dateOnly ? ($previous?->options['communities'] ?? []) : ($input['communities'] ?? []);
+        $communities = array_values(array_unique(array_filter(array_map($text, (array) $communityInput))));
         foreach ($communities as $community) {
             if (!preg_match('/^[A-Za-z0-9_-]{1,100}$/', $community)) {
                 $this->refuse('noCommunity', params: ['community' => $this->communityName($community)]);
             }
         }
-        // Older callers that omit the new fields must not erase an existing transition.
-        $previous = app(PolicyRepository::class)->find($scope, $scopeId);
+        // Older callers and the ordinary channel page that omit dates must not erase an existing transition.
         // OJS's HTTP middleware converts an explicitly empty string to null. Both clear the date.
         $effectiveFrom = array_key_exists('effectiveFrom', $input)
             ? ($input['effectiveFrom'] ?? '') : ($previous?->options['effectiveFrom'] ?? '');

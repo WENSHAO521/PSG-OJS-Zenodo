@@ -58,8 +58,28 @@ for (let index = 0; index < (await tabs.count()); index++) {
 		}
 		await picture();
 		const bar = page.locator('.psgZenodo__bar');
+		const dateFields = page.locator('.psgZenodo__date-text:enabled');
 		const rows = page.locator('.psgZenodo__table select:enabled');
-		if (await rows.count()) {
+		if (await dateFields.count()) {
+			// The optional date page is separate. Capture a filled date and its previous route in Chrome.
+			const dateField = dateFields.nth(Math.min(2, (await dateFields.count()) - 1));
+			await dateField.fill('2027-01-02');
+			const dateRow = dateField.locator('xpath=ancestor::tr');
+			const native = dateRow.locator('input[type=date]');
+			if (await native.inputValue() !== '2027-01-02' || await dateField.getAttribute('placeholder') !== 'YYYY-MM-DD') {
+				problems.push('ISO text and native date selection are not synchronized');
+			}
+			await native.fill('2027-01-01');
+			if (await dateField.inputValue() !== '2027-01-01') {
+				problems.push('Native date selection did not update the ISO text');
+			}
+			await dateRow.locator('select').selectOption('crossref');
+			if (!(await page.request.get(`${process.env.PSG_E2E_URL}/plugins/generic/psgZenodo/images/calendar.svg`)).ok()) {
+				problems.push('The calendar icon is missing from the installed plugin');
+			}
+			await page.screenshot({path: `${folder}/date-routing.png`, fullPage: true});
+			await bar.locator('button').nth(1).click();
+		} else if (await rows.count()) {
 			// The button for all rows is in view before the end of the table is, and says how much is not saved
 			await rows.nth(0).selectOption('crossref');
 			await rows.nth(2).selectOption('zenodo');
