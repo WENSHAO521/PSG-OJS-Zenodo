@@ -15,6 +15,7 @@ use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\state\DoiProvider;
+use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\sync\Article;
 use APP\plugins\generic\psgZenodo\classes\sync\NeedsReview;
@@ -47,22 +48,36 @@ class AssignmentService
      */
     public function assign(DepositRecord $record, Article $article): void
     {
+        if ($article->publication->getId() !== $record->publication_id) {
+            throw new NeedsReview('articleDeleted');
+        }
         $doi = $record->doi;
         $expected = $record->environment === Environment::Production ? DoiProvider::Zenodo : DoiProvider::ZenodoSandbox;
         if (DoiIdentifier::provider($doi) !== $expected) {
             throw new NeedsReview('unexpectedDoi', ['doi' => (string) $doi]);
         }
 
-        $current = $article->publication->getDoi();
-        if ($current !== null) {
-            if (DoiIdentifier::same($current, $doi)) {
-                return;
-            }
-            throw new NeedsReview('hasOtherDoi', ['doi' => $current, 'reserved' => $doi]);
-        }
-
-        $this->guard->unlocked(function () use ($record, $article, $doi) {
-            DB::transaction(function () use ($record, $article, $doi) {
+        $this->guard->unlocked(function () use ($record, $doi) {
+            DB::transaction(function () use ($record, $doi) {
+                // The article object may predate a long remote reservation. Lock the actual
+                // publication row, and re-read its DOI before the plugin bypasses native guards.
+                $publication = DB::table('publications')
+                    ->where('publication_id', $record->publication_id)->lockForUpdate()->first();
+                if (!$publication) {
+                    throw new NeedsReview('articleDeleted');
+                }
+                $article = Article::of($record);
+                if ($publication->doi_id !== null) {
+                    $current = $this->guard->assignedDoi($record->publication_id);
+                    if ($current && DoiIdentifier::same($current->getData('doi'), $doi)) {
+                        return;
+                    }
+                    throw new NeedsReview('hasOtherDoi', ['doi' => (string) $current?->getData('doi'), 'reserved' => $doi]);
+                }
+                [$route] = app(RoutingEngine::class)->policyRoute($article->submission, $article->publication, $record->context_id);
+                if ($route !== DoiRoute::Zenodo) {
+                    throw new NeedsReview('notRouted');
+                }
                 $existing = Repo::doi()->getCollector()->filterByIdentifier($doi)->getMany()->first();
                 if ($existing && $this->isUsedElsewhere($existing, $article)) {
                     throw new NeedsReview('doiUsedElsewhere', ['doi' => $doi]);

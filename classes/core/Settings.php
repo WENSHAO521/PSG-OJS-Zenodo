@@ -110,6 +110,20 @@ class Settings
     }
 
     /**
+     * Re-read the database for each queued operation/write. A worker can outlive a manager's
+     * production lock, environment switch or deactivation; cached settings are not authority.
+     */
+    public function mayRunJob(int $contextId, Environment $environment): bool
+    {
+        $current = $this->dao()->getPluginSettings($contextId, self::PLUGIN);
+        $selected = Environment::tryFrom((string) ($current['environment'] ?? 'sandbox')) ?? Environment::Sandbox;
+        if ($selected === Environment::Production && !($current['productionUnlocked'] ?? false)) {
+            $selected = Environment::Sandbox;
+        }
+        return (bool) ($current['active'] ?? false) && $environment === $selected;
+    }
+
+    /**
      * Whether sandbox DOIs may be written to OJS publications.
      *
      * They never resolve, so this is only for a staging copy of the site, and can only be turned

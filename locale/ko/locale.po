@@ -123,6 +123,21 @@ msgstr "레코드가 Zenodo에 게시되어 DOI {$doi}이(가) 영구 등록되�
 msgid "plugins.generic.psgZenodo.review.notPublished"
 msgstr "레코드가 아직 Zenodo에 게시되지 않았습니다."
 
+msgid "plugins.generic.psgZenodo.review.articleChanged"
+msgstr "준비 후 논문의 메타데이터 또는 파일이 변경되었습니다. 현재 OJS 논문을 확인하고 다시 준비한 뒤 게시하세요."
+
+msgid "plugins.generic.psgZenodo.review.draftChanged"
+msgstr "준비 중 Zenodo 초안 메타데이터가 변경되었습니다. 초안을 확인한 뒤 게시하세요."
+
+msgid "plugins.generic.psgZenodo.review.jobCancelled"
+msgstr "작업이 취소되었습니다. 추가 쓰기 작업을 시작하지 않습니다. 이전 요청 결과가 불확실하면 Zenodo를 확인하세요."
+
+msgid "plugins.generic.psgZenodo.review.environmentChanged"
+msgstr "학술지가 비활성 상태이거나 레코드와 다른 환경으로 전환되었습니다. 새 Zenodo 쓰기를 시작하지 않았습니다. 올바른 환경으로 돌아간 뒤 다시 시도하세요."
+
+msgid "plugins.generic.psgZenodo.review.localFilesChanged"
+msgstr "현재 공개된 OJS 파일이 Zenodo에 게시된 사본과 다르거나 확인할 수 없습니다. 파일을 확인하세요. 게시된 레코드는 변경하지 않았습니다."
+
 msgid "plugins.generic.psgZenodo.review.notPublishedInOjs"
 msgstr "논문이 아직 OJS에 게시되지 않았습니다. Zenodo 레코드는 그 이후에 게시됩니다."
 

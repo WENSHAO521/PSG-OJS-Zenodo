@@ -958,7 +958,7 @@ class PsgZenodoController extends PKPBaseController
 
     private function getJobs(Request $request): array
     {
-        $query = SyncJob::where('context_id', $this->contextId());
+        $query = SyncJob::where('context_id', $this->contextId())->where('environment', $this->environment()->value);
         if ($request->query('batchId')) {
             $query->where('batch_id', $request->query('batchId'));
         }
@@ -987,6 +987,7 @@ class PsgZenodoController extends PKPBaseController
     private function retryFailedJobs(Request $request): array
     {
         $jobs = SyncJob::where('context_id', $this->contextId())
+            ->where('environment', $this->environment()->value)
             ->whereIn('status', [JobStatus::Failed->value, JobStatus::Dead->value])
             ->when($request->input('batchId'), fn (Builder $query, $batchId) => $query->where('batch_id', (string) $batchId))
             ->orderByDesc('job_id')
@@ -1204,7 +1205,7 @@ class PsgZenodoController extends PKPBaseController
 
     private function findJob(Request $request): SyncJob
     {
-        return SyncJob::where('context_id', $this->contextId())->find((int) $request->route('jobId')) ?? $this->refuse('notFound', 404);
+        return SyncJob::where('context_id', $this->contextId())->where('environment', $this->environment()->value)->find((int) $request->route('jobId')) ?? $this->refuse('notFound', 404);
     }
 
     private function tasks(string $status): Builder

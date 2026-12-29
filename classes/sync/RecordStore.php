@@ -13,6 +13,7 @@ namespace APP\plugins\generic\psgZenodo\classes\sync;
 
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\models\HistoryEntry;
+use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
 use APP\plugins\generic\psgZenodo\classes\security\Redactor;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
@@ -32,6 +33,14 @@ class RecordStore
     public function forJob(?int $jobId): void
     {
         $this->jobId = $jobId;
+    }
+
+    /** Stop before the next irreversible step, using the current job rather than a cached flag. */
+    public function assertJobNotCancelled(): void
+    {
+        if ($this->jobId !== null && SyncJob::whereKey($this->jobId)->value('cancel_requested')) {
+            throw new NeedsReview('jobCancelled');
+        }
     }
 
     public function find(int $publicationId, Environment $environment): ?DepositRecord

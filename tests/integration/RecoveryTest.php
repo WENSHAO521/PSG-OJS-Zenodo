@@ -24,8 +24,10 @@ use APP\plugins\generic\psgZenodo\classes\sync\RetryLater;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use APP\submission\Submission;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PKP\submission\PKPSubmission;
 
 #[CoversNothing]
 class RecoveryTest extends ZenodoTestCase
@@ -266,6 +268,47 @@ class RecoveryTest extends ZenodoTestCase
         $this->assertSame(JobStatus::RetryScheduled, $job->refresh()->status);
         $this->drain();
         $this->assertSame(WorkflowStatus::Verified, $record->refresh()->workflow_status);
+    }
+
+    public function testUnpublishDuringUploadStopsZenodoPublication(): void
+    {
+        [, $record] = $this->readyArticle();
+        $this->zenodo->afterRequest = function (string $method, string $path) use ($record) {
+            if ($method === 'POST' && str_ends_with($path, '/commit')) {
+                // A concurrent OJS request changes the authoritative publication row.
+                DB::table('publications')->where('publication_id', $record->publication_id)->update(['status' => PKPSubmission::STATUS_QUEUED]);
+            }
+        };
+        $job = $this->perform(Operation::Publish, $record);
+        $this->assertSame('review_notPublishedInOjs', $job->last_error_code);
+        $this->assertCount(0, $this->zenodo->published());
+    }
+
+    public function testCancellingARunningJobStopsTheNextWrite(): void
+    {
+        [, $record] = $this->readyArticle();
+        $job = app(SyncQueue::class)->add(Operation::Publish, $record);
+        $this->zenodo->afterRequest = function (string $method, string $path) use ($job) {
+            if ($method === 'POST' && str_ends_with($path, '/commit')) {
+                app(SyncQueue::class)->cancel($job->refresh());
+            }
+        };
+        $this->attempt($job);
+        $this->assertSame(JobStatus::Cancelled, $job->refresh()->status);
+        $this->assertSame('review_jobCancelled', $job->last_error_code);
+        $this->assertCount(0, $this->zenodo->published());
+    }
+
+    public function testInterruptedCancelledJobDoesNotRestart(): void
+    {
+        [, $record] = $this->readyArticle();
+        $job = app(SyncQueue::class)->add(Operation::Publish, $record);
+        $job->fill(['status' => JobStatus::Running, 'attempts' => 1, 'locked_until' => now()->subMinute(), 'lock_token' => 'gone', 'cancel_requested' => true])->save();
+        (new MaintenanceTask())->execute();
+        $this->assertSame(JobStatus::Cancelled, $job->refresh()->status);
+        $this->assertNull($job->active_key);
+        $this->drain();
+        $this->assertCount(0, $this->zenodo->published());
     }
 
     public function testCancellingAWaitingJob(): void

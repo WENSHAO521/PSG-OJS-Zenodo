@@ -79,6 +79,20 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame(0, SyncJob::where('record_id', $record->getKey())->whereNotNull('active_key')->count(), 'Nothing is sent by itself in manual mode');
     }
 
+    public function testChangedProofWithoutMetadataChangeIsDetectedByMaintenanceAndVerify(): void
+    {
+        [$submission, $record] = $this->depositedArticle();
+        $files = $this->zenodo->published()[0]['files'];
+        $this->addGalley($submission, $this->pdf('new local proof'), label: 'PDF2');
+        $this->maintain();
+        $this->assertSame('changed', $record->refresh()->file_status->value);
+        $this->assertSame('manual_review_required', $record->workflow_status->value);
+        $this->assertSame([ManualTasks::FILES_CHANGED], ManualTask::where('record_id', $record->getKey())->where('status', 'open')->pluck('type')->all());
+        $job = $this->perform(Operation::Verify, $record);
+        $this->assertSame('review_localFilesChanged', $job->last_error_code);
+        $this->assertSame($files, $this->zenodo->published()[0]['files']);
+    }
+
     public function testADoiThatResolvesIsVerifiedAndOneThatDoesNotIsReported(): void
     {
         $this->useProduction();
@@ -120,6 +134,69 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame([], array_diff(PosiFeed::FIELDS, array_keys($item)));
         $this->assertSame([$doi, 'zenodo', 'DataCite', 'verified'], [$item['doi'], $item['doi_provider'], $item['doi_registration_agency'], $item['doi_verification_status']]);
         $this->assertSame(hash('sha256', $this->pdf($doi)), $item['repository_file_checksum'][0]['sha256']);
+    }
+
+    public function testMissingLocalArticleDoesNotAbortReconciliation(): void
+    {
+        $missing = DepositRecord::create([
+            'context_id' => $this->journal->getId(),
+            'submission_id' => 100000,
+            'publication_id' => 100000,
+            'environment' => Environment::Sandbox,
+            'record_status' => 'published',
+            'ojs_status' => 'published',
+            'metadata_hash' => str_repeat('0', 64),
+        ]);
+        [, $record] = $this->depositedArticle();
+        // The missing article is due first; the real article still gets reconciled.
+        $missing->fill(['reconciled_at' => now()->subDays(3)])->save();
+        $record->fill(['reconciled_at' => now()->subDays(2)])->save();
+        DB::table('publication_settings')->where('publication_id', $record->publication_id)->where('setting_name', 'title')->where('locale', 'en')->update(['setting_value' => 'Changed after deletion']);
+        $this->assertSame(1, app(Reconciler::class)->run());
+        $this->assertTrue($missing->refresh()->reconciled_at->isAfter(now()->subMinute()));
+        $this->assertSame('synchronization_required', $record->refresh()->workflow_status->value);
+    }
+
+    public function testFollowUpSkipsInactiveEnvironmentAndAlreadyQueuedRecords(): void
+    {
+        // Synthetic due records suffice: this pass just schedules jobs, it does not run them.
+        $due = [
+            'context_id' => $this->journal->getId(),
+            'workflow_status' => 'doi_verification_pending',
+            'community_status' => 'pending',
+            'record_status' => 'published',
+            'ojs_status' => 'published',
+            'updated_at' => now()->subHours(7),
+        ];
+        for ($id = 100000; $id < 100101; ++$id) {
+            DepositRecord::create($due + [
+                'submission_id' => $id,
+                'publication_id' => $id,
+                'environment' => Environment::Production,
+            ]);
+        }
+        $first = DepositRecord::create($due + [
+            'submission_id' => 100101,
+            'publication_id' => 100101,
+            'environment' => Environment::Sandbox,
+        ]);
+        $second = DepositRecord::create($due + [
+            'submission_id' => 100102,
+            'publication_id' => 100102,
+            'environment' => Environment::Sandbox,
+        ]);
+
+        $reconciler = app(Reconciler::class);
+        $reconciler->followUp(1);
+        $this->assertSame(2, SyncJob::where('record_id', $first->getKey())->count());
+        $this->assertSame(0, SyncJob::where('record_id', $second->getKey())->count());
+        $reconciler->followUp(1);
+        foreach ([Operation::Verify, Operation::Communities] as $operation) {
+            $this->assertSame(1, SyncJob::where('record_id', $second->getKey())->where('operation', $operation->value)->count());
+        }
+        $this->assertSame(0, SyncJob::where('context_id', $this->journal->getId())->where('environment', Environment::Production->value)->count());
+        $reconciler->followUp(1);
+        $this->assertSame(4, SyncJob::where('context_id', $this->journal->getId())->count());
     }
 
     //

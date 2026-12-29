@@ -131,6 +131,73 @@ class FilesTest extends ZenodoTestCase
         $this->assertCount(2, $this->zenodo->published()[0]['files']);
     }
 
+    public function testManuallyUploadedSameNameFileIsNotOverwritten(): void
+    {
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $this->perform(Operation::Reserve, $record);
+        $this->addGalley($submission, $this->pdf($record->refresh()->doi));
+        $submission = $this->publishInOjs($submission);
+        [$files] = $this->collect($submission);
+        $foreign = ['key' => $files[0]->key, 'status' => 'completed', 'size' => 6, 'checksum' => 'md5:' . md5('manual')];
+        $this->zenodo->state['records'][$record->zenodo_draft_id]['files'][$files[0]->key] = $foreign;
+        $job = $this->perform(Operation::Publish, $record);
+        $this->assertSame('review_foreignFiles', $job->last_error_code);
+        $this->assertSame($foreign, $this->zenodo->drafts()[0]['files'][$files[0]->key]);
+        $this->assertCount(0, $this->zenodo->published());
+        $this->assertEmpty(array_filter($this->zenodo->log, fn ($call) => $call['method'] === 'DELETE'));
+    }
+
+    public function testPreviouslyOwnedFileManuallyReplacedIsNotOverwritten(): void
+    {
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $this->perform(Operation::Reserve, $record);
+        $this->addGalley($submission, $this->pdf($record->refresh()->doi));
+        $submission = $this->publishInOjs($submission);
+        $this->assertSame('succeeded', $this->perform(Operation::Prepare, $record)->status->value);
+        [$files] = $this->collect($submission);
+        $manual = ['key' => $files[0]->key, 'status' => 'completed', 'size' => 6, 'checksum' => 'md5:' . md5('manual')];
+        $this->zenodo->state['records'][$record->zenodo_draft_id]['files'][$files[0]->key] = $manual;
+        $job = $this->perform(Operation::Publish, $record);
+        $this->assertSame('review_foreignFiles', $job->last_error_code);
+        $this->assertSame($manual, $this->zenodo->drafts()[0]['files'][$files[0]->key]);
+        $this->assertCount(0, $this->zenodo->published());
+    }
+
+    public function testExtraRemoteFilesAndDuplicatesAreAccountedFor(): void
+    {
+        [$submission, $record] = $this->depositedArticle();
+        [$files] = $this->collect($submission);
+        $remote = &$this->zenodo->state['records'][$record->zenodo_record_id]['files'];
+        $remote['extra.pdf'] = ['key' => 'extra.pdf', 'status' => 'completed', 'size' => 5, 'checksum' => 'md5:' . md5('extra')];
+        $this->assertSame(['extra.pdf'], app(FileSync::class)->compare($record, array_values($remote), $files));
+        $job = $this->perform(Operation::Verify, $record);
+        $this->assertSame('review_filesDiffer', $job->last_error_code);
+        $this->assertSame('mismatch', $record->refresh()->file_status->value);
+        $this->assertArrayHasKey('extra.pdf', $remote);
+    }
+
+    public function testFileAddedAfterUploadBlocksPublication(): void
+    {
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $this->perform(Operation::Reserve, $record);
+        $this->addGalley($submission, $this->pdf($record->refresh()->doi));
+        $this->publishInOjs($submission);
+        $this->zenodo->afterRequest = function (string $method, string $path) use ($record) {
+            if ($method === 'POST' && str_ends_with($path, '/commit')) {
+                $this->zenodo->state['records'][$record->zenodo_draft_id]['files']['extra.pdf'] = ['key' => 'extra.pdf', 'status' => 'completed', 'size' => 5, 'checksum' => 'md5:' . md5('extra')];
+            }
+        };
+        $job = $this->perform(Operation::Publish, $record);
+        $this->assertSame('review_filesDiffer', $job->last_error_code);
+        $this->assertCount(0, $this->zenodo->published());
+    }
+
     public function testThePdfMustShowTheReservedDoi(): void
     {
         $this->routeToZenodo();
