@@ -144,7 +144,9 @@ class FileSync
     /**
      * Compare a published record's files with the article's, without changing Zenodo.
      * Match each remote file at most once; extra remote files are also differences.
+     *
      * @param LocalFile[] $files
+     *
      * @return string[] The names of files that are missing, different or extra
      */
     public function compare(DepositRecord $record, array $remoteFiles, array $files): array
