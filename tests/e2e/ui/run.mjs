@@ -77,7 +77,7 @@ const parts = {
 				await look(tab);
 			}
 		}
-		assert.equal(seen.length, 6 + 11, `Six entries, and five of them have eleven pages: ${seen}`);
+		assert.equal(seen.length, 6 + 12, `Six entries, and five of them have twelve pages: ${seen}`);
 		assert.deepEqual(page.errors, []);
 	},
 
@@ -97,6 +97,9 @@ const parts = {
 		await page.press('Save all');
 		await page.until(() => /Zenodo\s+Section/.test(page.text(row())) && /Crossref\s+Journal/.test(page.text(other())));
 		assert.ok(!page.text().includes('not saved yet'));
+		assert.equal(page.d.querySelectorAll('.psgZenodo__date-text').length, 0, 'Ordinary DOI channels do not show date settings');
+		await page.tab('Settings', 'Date routing');
+		await page.until(() => row()?.querySelector('.psgZenodo__date-text'));
 		const dateInput = () => row().querySelector('.psgZenodo__date-text');
 		const datePicker = () => row().querySelector('input[type="date"]');
 		assert.equal(dateInput().placeholder, 'YYYY-MM-DD');
@@ -114,8 +117,14 @@ const parts = {
 		page.choose(row().querySelector('.psgZenodo__date-policy select'), 'crossref');
 		await page.press('Save all');
 		await page.until(() => !page.text().includes('not saved yet'));
-		await page.tab('Settings', 'General settings');
 		await page.tab('Settings', 'DOI channels');
+		await page.until(() => row() && page.text(row()).includes('Date rule configured'));
+		assert.equal(row().querySelectorAll('select')[0].value, 'zenodo');
+		assert.equal(row().querySelectorAll('select')[1].value, 'assisted');
+		page.choose(row().querySelectorAll('select')[1], 'manual');
+		await page.press('Save all');
+		await page.until(() => !page.text().includes('not saved yet'));
+		await page.tab('Settings', 'Date routing');
 		await page.until(() => row() && dateInput()?.value === '2027-01-01');
 		assert.equal(row().querySelector('.psgZenodo__date-policy select').value, 'crossref');
 		assert.equal(datePicker().value, '2027-01-01');
@@ -123,6 +132,10 @@ const parts = {
 		page.type(dateInput(), '');
 		await page.press('Save all');
 		await page.until(() => !page.text().includes('not saved yet'));
+		await page.tab('Settings', 'DOI channels');
+		await page.until(() => row()?.querySelectorAll('select').length === 2 && !page.text(row()).includes('Date rule configured'));
+		assert.equal(row().querySelectorAll('select')[0].value, 'zenodo');
+		assert.equal(row().querySelectorAll('select')[1].value, 'manual');
 		await page.tab('Settings', 'General settings');
 		await page.until(() => page.find('label', 'Deposit the JATS XML too'));
 		page.check(page.find('label', 'Deposit the JATS XML too').querySelector('input'));

@@ -954,6 +954,9 @@ msgstr "Corrections and retractions"
 msgid "plugins.generic.psgZenodo.ui.page.tasks"
 msgstr "Tasks"
 
+msgid "plugins.generic.psgZenodo.ui.page.dateRouting"
+msgstr "Date routing"
+
 msgid "plugins.generic.psgZenodo.ui.page.routing"
 msgstr "DOI channels"
 
@@ -1786,7 +1789,10 @@ msgid "plugins.generic.psgZenodo.ui.submissionDatePolicy"
 msgstr "Initial submission date"
 
 msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
-msgstr "Effective from (inclusive)"
+msgstr "Effective date"
+
+msgid "plugins.generic.psgZenodo.ui.dateRuleActive"
+msgstr "Date rule configured"
 
 msgid "plugins.generic.psgZenodo.ui.chooseEffectiveDate"
 msgstr "Choose effective date"
@@ -1798,7 +1804,7 @@ msgid "plugins.generic.psgZenodo.ui.priorRoute"
 msgstr "Route before this date"
 
 msgid "plugins.generic.psgZenodo.ui.submissionDateExplained"
-msgstr "Leave the date blank to apply the route to all submissions. Otherwise the stored initial OJS submission date determines which route applies, not acceptance, publication, transfer or APC. Confirm the OJS calendar time zone matches the journal policy. The result column shows the configured route for the new cohort; check each article’s route before reserving. Missing or invalid submission dates require manual DOI review."
+msgstr "Optional. Leave the date blank to use the configured channel for all submissions. Otherwise the prior route applies before the date and the configured channel applies from that day. The original OJS submission date is used; uncertain dates require manual review."
 
 msgid "plugins.generic.psgZenodo.error.invalidPolicyDate"
 msgstr "Enter a valid YYYY-MM-DD effective date and previous DOI route. Date transitions apply only at section, journal or group level."

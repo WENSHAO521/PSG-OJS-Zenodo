@@ -447,13 +447,15 @@
 
 	const Policies = {
 		props: {can: Object, journalId: Number},
-		data: () => ({rows: null, busy: false}),
+		data: () => ({rows: null, busy: false, dateOnly: false}),
 		computed: {
 			changed() {
-				return this.rows.filter((row) => row.route !== row.saved.route || row.mode !== row.saved.mode || row.communities !== row.saved.communities || row.effectiveFrom !== row.saved.effectiveFrom || row.priorRoute !== row.saved.priorRoute);
+				return this.rows.filter((row) => this.dateOnly
+					? row.effectiveFrom !== row.saved.effectiveFrom || row.priorRoute !== row.saved.priorRoute
+					: row.route !== row.saved.route || row.mode !== row.saved.mode || row.communities !== row.saved.communities);
 			},
 			invalidDates() {
-				return this.changed.some((row) => !this.validDate(row.effectiveFrom));
+				return this.dateOnly && this.changed.some((row) => !this.validDate(row.effectiveFrom));
 			},
 		},
 		async mounted() {
@@ -522,10 +524,12 @@
 					return;
 				}
 				const names = (row) => row.communities.split(/[\s,]+/).filter(Boolean);
-				const policies = this.changed.map((row) => ({scope: row.scope, scopeId: row.scopeId, route: row.route, mode: row.mode, communities: names(row), effectiveFrom: row.effectiveFrom, priorRoute: row.priorRoute}));
+				const policies = this.changed.map((row) => ({scope: row.scope, scopeId: row.scopeId, ...(this.dateOnly
+					? {dateOnly: true, effectiveFrom: row.effectiveFrom, priorRoute: row.priorRoute}
+					: {route: row.route, mode: row.mode, communities: names(row)})}));
 				const known = this.rows.flatMap((row) => row.saved.communities.split(', '));
 				this.busy = true;
-				for (const community of new Set(policies.flatMap((policy) => policy.communities))) {
+				for (const community of new Set(policies.flatMap((policy) => policy.communities ?? []))) {
 					if (!known.includes(community) && !(await call('GET', `communities/${encodeURIComponent(community)}`))) {
 						this.busy = false;
 						return;
@@ -542,16 +546,16 @@
 		template: `
 			<pkp-spinner v-if="!rows"></pkp-spinner>
 			<form v-else @submit.prevent="save">
-				<p>{{ t('ui.routingExplained') }}</p>
+				<p>{{ t(dateOnly ? 'ui.submissionDateExplained' : 'ui.routingExplained') }}</p>
 				<div class="psgZenodo__scroll">
 					<table class="psgZenodo__table psgZenodo__table--form">
-						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.submissionDatePolicy') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th></tr></thead>
+						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th v-if="!dateOnly" scope="col">{{ t('ui.mode') }}</th><th v-if="dateOnly" scope="col">{{ t('ui.effectiveFrom') }}</th><th v-if="dateOnly" scope="col">{{ t('ui.priorRoute') }}</th><th v-if="!dateOnly" scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th></tr></thead>
 						<tbody>
 							<tr v-for="row in rows" :key="row.key" :class="{'psgZenodo__changed': changed.includes(row)}">
 								<th scope="row">{{ row.name }}</th>
-								<td><select v-model="row.route" :disabled="!row.mayEdit || busy" :aria-label="t('ui.channel') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
-								<td><select v-model="row.mode" :disabled="!row.mayEdit || busy" :aria-label="t('ui.mode') + ': ' + row.name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
-								<td class="psgZenodo__date-policy">
+								<td><template v-if="dateOnly">{{ t('route.' + row.route) }}</template><select v-else v-model="row.route" :disabled="!row.mayEdit || busy" :aria-label="t('ui.channel') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
+								<td v-if="!dateOnly"><select v-model="row.mode" :disabled="!row.mayEdit || busy" :aria-label="t('ui.mode') + ': ' + row.name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
+								<td v-if="dateOnly" class="psgZenodo__date-policy">
 									<div class="psgZenodo__date-control">
 										<label><span class="-screenReader">{{ t('ui.effectiveFrom') }}</span>
 											<input v-model="row.effectiveFrom" class="psgZenodo__date-text" type="text" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false" :disabled="!row.mayEdit || busy" :aria-label="t('ui.effectiveFrom') + ': ' + row.name + ' (YYYY-MM-DD)'" :aria-invalid="!validDate(row.effectiveFrom)" :aria-describedby="!validDate(row.effectiveFrom) ? 'date-error-' + row.scope + '-' + row.scopeId : undefined" />
@@ -561,21 +565,22 @@
 										</span>
 									</div>
 									<span v-if="!validDate(row.effectiveFrom)" class="psgZenodo__date-error" :id="'date-error-' + row.scope + '-' + row.scopeId" role="status">{{ t('ui.invalidEffectiveDate') }}</span>
-									<label v-if="row.effectiveFrom">{{ t('ui.priorRoute') }}
-										<select v-model="row.priorRoute" :disabled="!row.mayEdit || busy" :aria-label="t('ui.priorRoute') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select>
-									</label>
 								</td>
-								<td><input v-model="row.communities" type="text" :disabled="!row.mayEdit || busy" :aria-label="t('ui.communities') + ': ' + row.name" /></td>
+								<td v-if="dateOnly" class="psgZenodo__date-policy">
+									<select v-if="row.effectiveFrom" v-model="row.priorRoute" :disabled="!row.mayEdit || busy" :aria-label="t('ui.priorRoute') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select>
+									<span v-else class="psgZenodo__muted">—</span>
+								</td>
+								<td v-if="!dateOnly"><input v-model="row.communities" type="text" :disabled="!row.mayEdit || busy" :aria-label="t('ui.communities') + ': ' + row.name" /></td>
 								<td>
 									<span v-if="changed.includes(row)" class="psgZenodo__muted">{{ t('ui.notSaved') }}</span>
 									<template v-else-if="row.effective">{{ t('route.' + row.effective.route) }} <span class="psgZenodo__meta">{{ row.effective.source ? t('scope.' + row.effective.source) : t('scope.default') }}</span></template>
+									<span v-if="!dateOnly && row.effectiveFrom" class="psgZenodo__meta">{{ t('ui.dateRuleActive') }}</span>
 								</td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-				<p class="psgZenodo__muted">{{ t('ui.submissionDateExplained') }}</p>
-				<p class="psgZenodo__muted">{{ t('ui.communitiesExplained') }}</p>
+				<p v-if="!dateOnly" class="psgZenodo__muted">{{ t('ui.communitiesExplained') }}</p>
 				<div v-if="can.manage" class="psgZenodo__actions psgZenodo__bar">
 					<pkp-button type="submit" is-primary :is-disabled="!changed.length || busy || invalidDates">{{ t('ui.saveAll') }}</pkp-button>
 					<pkp-button v-if="changed.length" :is-disabled="busy" @click="undo">{{ t('ui.undoChanges') }}</pkp-button>
@@ -583,6 +588,9 @@
 				</div>
 			</form>`,
 	};
+
+	// Share loading, undo and validation without dates in the everyday route table.
+	const DatePolicies = {...Policies, data: () => ({rows: null, busy: false, dateOnly: true})};
 
 	//
 	// Records
@@ -1147,14 +1155,14 @@
 	//
 
 	const PAGES = {
-		dashboard: Dashboard, group: Group, records: Records, history: History, queue: Queue, notices: Notices, tasks: Tasks, routing: Policies,
+		dashboard: Dashboard, group: Group, records: Records, history: History, queue: Queue, notices: Notices, tasks: Tasks, routing: Policies, dateRouting: DatePolicies,
 		connections: Connections, settings: SettingsForm, audit: Audit, diagnostics: Diagnostics,
 	};
 
 	/** The menu: what belongs together is behind one entry */
 	const GROUPS = {
 		dashboard: ['dashboard', 'group'], articles: ['records', 'history'], notices: ['notices'], work: ['tasks', 'queue'],
-		setup: ['connections', 'routing', 'settings'], system: ['diagnostics', 'audit'],
+		setup: ['connections', 'routing', 'dateRouting', 'settings'], system: ['diagnostics', 'audit'],
 	};
 
 	const PsgZenodoAdmin = {

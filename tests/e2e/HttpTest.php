@@ -227,6 +227,15 @@ class HttpTest extends ZenodoTestCase
         $this->json($save($transition + $section));
         $this->assertSame('2027-01-01', $saved($get())['effectiveFrom']);
         $this->assertSame('crossref', $saved($get())['priorRoute']);
+        // The separate date page updates only the transition, never channel, mode or communities.
+        $this->json($save(['mode' => 'assisted', 'communities' => ['psg-group']] + $section));
+        $dateOnly = ['scope' => 'section', 'scopeId' => $this->sectionId, 'dateOnly' => true];
+        $this->json($save(['effectiveFrom' => '2027-01-02', 'priorRoute' => 'crossref'] + $dateOnly));
+        $dateSaved = $saved($get());
+        $this->assertSame(['zenodo', 'assisted', ['psg-group'], '2027-01-02'], [$dateSaved['route'], $dateSaved['mode'], $dateSaved['communities'], $dateSaved['effectiveFrom']]);
+        $this->json($save($transition + $dateOnly + ['route' => 'none']), 400);
+        $this->assertSame($dateSaved, $saved($get()));
+        $this->json($save($transition + $dateOnly));
         // Legacy API requests cannot silently remove a date gate.
         $this->json($save(['mode' => 'assisted'] + $section));
         $this->assertSame('2027-01-01', $saved($get())['effectiveFrom']);
