@@ -18,6 +18,7 @@ use APP\plugins\generic\psgZenodo\classes\doi\DoiProtectedException;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
 use APP\plugins\generic\psgZenodo\classes\models\AuditEntry;
+use APP\plugins\generic\psgZenodo\classes\state\AutomationMode;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
 use APP\plugins\generic\psgZenodo\tests\support\RecordingAgency;
@@ -198,6 +199,56 @@ class GuardTest extends ZenodoTestCase
         // A manager can still decide for the one article
         $this->setPolicy(PolicyScope::Article, $published->getId(), DoiRoute::Crossref);
         $this->assertSame(DoiRoute::Crossref, $route($published));
+    }
+
+    public function testSubmissionDateTransitionControlsNativeMintingAndTransfers(): void
+    {
+        $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Zenodo, AutomationMode::Manual, [
+            'effectiveFrom' => '2027-01-01',
+            'priorRoute' => 'crossref',
+        ]);
+        $this->setPolicy(PolicyScope::Section, $this->crossrefSection, DoiRoute::Crossref);
+        $routing = app(RoutingEngine::class);
+        $route = fn (Submission $submission) => $routing->resolve($submission, $submission->getCurrentPublication(), $this->journal)->route;
+        $old = $this->createArticle(dateSubmitted: '2026-12-31 23:59:59');
+        $new = $this->createArticle(dateSubmitted: '2027-01-01 00:00:00');
+        $this->assertSame(DoiRoute::Crossref, $route($old));
+        $this->assertSame(DoiRoute::Zenodo, $route($new));
+
+        // Transferring an unregistered manuscript uses the receiving section, not a new date.
+        $transfer = $this->createArticle(sectionId: $this->crossrefSection, dateSubmitted: '2026-12-31 23:59:59');
+        $publication = $transfer->getCurrentPublication();
+        $publication->setData('sectionId', $this->sectionId);
+        $this->assertSame(DoiRoute::Crossref, $routing->policyRoute($transfer, $publication, $this->journal->getId())[0]);
+        $this->assertSame('2026-12-31', substr((string) $transfer->getData('dateSubmitted'), 0, 10));
+        $transferNew = $this->createArticle(sectionId: $this->crossrefSection, dateSubmitted: '2027-01-01 00:00:00');
+        $publicationNew = $transferNew->getCurrentPublication();
+        $publicationNew->setData('sectionId', $this->sectionId);
+        $this->assertSame(DoiRoute::Zenodo, $routing->policyRoute($transferNew, $publicationNew, $this->journal->getId())[0]);
+        $publicationNew->setData('sectionId', $this->crossrefSection);
+        $this->assertSame(DoiRoute::Crossref, $routing->policyRoute($transferNew, $publicationNew, $this->journal->getId())[0]);
+
+        // The native DOI guard uses the same routing decision; manual Zenodo mode changes who acts, not eligibility.
+        $this->assertStringStartsWith('10.63802/', $this->article($this->publishInOjs($old))->getDoi());
+        $this->assertNull($this->article($this->publishInOjs($new))->getDoi());
+    }
+
+    public function testDatePolicyRespectsArticleOverrideAndFrozenPublication(): void
+    {
+        $options = ['effectiveFrom' => '2027-01-01', 'priorRoute' => 'none'];
+        $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Zenodo, AutomationMode::Manual, $options);
+        $old = $this->publishInOjs($this->createArticle(dateSubmitted: '2026-12-31 23:59:59'));
+        $this->assertNull($this->article($old)->getDoi());
+        $routing = app(RoutingEngine::class);
+        $route = fn (Submission $submission) => $routing->resolve($submission, $submission->getCurrentPublication(), $this->journal)->route;
+        $this->assertSame(DoiRoute::None, $route($old));
+        $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Crossref);
+        $this->assertSame(DoiRoute::None, $route($old));
+
+        $this->setPolicy(PolicyScope::Section, $this->sectionId, DoiRoute::Zenodo, AutomationMode::Manual, $options);
+        $new = $this->createArticle(dateSubmitted: '2027-01-01 00:00:00');
+        $this->setPolicy(PolicyScope::Article, $new->getId(), DoiRoute::Crossref);
+        $this->assertSame(DoiRoute::Crossref, $route($new));
     }
 
     /** Test DOIs never reach real articles */

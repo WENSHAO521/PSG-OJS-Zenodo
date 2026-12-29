@@ -450,7 +450,7 @@
 		data: () => ({rows: null, busy: false}),
 		computed: {
 			changed() {
-				return this.rows.filter((row) => row.route !== row.saved.route || row.mode !== row.saved.mode || row.communities !== row.saved.communities);
+				return this.rows.filter((row) => row.route !== row.saved.route || row.mode !== row.saved.mode || row.communities !== row.saved.communities || row.effectiveFrom !== row.saved.effectiveFrom || row.priorRoute !== row.saved.priorRoute);
 			},
 		},
 		async mounted() {
@@ -468,8 +468,8 @@
 				if (!policies) {
 					return;
 				}
-				const row = (scope, scopeId, name, mayEdit, {route, mode, communities, effective}) => {
-					const saved = {route, mode, communities: communities.join(', ')};
+				const row = (scope, scopeId, name, mayEdit, {route, mode, communities, effective, effectiveFrom = '', priorRoute = 'crossref'}) => {
+					const saved = {route, mode, communities: communities.join(', '), effectiveFrom, priorRoute};
 					return {key: `${scope}/${scopeId}`, scope, scopeId, name, mayEdit, effective, saved, ...saved};
 				};
 				this.rows = [
@@ -490,7 +490,7 @@
 			/** All changed rows go in one request: they are saved together or not at all */
 			async save() {
 				const names = (row) => row.communities.split(/[\s,]+/).filter(Boolean);
-				const policies = this.changed.map((row) => ({scope: row.scope, scopeId: row.scopeId, route: row.route, mode: row.mode, communities: names(row)}));
+				const policies = this.changed.map((row) => ({scope: row.scope, scopeId: row.scopeId, route: row.route, mode: row.mode, communities: names(row), effectiveFrom: row.effectiveFrom, priorRoute: row.priorRoute}));
 				const known = this.rows.flatMap((row) => row.saved.communities.split(', '));
 				this.busy = true;
 				for (const community of new Set(policies.flatMap((policy) => policy.communities))) {
@@ -513,12 +513,20 @@
 				<p>{{ t('ui.routingExplained') }}</p>
 				<div class="psgZenodo__scroll">
 					<table class="psgZenodo__table psgZenodo__table--form">
-						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th></tr></thead>
+						<thead><tr><th scope="col">{{ t('ui.level') }}</th><th scope="col">{{ t('ui.channel') }}</th><th scope="col">{{ t('ui.mode') }}</th><th scope="col">{{ t('ui.submissionDatePolicy') }}</th><th scope="col">{{ t('ui.communities') }}</th><th scope="col">{{ t('ui.result') }}</th></tr></thead>
 						<tbody>
 							<tr v-for="row in rows" :key="row.key" :class="{'psgZenodo__changed': changed.includes(row)}">
 								<th scope="row">{{ row.name }}</th>
 								<td><select v-model="row.route" :disabled="!row.mayEdit || busy" :aria-label="t('ui.channel') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
 								<td><select v-model="row.mode" :disabled="!row.mayEdit || busy" :aria-label="t('ui.mode') + ': ' + row.name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
+								<td class="psgZenodo__date-policy">
+									<label>{{ t('ui.effectiveFrom') }}
+										<input v-model="row.effectiveFrom" type="date" :disabled="!row.mayEdit || busy" :aria-label="t('ui.effectiveFrom') + ': ' + row.name" />
+									</label>
+									<label v-if="row.effectiveFrom">{{ t('ui.priorRoute') }}
+										<select v-model="row.priorRoute" :disabled="!row.mayEdit || busy" :aria-label="t('ui.priorRoute') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select>
+									</label>
+								</td>
 								<td><input v-model="row.communities" type="text" :disabled="!row.mayEdit || busy" :aria-label="t('ui.communities') + ': ' + row.name" /></td>
 								<td>
 									<span v-if="changed.includes(row)" class="psgZenodo__muted">{{ t('ui.notSaved') }}</span>
@@ -528,6 +536,7 @@
 						</tbody>
 					</table>
 				</div>
+				<p class="psgZenodo__muted">{{ t('ui.submissionDateExplained') }}</p>
 				<p class="psgZenodo__muted">{{ t('ui.communitiesExplained') }}</p>
 				<div v-if="can.manage" class="psgZenodo__actions psgZenodo__bar">
 					<pkp-button type="submit" is-primary :is-disabled="!changed.length || busy">{{ t('ui.saveAll') }}</pkp-button>

@@ -91,6 +91,20 @@ const parts = {
 		await page.press('Save all');
 		await page.until(() => /Zenodo\s+Section/.test(page.text(row())) && /Crossref\s+Journal/.test(page.text(other())));
 		assert.ok(!page.text().includes('not saved yet'));
+		const dateInput = () => row().querySelector('input[type="date"]');
+		page.type(dateInput(), '2027-01-01');
+		await page.until(() => row().querySelector('.psgZenodo__date-policy select'));
+		page.choose(row().querySelector('.psgZenodo__date-policy select'), 'crossref');
+		await page.press('Save all');
+		await page.until(() => !page.text().includes('not saved yet'));
+		await page.tab('Settings', 'General settings');
+		await page.tab('Settings', 'DOI channels');
+		await page.until(() => row() && dateInput()?.value === '2027-01-01');
+		assert.equal(row().querySelector('.psgZenodo__date-policy select').value, 'crossref');
+		// Restore the original fixture so the remaining publication tests keep their old route.
+		page.type(dateInput(), '');
+		await page.press('Save all');
+		await page.until(() => !page.text().includes('not saved yet'));
 		await page.tab('Settings', 'General settings');
 		await page.until(() => page.find('label', 'Deposit the JATS XML too'));
 		page.check(page.find('label', 'Deposit the JATS XML too').querySelector('input'));

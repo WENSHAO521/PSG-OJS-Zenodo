@@ -14,8 +14,8 @@
 <version>
 	<application>psgZenodo</application>
 	<type>plugins.generic</type>
-	<release>1.2.1.0</release>
-	<date>2026-12-28</date>
+	<release>1.2.2.0</release>
+	<date>2026-12-29</date>
 	<lazy-load>1</lazy-load>
 	<sitewide>1</sitewide>
 	<class>PsgZenodoPlugin</class>

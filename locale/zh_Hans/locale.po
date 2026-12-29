@@ -1781,3 +1781,18 @@ msgstr "类型"
 
 msgid "plugins.generic.psgZenodo.field.other"
 msgstr "只在 Zenodo 上有"
+
+msgid "plugins.generic.psgZenodo.ui.submissionDatePolicy"
+msgstr "首次投稿日期"
+
+msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
+msgstr "生效日期（含当日）"
+
+msgid "plugins.generic.psgZenodo.ui.priorRoute"
+msgstr "此日期之前的 DOI 路由"
+
+msgid "plugins.generic.psgZenodo.ui.submissionDateExplained"
+msgstr "日期留空表示适用所有稿件。设置日期后，以 OJS 记录的首次投稿日期判定路由，不以录用、出版、转栏目或 APC 为准。请确认 OJS 日期所用时区与期刊政策一致。结果列显示新政策的配置；预留 DOI 前须核对个别稿件的实际路由。首次投稿日期缺失或无效时，须人工核对 DOI。"
+
+msgid "plugins.generic.psgZenodo.error.invalidPolicyDate"
+msgstr "请填写有效的 YYYY-MM-DD 生效日期及旧 DOI 路由。日期转换仅适用于栏目、期刊或集团层级。"

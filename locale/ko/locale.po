@@ -1781,3 +1781,18 @@ msgstr "유형"
 
 msgid "plugins.generic.psgZenodo.field.other"
 msgstr "Zenodo에만 있는 내용"
+
+msgid "plugins.generic.psgZenodo.ui.submissionDatePolicy"
+msgstr "최초 투고일"
+
+msgid "plugins.generic.psgZenodo.ui.effectiveFrom"
+msgstr "적용 시작일(당일 포함)"
+
+msgid "plugins.generic.psgZenodo.ui.priorRoute"
+msgstr "이 날짜 이전 DOI 경로"
+
+msgid "plugins.generic.psgZenodo.ui.submissionDateExplained"
+msgstr "날짜를 비워 두면 모든 투고에 적용됩니다. 날짜를 지정하면 채택일, 출판일, 섹션 변경 또는 APC가 아니라 OJS에 기록된 최초 투고일로 DOI 경로를 결정합니다. OJS 달력과 학술지 정책의 시간대가 일치하는지 확인하세요. 결과 열은 새 정책의 설정을 보여 줍니다. DOI를 예약하기 전에 각 논문의 실제 경로를 확인하세요. 최초 투고일이 없거나 잘못된 경우 DOI를 수동으로 검토해야 합니다."
+
+msgid "plugins.generic.psgZenodo.error.invalidPolicyDate"
+msgstr "유효한 YYYY-MM-DD 적용 시작일과 이전 DOI 경로를 입력하세요. 날짜 전환은 섹션, 학술지 또는 그룹 수준에서만 적용됩니다."
