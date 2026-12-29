@@ -92,6 +92,8 @@ const parts = {
 		await page.until(() => /Zenodo\s+Section/.test(page.text(row())) && /Crossref\s+Journal/.test(page.text(other())));
 		assert.ok(!page.text().includes('not saved yet'));
 		const dateInput = () => row().querySelector('input[type="date"]');
+		assert.ok(dateInput().closest('label').querySelector('.-screenReader'), 'The repeated date label is visually hidden');
+		assert.match(dateInput().getAttribute('aria-label'), /Effective from/);
 		page.type(dateInput(), '2027-01-01');
 		await page.until(() => row().querySelector('.psgZenodo__date-policy select'));
 		page.choose(row().querySelector('.psgZenodo__date-policy select'), 'crossref');

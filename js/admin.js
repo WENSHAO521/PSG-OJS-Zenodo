@@ -520,7 +520,7 @@
 								<td><select v-model="row.route" :disabled="!row.mayEdit || busy" :aria-label="t('ui.channel') + ': ' + row.name"><option v-for="value in routes()" :key="value" :value="value">{{ t('route.' + value) }}</option></select></td>
 								<td><select v-model="row.mode" :disabled="!row.mayEdit || busy" :aria-label="t('ui.mode') + ': ' + row.name"><option v-for="value in modes()" :key="value" :value="value">{{ t('mode.' + value) }}</option></select></td>
 								<td class="psgZenodo__date-policy">
-									<label>{{ t('ui.effectiveFrom') }}
+									<label><span class="-screenReader">{{ t('ui.effectiveFrom') }}</span>
 										<input v-model="row.effectiveFrom" type="date" :disabled="!row.mayEdit || busy" :aria-label="t('ui.effectiveFrom') + ': ' + row.name" />
 									</label>
 									<label v-if="row.effectiveFrom">{{ t('ui.priorRoute') }}
