@@ -527,8 +527,8 @@ class PsgZenodoController extends PKPBaseController
             || array_key_exists('route', $input) || array_key_exists('mode', $input) || array_key_exists('communities', $input))) {
             $this->refuse('invalidPolicy');
         }
-        $route = $dateOnly ? ($previous?->doi_route ?? DoiRoute::Inherit) : DoiRoute::tryFrom($text($input['route'] ?? 'inherit'));
-        $mode = $dateOnly ? ($previous?->automation_mode ?? AutomationMode::Inherit) : AutomationMode::tryFrom($text($input['mode'] ?? 'inherit'));
+        $route = $dateOnly ? ($previous->doi_route ?? DoiRoute::Inherit) : DoiRoute::tryFrom($text($input['route'] ?? 'inherit'));
+        $mode = $dateOnly ? ($previous->automation_mode ?? AutomationMode::Inherit) : AutomationMode::tryFrom($text($input['mode'] ?? 'inherit'));
         if (!$route || !$mode) {
             $this->refuse('invalidPolicy');
         }

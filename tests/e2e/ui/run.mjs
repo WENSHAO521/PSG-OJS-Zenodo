@@ -104,7 +104,7 @@ const parts = {
 		const datePicker = () => row().querySelector('input[type="date"]');
 		assert.equal(dateInput().placeholder, 'YYYY-MM-DD');
 		assert.ok(dateInput().closest('label').querySelector('.-screenReader'), 'The repeated date label is visually hidden');
-		assert.match(dateInput().getAttribute('aria-label'), /Effective from/);
+		assert.equal(dateInput().getAttribute('aria-label'), 'Effective date: News (YYYY-MM-DD)');
 		assert.match(datePicker().getAttribute('aria-label'), /Choose effective date/);
 		page.type(dateInput(), '2027-02-30');
 		await page.until(() => dateInput().getAttribute('aria-invalid') === 'true' && page.find('button', 'Save all').disabled);
