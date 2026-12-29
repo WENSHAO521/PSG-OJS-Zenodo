@@ -31,6 +31,9 @@ class FakeZenodo
     /** What arrives is not what was sent */
     public bool $corruptsUploads = false;
 
+    /** @var ?\Closure(string $method, string $path): void A concurrent editor/action after a mock response */
+    public ?\Closure $afterRequest = null;
+
     /** Whether the request asked for InvenioRDM's own format */
     private bool $isNative = false;
     public string $token = 'test-token-0123456789abcdef';
@@ -106,7 +109,11 @@ class FakeZenodo
                 return [$what, [], $what ? json_encode(['status' => $what, 'message' => 'fault']) : ''];
             }
         }
-        return $this->respond($method, $path, $query, $authorization, $body);
+        $response = $this->respond($method, $path, $query, $authorization, $body);
+        if ($this->afterRequest) {
+            ($this->afterRequest)($method, $path);
+        }
+        return $response;
     }
 
     private function respond(string $method, string $path, array $query, ?string $authorization, string $body): array

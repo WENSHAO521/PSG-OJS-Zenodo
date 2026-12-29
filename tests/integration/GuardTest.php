@@ -14,13 +14,17 @@ namespace APP\plugins\generic\psgZenodo\tests\integration;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\compat\Ojs35DoiDao;
 use APP\plugins\generic\psgZenodo\classes\compat\Ojs35DoiRepository;
+use APP\plugins\generic\psgZenodo\classes\doi\AssignmentService;
 use APP\plugins\generic\psgZenodo\classes\doi\DoiProtectedException;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
 use APP\plugins\generic\psgZenodo\classes\models\AuditEntry;
 use APP\plugins\generic\psgZenodo\classes\state\AutomationMode;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
+use APP\plugins\generic\psgZenodo\classes\state\DoiStatus;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
+use APP\plugins\generic\psgZenodo\classes\sync\Article;
+use APP\plugins\generic\psgZenodo\classes\sync\NeedsReview;
 use APP\plugins\generic\psgZenodo\tests\support\RecordingAgency;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use APP\submission\Submission;
@@ -147,6 +151,45 @@ class GuardTest extends ZenodoTestCase
         $this->assertSame([], RecordingAgency::$deposited);
         $this->assertSame([], Repo::doi()->dao->getAllDepositableSubmissionIds($this->journal)->all());
         $this->assertSame('10.5281/zenodo.7654321', $this->article($submission)->getDoi());
+    }
+
+    public function testLateNativeDoiCannotBeOverwrittenByStaleZenodoAssignment(): void
+    {
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $stale = Article::of($record);
+        $this->assertNull($stale->publication->getDoi());
+        $record->fill(['doi' => '10.5072/zenodo.12345', 'doi_status' => DoiStatus::Reserved])->save();
+        $otherDoi = '10.63802/late-native';
+        $doiId = Repo::doi()->add(Repo::doi()->newDataObject([
+            'doi' => $otherDoi, 'contextId' => $this->journal->getId(), 'status' => Doi::STATUS_UNREGISTERED,
+        ]));
+        // Simulate an assignment that became durable while the remote request was in flight.
+        DB::table('publications')->where('publication_id', $record->publication_id)->update(['doi_id' => $doiId]);
+        try {
+            app(AssignmentService::class)->assign($record, $stale);
+            $this->fail('A stale article overwrote a DOI');
+        } catch (NeedsReview $e) {
+            $this->assertSame('hasOtherDoi', $e->reason);
+        }
+        $this->assertSame($doiId, (int) DB::table('publications')->where('publication_id', $record->publication_id)->value('doi_id'));
+        $this->assertSame($otherDoi, $this->article($submission)->getDoi());
+    }
+
+    public function testLateRouteChangeStopsNewDoiWriteback(): void
+    {
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $stale = Article::of($record);
+        $record->fill(['doi' => '10.5072/zenodo.12345', 'doi_status' => DoiStatus::Reserved])->save();
+        $this->setPolicy(PolicyScope::Article, $submission->getId(), DoiRoute::Crossref);
+        try {
+            app(AssignmentService::class)->assign($record, $stale);
+            $this->fail('A reservation ignored a changed policy');
+        } catch (NeedsReview $e) {
+            $this->assertSame('notRouted', $e->reason);
+        }
+        $this->assertNull($this->article($submission)->getDoi());
     }
 
     public function testAReservedDoiCanNotBeChangedInOjs(): void

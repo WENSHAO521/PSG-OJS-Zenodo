@@ -123,6 +123,21 @@ msgstr "记录已在 Zenodo 发布，DOI {$doi} 已永久注册。"
 msgid "plugins.generic.psgZenodo.review.notPublished"
 msgstr "记录尚未在 Zenodo 发布。"
 
+msgid "plugins.generic.psgZenodo.review.articleChanged"
+msgstr "准备后文章元数据或文件已变更。请核对当前 OJS 文章并重新准备后再发布。"
+
+msgid "plugins.generic.psgZenodo.review.draftChanged"
+msgstr "准备期间 Zenodo 草稿元数据发生变更。请核对草稿后再发布。"
+
+msgid "plugins.generic.psgZenodo.review.jobCancelled"
+msgstr "任务已取消。不会开始其他写入；若先前请求的结果不确定，请核查 Zenodo。"
+
+msgid "plugins.generic.psgZenodo.review.environmentChanged"
+msgstr "期刊未启用或已切换至其他环境。未开始新的 Zenodo 写入，请恢复正确环境后再重试。"
+
+msgid "plugins.generic.psgZenodo.review.localFilesChanged"
+msgstr "OJS 当前公开的文件与已发布的 Zenodo 副本不同或无法验证。请核查文件；已发布记录未变更。"
+
 msgid "plugins.generic.psgZenodo.review.notPublishedInOjs"
 msgstr "文章尚未在 OJS 发表。Zenodo 记录会在 OJS 发表之后才发布。"
 

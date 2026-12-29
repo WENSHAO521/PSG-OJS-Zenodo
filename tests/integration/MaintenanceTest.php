@@ -79,6 +79,20 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame(0, SyncJob::where('record_id', $record->getKey())->whereNotNull('active_key')->count(), 'Nothing is sent by itself in manual mode');
     }
 
+    public function testChangedProofWithoutMetadataChangeIsDetectedByMaintenanceAndVerify(): void
+    {
+        [$submission, $record] = $this->depositedArticle();
+        $files = $this->zenodo->published()[0]['files'];
+        $this->addGalley($submission, $this->pdf('new local proof'), label: 'PDF2');
+        $this->maintain();
+        $this->assertSame('changed', $record->refresh()->file_status->value);
+        $this->assertSame('manual_review_required', $record->workflow_status->value);
+        $this->assertSame([ManualTasks::FILES_CHANGED], ManualTask::where('record_id', $record->getKey())->where('status', 'open')->pluck('type')->all());
+        $job = $this->perform(Operation::Verify, $record);
+        $this->assertSame('review_localFilesChanged', $job->last_error_code);
+        $this->assertSame($files, $this->zenodo->published()[0]['files']);
+    }
+
     public function testADoiThatResolvesIsVerifiedAndOneThatDoesNotIsReported(): void
     {
         $this->useProduction();

@@ -58,6 +58,10 @@ class JobExecutor
             $this->finish($job, JobStatus::Failed, 'no_record', 'The record of this job no longer exists');
             return;
         }
+        if ($job->context_id !== $record->context_id || $job->environment !== $record->environment) {
+            $this->finish($job, JobStatus::Failed, 'job_record_mismatch', __('plugins.generic.psgZenodo.review.environmentChanged'));
+            return;
+        }
 
         $this->records->forJob($job->getKey());
         try {

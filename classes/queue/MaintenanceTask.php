@@ -14,9 +14,11 @@ namespace APP\plugins\generic\psgZenodo\classes\queue;
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
 use APP\plugins\generic\psgZenodo\classes\lifecycle\Reminders;
 use APP\plugins\generic\psgZenodo\classes\migration\SchemaMigration;
+use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\models\HistoryEntry;
 use APP\plugins\generic\psgZenodo\classes\models\SyncJob;
 use APP\plugins\generic\psgZenodo\classes\state\JobStatus;
+use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
 use APP\plugins\generic\psgZenodo\classes\sync\Reconciler;
 use PKP\scheduledTask\ScheduledTask;
 
@@ -51,9 +53,33 @@ class MaintenanceTask extends ScheduledTask
     {
         $jobs = SyncJob::where('status', JobStatus::Running->value)->where('locked_until', '<', now())->get();
         foreach ($jobs as $job) {
+            $expired = fn () => SyncJob::whereKey($job->getKey())
+                ->where('status', JobStatus::Running->value)->where('locked_until', '<', now());
+            $cancelled = $expired()->where('cancel_requested', true)->update([
+                'status' => JobStatus::Cancelled->value,
+                'active_key' => null,
+                'lock_token' => null,
+                'locked_until' => null,
+                'last_error_code' => 'cancelled_interrupted',
+                'last_error' => __('plugins.generic.psgZenodo.review.jobCancelled'),
+                'finished_at' => now(),
+            ]);
+            if ($cancelled) {
+                $record = DepositRecord::find($job->record_id);
+                if ($record && !$record->isPublished() && $record->workflow_status->canBecome(WorkflowStatus::ManualReview)) {
+                    $record->fill([
+                        'workflow_status' => WorkflowStatus::ManualReview,
+                        'last_error_code' => 'cancelled_interrupted',
+                        'last_error' => __('plugins.generic.psgZenodo.review.jobCancelled'),
+                    ])->save();
+                }
+                continue;
+            }
             $isExhausted = $job->attempts >= $job->max_attempts;
-            $job->fill([
-                'status' => $isExhausted ? JobStatus::Dead : JobStatus::RetryScheduled,
+            // Re-check the cancellation flag atomically; a manager may have cancelled since
+            // the jobs were read. A cancelled interrupted job never returns to the queue.
+            $expired()->where('cancel_requested', false)->update([
+                'status' => $isExhausted ? JobStatus::Dead->value : JobStatus::RetryScheduled->value,
                 'active_key' => $isExhausted ? null : $job->active_key,
                 'available_at' => now(),
                 'lock_token' => null,
@@ -61,7 +87,7 @@ class MaintenanceTask extends ScheduledTask
                 'last_error_code' => 'interrupted',
                 'last_error' => __('plugins.generic.psgZenodo.maintenance.interrupted'),
                 'finished_at' => $isExhausted ? now() : null,
-            ])->save();
+            ]);
         }
         return $jobs->count();
     }

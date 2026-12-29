@@ -90,7 +90,7 @@ class SyncQueue
     public function retry(SyncJob $job, ?int $userId): bool
     {
         $key = "{$job->operation->value}:{$job->record_id}";
-        if ($job->status->isActive() || SyncJob::where('active_key', $key)->exists()) {
+        if ($job->status->isActive() || !$this->settings->mayRunJob($job->context_id, $job->environment) || SyncJob::where('active_key', $key)->exists()) {
             return false;
         }
         $job->fill([

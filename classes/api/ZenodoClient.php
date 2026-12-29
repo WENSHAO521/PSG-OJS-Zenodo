@@ -39,6 +39,9 @@ class ZenodoClient
     /** @var ?Closure(string[] $ids): void */
     private ?Closure $rorFallbackObserver = null;
 
+    /** @var ?Closure(string $method, string $path): void */
+    private ?Closure $writeGuard = null;
+
     public function __construct(
         private readonly ClientInterface $http,
         public readonly Environment $environment,
@@ -60,6 +63,12 @@ class ZenodoClient
     public function observeRorFallback(?callable $observer): void
     {
         $this->rorFallbackObserver = $observer ? $observer(...) : null;
+    }
+
+    /** @param callable(string $method, string $path): void $guard */
+    public function guardWrites(callable $guard): void
+    {
+        $this->writeGuard = $guard(...);
     }
 
     //
@@ -306,6 +315,9 @@ class ZenodoClient
 
     private function send(string $method, string $path, array $options = []): ResponseInterface
     {
+        if ($method !== 'GET' && $this->writeGuard) {
+            ($this->writeGuard)($method, $path);
+        }
         $options += [
             'timeout' => self::TIMEOUT,
             'connect_timeout' => self::CONNECT_TIMEOUT,

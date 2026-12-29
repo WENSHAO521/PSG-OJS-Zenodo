@@ -24,6 +24,7 @@ use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
 use APP\plugins\generic\psgZenodo\classes\files\DoiTextCheck;
 use APP\plugins\generic\psgZenodo\classes\files\FileCollector;
 use APP\plugins\generic\psgZenodo\classes\files\FileProblem;
+use APP\plugins\generic\psgZenodo\classes\files\FileReconciliation;
 use APP\plugins\generic\psgZenodo\classes\files\FileSync;
 use APP\plugins\generic\psgZenodo\classes\files\LocalFile;
 use APP\plugins\generic\psgZenodo\classes\history\RecordMatcher;
@@ -31,9 +32,9 @@ use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\metadata\MetadataMapper;
 use APP\plugins\generic\psgZenodo\classes\metadata\MetadataSummary;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
-use APP\plugins\generic\psgZenodo\classes\models\FileFingerprint;
 use APP\plugins\generic\psgZenodo\classes\models\RecordVersion;
 use APP\plugins\generic\psgZenodo\classes\queue\SyncQueue;
+use APP\plugins\generic\psgZenodo\classes\state\DoiProvider;
 use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\DoiStatus;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
@@ -82,7 +83,15 @@ class Synchronizer
      */
     public function run(Operation $operation, DepositRecord $record, array $payload = []): void
     {
+        $this->assertJobAllowed($record);
         $client = $this->clients->forContext($record->context_id, $record->environment);
+        $client->guardWrites(function (string $method, string $path) use ($record, $operation) {
+            $this->assertJobAllowed($record);
+            if ($operation === Operation::Publish && !$record->isPublished() && $method === 'POST' && str_ends_with($path, '/actions/publish')) {
+                // Last safe checkpoint; an already in-flight publication cannot be undone.
+                $this->assertPublicationCurrent($record, Article::of($record));
+            }
+        });
         $client->observe(fn (string $method, string $path, ?int $status) => $this->records->history(
             $record,
             'api',
@@ -156,6 +165,11 @@ class Synchronizer
         if (!$doi) {
             throw new NeedsReview('noDoi');
         }
+        // Also validate reservations in Sandbox when local DOI writeback is disabled.
+        $expected = $record->environment === Environment::Production ? DoiProvider::Zenodo : DoiProvider::ZenodoSandbox;
+        if (DoiIdentifier::provider($doi) !== $expected) {
+            throw new NeedsReview('unexpectedDoi', ['doi' => $doi]);
+        }
         if ($record->doi && !DoiIdentifier::same($record->doi, $doi)) {
             throw new NeedsReview('doiDiffers', ['doi' => $record->doi, 'remote' => $doi]);
         }
@@ -171,6 +185,9 @@ class Synchronizer
         $this->advance($record, WorkflowStatus::DoiReserved, $doi);
 
         if ($this->assignment->writesBack($record->environment)) {
+            // An in-flight remote reservation may have completed after cancellation or locking.
+            // Keep that reservation for recovery, but do not initiate a new local DOI assignment.
+            $this->assertJobAllowed($record);
             $this->assignment->assign($record, $article);
             if ($record->doi_status === DoiStatus::Reserved) {
                 $record->fill(['doi_status' => DoiStatus::Assigned, 'assigned_at' => now()])->save();
@@ -248,7 +265,30 @@ class Synchronizer
         if ($remote->isPublished()) {
             return;
         }
-        $article = $article->refreshed();
+        // Verify local and remote bytes again after the potentially long upload. A withdrawal,
+        // new galley or metadata revision must not be published from a stale prepared snapshot.
+        $article = Article::of($record);
+        $this->assertPublicationCurrent($record, $article);
+        $files = $this->collect($record, $article);
+        if ($record->files_hash !== FileCollector::hash($files)) {
+            $record->fill(['file_status' => FileStatus::Changed])->save();
+            throw new NeedsReview('articleChanged');
+        }
+        $different = $this->fileSync->draftDifferences($client->listDraftFiles($remote->id()), $files);
+        if ($different) {
+            $record->fill(['file_status' => FileStatus::Mismatch])->save();
+            throw new NeedsReview('filesDiffer', ['files' => $different]);
+        }
+        $current = RemoteState::draft($client->getDraft($remote->id()));
+        if (!DoiIdentifier::same($current->doi(), $remote->doi())) {
+            throw new NeedsReview('doiDiffers', ['doi' => (string) $remote->doi(), 'remote' => (string) $current->doi()]);
+        }
+        if ($this->summary->isChanged($remote->data, $current->data)) {
+            throw new NeedsReview('draftChanged');
+        }
+        // Make this fresh OJS read after the remote checks, immediately before the final write.
+        $article = Article::of($record);
+        $this->assertPublicationCurrent($record, $article);
         if ($this->assignment->writesBack($record->environment) && !DoiIdentifier::same($article->publication->getDoi(), $record->doi)) {
             throw new NeedsReview('doiNotInOjs', ['doi' => (string) $record->doi]);
         }
@@ -271,6 +311,24 @@ class Synchronizer
             throw $exception;
         }
         $this->settle($record, $article, $published);
+    }
+
+    private function assertPublicationCurrent(DepositRecord $record, Article $article): void
+    {
+        if (!$article->isPublished()) {
+            throw new NeedsReview('notPublishedInOjs');
+        }
+        if ($record->metadata_hash !== MetadataMapper::hash($this->bodies->build($record, $article))) {
+            throw new NeedsReview('articleChanged');
+        }
+    }
+
+    private function assertJobAllowed(DepositRecord $record): void
+    {
+        $this->records->assertJobNotCancelled();
+        if (!$this->settings->mayRunJob($record->context_id, $record->environment)) {
+            throw new NeedsReview('environmentChanged');
+        }
     }
 
     /**
@@ -303,7 +361,7 @@ class Synchronizer
             $this->records->history($record, 'update', message: __('plugins.generic.psgZenodo.history.metadataUpdated'));
         }
         $this->settle($record, $article, $remote);
-        $this->checkFilesUnchanged($record, $article);
+        app(FileReconciliation::class)->check($record, $article);
     }
 
     /**
@@ -317,16 +375,6 @@ class Synchronizer
             $this->lost($record, $remote);
         }
         $this->assertDoi($record, $remote);
-
-        // By content and not by name: a record made by hand has its own file names
-        $checksums = array_column($client->listRecordFiles($id), 'checksum');
-        $different = $record->files()->get()->filter(
-            fn (FileFingerprint $row) => $row->status === FileStatus::Verified && !in_array($row->remote_checksum, $checksums, true)
-        );
-        if ($different->isNotEmpty()) {
-            $record->fill(['file_status' => FileStatus::Mismatch])->save();
-            throw new NeedsReview('filesDiffer', ['files' => $different->pluck('remote_key')->all()]);
-        }
 
         // A sandbox DOI is never registered, so there is nothing to look up
         if ($record->environment === Environment::Production && $record->doi) {
@@ -345,6 +393,17 @@ class Synchronizer
             $this->tasks->settle($record, ManualTasks::DOI_UNRESOLVED);
         }
 
+        // Names may differ on a record created by hand, but every file must be accounted for,
+        // not merely each checksum that happened to be marked Verified earlier.
+        $different = $this->fileSync->storedDifferences($record->files()->get(), $client->listRecordFiles($id));
+        if ($different) {
+            $record->fill(['file_status' => FileStatus::Mismatch])->save();
+            throw new NeedsReview('filesDiffer', ['files' => $different]);
+        }
+
+        if (app(FileReconciliation::class)->check($record, Article::of($record))) {
+            throw new NeedsReview('localFilesChanged');
+        }
         $record->fill(['verified_at' => now()])->save();
         if ($record->workflow_status !== WorkflowStatus::SyncRequired && $record->workflow_status !== WorkflowStatus::Retracted) {
             $this->records->move($record, WorkflowStatus::Verified);
@@ -508,6 +567,13 @@ class Synchronizer
         $record->fill(['create_marker' => $marker, 'create_attempted_at' => now()])->save();
         try {
             $created = $client->createDraft($body + ['pids' => $pids]);
+        } catch (NeedsReview $exception) {
+            // The local write guard refused before the request (also before a fallback retry
+            // after a definite 400), so there is no uncertain remote creation to reconcile.
+            if (in_array($exception->reason, ['jobCancelled', 'environmentChanged'], true)) {
+                $record->fill(['create_attempted_at' => null])->save();
+            }
+            throw $exception;
         } catch (ApiException $exception) {
             // Only known no-write outcomes can clear this marker. A timeout or gateway error
             // may conceal a successful creation, including on a ROR fallback request.
@@ -670,24 +736,6 @@ class Synchronizer
             $this->records->history($record, 'file', message: trim(__('plugins.generic.psgZenodo.file.' . $problem->code) . ' ' . $problem->file));
         }
         return $files;
-    }
-
-    private function checkFilesUnchanged(DepositRecord $record, Article $article): void
-    {
-        // Without a hash the record had other files from the start, and a task said so when it was connected
-        if (!$article->isPublished() || $record->files_hash === null) {
-            return;
-        }
-        $files = $this->files->collect($article->submission, $article->publication, $article->context);
-        if ($this->files->isBlocked() || $record->files_hash === FileCollector::hash($files)) {
-            if ($record->file_status === FileStatus::Changed && $record->files_hash === FileCollector::hash($files)) {
-                $record->fill(['file_status' => FileStatus::Verified])->save();
-                $this->tasks->settle($record, ManualTasks::FILES_CHANGED);
-            }
-            return;
-        }
-        $record->fill(['file_status' => FileStatus::Changed])->save();
-        $this->tasks->open($record, ManualTasks::FILES_CHANGED, ['files' => array_map(fn ($file) => $file->key, $files)]);
     }
 
     private function assertDoi(DepositRecord $record, RemoteState $remote): void

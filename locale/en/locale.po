@@ -123,6 +123,21 @@ msgstr "The record is published on Zenodo, so its DOI {$doi} is registered for g
 msgid "plugins.generic.psgZenodo.review.notPublished"
 msgstr "The record has not been published on Zenodo."
 
+msgid "plugins.generic.psgZenodo.review.articleChanged"
+msgstr "The article metadata or files changed after preparation. Review the current OJS publication and prepare again before publishing."
+
+msgid "plugins.generic.psgZenodo.review.draftChanged"
+msgstr "The Zenodo draft metadata changed during preparation. Review the draft before publishing."
+
+msgid "plugins.generic.psgZenodo.review.jobCancelled"
+msgstr "The job was cancelled. No further write will be started; check Zenodo if a previous request had an uncertain result."
+
+msgid "plugins.generic.psgZenodo.review.environmentChanged"
+msgstr "This journal is inactive or no longer uses this record’s environment. No new Zenodo write was started. Restore the intended environment before retrying."
+
+msgid "plugins.generic.psgZenodo.review.localFilesChanged"
+msgstr "The current public OJS files differ from the published Zenodo copy or cannot be verified. Review the files; the published record was not modified."
+
 msgid "plugins.generic.psgZenodo.review.notPublishedInOjs"
 msgstr "The article has not been published in OJS yet. The Zenodo record follows it."
 

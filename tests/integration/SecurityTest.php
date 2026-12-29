@@ -15,6 +15,7 @@ use APP\plugins\generic\psgZenodo\classes\audit\AuditLogger;
 use APP\plugins\generic\psgZenodo\classes\models\AuditEntry;
 use APP\plugins\generic\psgZenodo\classes\models\Connection;
 use APP\plugins\generic\psgZenodo\classes\models\HistoryEntry;
+use APP\plugins\generic\psgZenodo\classes\queue\SyncQueue;
 use APP\plugins\generic\psgZenodo\classes\security\ConnectionTester;
 use APP\plugins\generic\psgZenodo\classes\security\ProductionGate;
 use APP\plugins\generic\psgZenodo\classes\security\Redactor;
@@ -190,6 +191,58 @@ class SecurityTest extends ZenodoTestCase
         $this->assertNotSame($test->remoteId(), $real->refresh()->remoteId());
         $this->assertSame(WorkflowStatus::DoiReserved, $test->refresh()->workflow_status);
         $this->assertSame(2, Connection::where('context_id', $this->journal->getId())->count());
+    }
+
+    public function testQueuedProductionJobCannotWriteAfterProductionIsLocked(): void
+    {
+        $id = $this->journal->getId();
+        $this->settings()->set($id, 'productionUnlocked', true);
+        $this->settings()->set($id, 'environment', 'production');
+        app(TokenVault::class)->store($id, Environment::Production, $this->zenodo->token);
+        $this->zenodo->prefix = '10.5281';
+        $this->routeToZenodo();
+        $record = $this->record($this->createArticle());
+        $job = app(SyncQueue::class)->add(Operation::Reserve, $record);
+        app(ProductionGate::class)->lock($id);
+        $this->attempt($job);
+        $this->assertSame('review_environmentChanged', $job->refresh()->last_error_code);
+        $this->assertSame([], $this->zenodo->log);
+        $this->assertFalse(app(SyncQueue::class)->retry($job, $this->manager->getId()));
+    }
+
+    public function testLockingProductionDuringUploadStopsTheNextWrite(): void
+    {
+        $id = $this->journal->getId();
+        $this->settings()->set($id, 'productionUnlocked', true);
+        $this->settings()->set($id, 'environment', 'production');
+        app(TokenVault::class)->store($id, Environment::Production, $this->zenodo->token);
+        $this->zenodo->prefix = '10.5281';
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $record = $this->record($submission);
+        $this->perform(Operation::Reserve, $record);
+        $this->addGalley($submission, $this->pdf($record->refresh()->doi));
+        $this->publishInOjs($submission);
+        $this->zenodo->afterRequest = function (string $method, string $path) use ($id) {
+            if ($method === 'POST' && str_ends_with($path, '/commit')) {
+                app(ProductionGate::class)->lock($id);
+            }
+        };
+        $job = $this->perform(Operation::Publish, $record);
+        $this->assertSame('review_environmentChanged', $job->last_error_code);
+        $this->assertCount(0, $this->zenodo->published());
+    }
+
+    public function testSandboxRejectsRealDoiEvenWithoutWriteback(): void
+    {
+        $this->allowWriteback(false);
+        $this->zenodo->prefix = '10.5281';
+        $this->routeToZenodo();
+        $record = $this->record($this->createArticle());
+        $job = $this->perform(Operation::Reserve, $record);
+        $this->assertSame('review_unexpectedDoi', $job->last_error_code);
+        $this->assertNull($record->refresh()->doi);
+        $this->assertCount(1, $this->zenodo->drafts());
     }
 
     public function testAProductionServerThatGivesATestDoiIsNotBelieved(): void
