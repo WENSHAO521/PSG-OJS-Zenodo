@@ -5,6 +5,7 @@
  *
  * Copyright (c) 2026 Panorama Scholarly Group Limited
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
  * @brief Apply a policy transition to the original OJS submission date, not publication or payment.
  */
 

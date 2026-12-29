@@ -531,8 +531,9 @@ class PsgZenodoController extends PKPBaseController
         }
         // Older callers that omit the new fields must not erase an existing transition.
         $previous = app(PolicyRepository::class)->find($scope, $scopeId);
+        // OJS's HTTP middleware converts an explicitly empty string to null. Both clear the date.
         $effectiveFrom = array_key_exists('effectiveFrom', $input)
-            ? $input['effectiveFrom'] : ($previous?->options['effectiveFrom'] ?? '');
+            ? ($input['effectiveFrom'] ?? '') : ($previous?->options['effectiveFrom'] ?? '');
         $prior = array_key_exists('priorRoute', $input)
             ? $input['priorRoute'] : ($previous?->options['priorRoute'] ?? 'crossref');
         $priorRoute = is_string($prior) ? DoiRoute::tryFrom($prior) : null;

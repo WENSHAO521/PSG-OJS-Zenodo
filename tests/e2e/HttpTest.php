@@ -214,12 +214,16 @@ class HttpTest extends ZenodoTestCase
         foreach ([
             ['effectiveFrom' => '2027-02-30'],
             ['effectiveFrom' => []],
-            ['effectiveFrom' => null],
+            ['effectiveFrom' => 20270101],
             ['priorRoute' => 'unknown'],
+            ['priorRoute' => null],
         ] as $invalid) {
             $this->json($save($invalid + $transition + $section), 400);
             $this->assertSame($before, $get());
         }
+        // The UI sends a blank date even when saving an ordinary policy without a transition.
+        $this->json($save(['effectiveFrom' => '', 'priorRoute' => 'crossref'] + $section));
+        $this->assertSame('', $saved($get())['effectiveFrom']);
         $this->json($save($transition + $section));
         $this->assertSame('2027-01-01', $saved($get())['effectiveFrom']);
         $this->assertSame('crossref', $saved($get())['priorRoute']);
@@ -227,6 +231,10 @@ class HttpTest extends ZenodoTestCase
         $this->json($save(['mode' => 'assisted'] + $section));
         $this->assertSame('2027-01-01', $saved($get())['effectiveFrom']);
         $this->json($save(['effectiveFrom' => ''] + $section));
+        $this->assertSame('', $saved($get())['effectiveFrom']);
+        // An explicit JSON null and an empty string are equivalent after HTTP middleware.
+        $this->json($save($transition + $section));
+        $this->json($this->call($manager, 'PUT', "policies/section/{$this->sectionId}", ['effectiveFrom' => null] + $section));
         $this->assertSame('', $saved($get())['effectiveFrom']);
     }
 
