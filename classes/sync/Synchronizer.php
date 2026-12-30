@@ -32,6 +32,7 @@ use APP\plugins\generic\psgZenodo\classes\lifecycle\ManualTasks;
 use APP\plugins\generic\psgZenodo\classes\metadata\MetadataMapper;
 use APP\plugins\generic\psgZenodo\classes\metadata\MetadataSummary;
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
+use APP\plugins\generic\psgZenodo\classes\models\FileFingerprint;
 use APP\plugins\generic\psgZenodo\classes\models\RecordVersion;
 use APP\plugins\generic\psgZenodo\classes\queue\SyncQueue;
 use APP\plugins\generic\psgZenodo\classes\state\DoiProvider;
@@ -395,7 +396,11 @@ class Synchronizer
 
         // Names may differ on a record created by hand, but every file must be accounted for,
         // not merely each checksum that happened to be marked Verified earlier.
-        $different = $this->fileSync->storedDifferences($record->files()->get(), $client->listRecordFiles($id));
+        // A record that was connected with other files than the article's has a task about that. Of
+        // such a record only the files that were the same then can be missing now.
+        $hasOtherFiles = $record->files_hash === null;
+        $rows = $record->files()->get()->filter(fn (FileFingerprint $row) => !$hasOtherFiles || $row->status === FileStatus::Verified);
+        $different = $this->fileSync->storedDifferences($rows, $client->listRecordFiles($id), !$hasOtherFiles);
         if ($different) {
             $record->fill(['file_status' => FileStatus::Mismatch])->save();
             throw new NeedsReview('filesDiffer', ['files' => $different]);
@@ -403,6 +408,9 @@ class Synchronizer
 
         if (app(FileReconciliation::class)->check($record, Article::of($record))) {
             throw new NeedsReview('localFilesChanged');
+        }
+        if ($record->file_status === FileStatus::Mismatch) {
+            $record->file_status = $hasOtherFiles ? FileStatus::Changed : FileStatus::Verified;
         }
         $record->fill(['verified_at' => now()])->save();
         if ($record->workflow_status !== WorkflowStatus::SyncRequired && $record->workflow_status !== WorkflowStatus::Retracted) {

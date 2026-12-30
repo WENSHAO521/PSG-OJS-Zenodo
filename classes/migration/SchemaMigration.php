@@ -44,6 +44,7 @@ class SchemaMigration extends Migration
     {
         return [
             1 => $this->createTables(...),
+            2 => $this->checkAgain(...),
         ];
     }
 
@@ -65,6 +66,21 @@ class SchemaMigration extends Migration
             $step();
             DB::table(self::VERSION_TABLE)->insert(['version' => $version, 'applied_at' => date('Y-m-d H:i:s')]);
         }
+    }
+
+    /**
+     * 1.2.2 marked published records for review when the plugin was paused, and each time it looked at a
+     * record that had been connected with other files. The scheduled task looks at these once more.
+     */
+    protected function checkAgain(): void
+    {
+        DB::table('psg_zenodo_records')
+            ->where('record_status', 'published')
+            ->where('workflow_status', 'manual_review_required')
+            ->where(fn ($query) => $query
+                ->where('last_error_code', 'review_environmentChanged')
+                ->orWhere(fn ($query) => $query->where('last_error_code', 'review_filesDiffer')->whereNull('files_hash')))
+            ->update(['workflow_status' => 'doi_verification_pending', 'last_error_code' => null, 'last_error' => null, 'updated_at' => null]);
     }
 
     /**

@@ -93,6 +93,50 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame($files, $this->zenodo->published()[0]['files']);
     }
 
+    public function testAClosedFileNoticeStaysClosedUntilTheFilesChangeAgain(): void
+    {
+        [$submission, $record] = $this->depositedArticle();
+        $this->addGalley($submission, $this->pdf('corrected typing error'), label: 'PDF2');
+        $this->maintain();
+        $open = fn () => ManualTask::where('record_id', $record->getKey())->where('status', 'open')->get();
+        $this->assertCount(1, $open());
+        app(ManualTasks::class)->close($open()->first(), $this->manager->getId(), null);
+        $this->drain();
+        $this->assertSame('verified', $record->refresh()->workflow_status->value, 'A person has seen it');
+        $this->assertSame('changed', $record->file_status->value, 'The files do differ, and the record says so');
+
+        Carbon::setTestNow(now()->addDays(2));
+        $this->maintain();
+        $this->drain();
+        $this->assertCount(0, $open(), 'Once is enough');
+        $this->perform(Operation::Update, $record, ['replace' => true]);
+        $this->drain();
+        $this->assertCount(0, $open());
+        $this->assertSame('verified', $record->refresh()->workflow_status->value);
+
+        $this->addGalley($submission, $this->pdf('and another one'), label: 'PDF3');
+        Carbon::setTestNow(now()->addDays(2));
+        $this->maintain();
+        $this->assertCount(1, $open(), 'This is news');
+    }
+
+    public function testAPauseOfThePluginLeavesPublishedRecordsAsTheyAre(): void
+    {
+        [, $record] = $this->depositedArticle();
+        $record->fill(['workflow_status' => 'doi_verification_pending'])->save();
+        $job = app(\APP\plugins\generic\psgZenodo\classes\queue\SyncQueue::class)->add(Operation::Verify, $record);
+        $this->settings()->set($this->journal->getId(), 'active', false);
+        $this->attempt($job);
+        $this->assertSame('doi_verification_pending', $record->refresh()->workflow_status->value, 'Nothing is wrong with the record');
+        $this->settings()->set($this->journal->getId(), 'active', true);
+        foreach ([7, 7] as $hours) {
+            Carbon::setTestNow(now()->addHours($hours));
+            $this->maintain();
+        }
+        $this->drain();
+        $this->assertSame('verified', $record->refresh()->workflow_status->value, 'The check is made up for');
+    }
+
     public function testADoiThatResolvesIsVerifiedAndOneThatDoesNotIsReported(): void
     {
         $this->useProduction();
@@ -247,6 +291,25 @@ class MaintenanceTest extends ZenodoTestCase
     //
     // Database and diagnostics
     //
+
+    public function testTheUpgradePutsWronglyMarkedRecordsBackInLine(): void
+    {
+        [, $record] = $this->depositedArticle();
+        $mark = function (string $code, ?string $filesHash) use ($record) {
+            DB::table('psg_zenodo_records')->where('record_id', $record->getKey())->update([
+                'workflow_status' => 'manual_review_required', 'last_error_code' => $code, 'last_error' => 'x', 'files_hash' => $filesHash,
+            ]);
+            DB::table(SchemaMigration::VERSION_TABLE)->where('version', 2)->delete();
+            (new SchemaMigration())->up();
+            return $record->refresh()->workflow_status->value;
+        };
+        $hash = $record->files_hash;
+        $this->assertSame('doi_verification_pending', $mark('review_environmentChanged', $hash));
+        $this->assertNull($record->last_error_code);
+        $this->assertSame('doi_verification_pending', $mark('review_filesDiffer', null), 'Connected with another file');
+        $this->assertSame('manual_review_required', $mark('review_filesDiffer', $hash), 'Something is wrong here');
+        $this->assertSame('manual_review_required', $mark('review_doiDiffers', null));
+    }
 
     public function testUpgradingTwiceKeepsTheData(): void
     {

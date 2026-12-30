@@ -202,6 +202,11 @@ class JobExecutor
     private function interrupt(DepositRecord $record, WorkflowStatus $status, string $code, string $message, Operation $operation): void
     {
         $changes = ['last_error_code' => $code, 'last_error' => $message];
+        if ($record->isPublished() && $record->workflow_status !== WorkflowStatus::RetryScheduled && in_array($code, ['review_environmentChanged', 'review_jobCancelled'], true)) {
+            // The job was stopped before it did anything. Nothing is wrong with the record, and what is due stays due.
+            $this->records->history($record, 'error', message: $message);
+            return;
+        }
         $isCheck = $operation === Operation::Communities
             || ($operation === Operation::Verify && $status !== WorkflowStatus::ManualReview);
         if (($record->isPublished() && $isCheck) || !$record->workflow_status->canBecome($status)) {

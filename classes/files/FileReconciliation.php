@@ -28,7 +28,7 @@ class FileReconciliation
     ) {
     }
 
-    /** True if the currently public OJS files differ or cannot be checked. */
+    /** True if the currently public OJS files differ or cannot be checked, and no person has said that this is fine. */
     public function check(DepositRecord $record, Article $article): bool
     {
         // A historically linked record may not have a known matching file snapshot.
@@ -56,11 +56,17 @@ class FileReconciliation
         if ($record->file_status !== FileStatus::Mismatch) {
             $record->fill(['file_status' => FileStatus::Changed])->save();
         }
+        // The files of a published record can not be replaced. Whoever closed the task about exactly
+        // these files has decided to leave it at that.
+        $state = $blocked ? 'unreadable' : FileCollector::hash($files);
+        if ($this->tasks->isDecided($record, ManualTasks::FILES_CHANGED, $state)) {
+            return false;
+        }
         if ($record->workflow_status === WorkflowStatus::Verified) {
             $this->records->move($record, WorkflowStatus::ManualReview);
         }
         $names = array_map(fn (LocalFile $file) => $file->key, $files);
-        $this->tasks->open($record, ManualTasks::FILES_CHANGED, ['files' => $names ?: ['—']]);
+        $this->tasks->open($record, ManualTasks::FILES_CHANGED, ['files' => $names ?: ['—']], $state);
         return true;
     }
 }

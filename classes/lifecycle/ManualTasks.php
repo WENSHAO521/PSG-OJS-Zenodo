@@ -13,6 +13,9 @@ namespace APP\plugins\generic\psgZenodo\classes\lifecycle;
 
 use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\models\ManualTask;
+use APP\plugins\generic\psgZenodo\classes\queue\SyncQueue;
+use APP\plugins\generic\psgZenodo\classes\state\Operation;
+use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 class ManualTasks
@@ -28,11 +31,19 @@ class ManualTasks
 
     /**
      * Open a task, unless the same one is open already.
+     *
+     * @param ?string $state What exactly the task is about, so that the decision of the person who closes it is kept
      */
-    public function open(DepositRecord $record, string $type, array $params = []): void
+    public function open(DepositRecord $record, string $type, array $params = [], ?string $state = null): void
     {
         $key = "{$type}:{$record->getKey()}";
-        if (ManualTask::where('open_key', $key)->exists()) {
+        if ($state !== null) {
+            $params['state'] = $state;
+        }
+        if ($task = ManualTask::where('open_key', $key)->first()) {
+            if (($task->params['state'] ?? null) !== $state) {
+                $task->fill(['params' => $params ?: null])->save();
+            }
             return;
         }
         try {
@@ -59,6 +70,22 @@ class ManualTasks
             'closed_at' => now(),
             'resolution' => $resolution,
         ])->save();
+        if ($userId !== null && $task->type === self::FILES_CHANGED) {
+            // The task was what kept the record from being verified
+            $record = DepositRecord::find($task->record_id);
+            if ($record?->isPublished() && $record->workflow_status === WorkflowStatus::ManualReview) {
+                app(SyncQueue::class)->add(Operation::Verify, $record, $userId);
+            }
+        }
+    }
+
+    /**
+     * Whether the last task of this kind was about the same thing and was closed by a person.
+     */
+    public function isDecided(DepositRecord $record, string $type, string $state): bool
+    {
+        $task = ManualTask::where('record_id', $record->getKey())->where('type', $type)->orderByDesc('task_id')->first();
+        return $task?->status === 'done' && $task->closed_by !== null && ($task->params['state'] ?? null) === $state;
     }
 
     /**

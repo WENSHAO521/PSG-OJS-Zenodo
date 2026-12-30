@@ -168,8 +168,8 @@ class FileSync
         return array_values(array_unique([...$different, ...array_keys($remaining)]));
     }
 
-    /** Verify a published record against the previously recorded local bytes, including extras. */
-    public function storedDifferences(iterable $rows, array $remoteFiles): array
+    /** Verify a published record against the previously recorded local bytes, including extras if all files are known. */
+    public function storedDifferences(iterable $rows, array $remoteFiles, bool $isComplete = true): array
     {
         $remaining = $this->byKey($remoteFiles);
         $different = [];
@@ -182,7 +182,7 @@ class FileSync
                 $different[] = $row->remote_key;
             }
         }
-        return array_values(array_unique([...$different, ...array_keys($remaining)]));
+        return array_values(array_unique([...$different, ...($isComplete ? array_keys($remaining) : [])]));
     }
 
     /** @param callable(array): bool $matches */

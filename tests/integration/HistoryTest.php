@@ -172,6 +172,9 @@ class HistoryTest extends ZenodoTestCase
         $this->assertSame(['by hand.pdf (0.0 KB)'], ManualTask::where('record_id', $record->getKey())->value('params')['remote'], 'So that a person can compare');
         $this->assertSame('succeeded', $this->perform(Operation::Update, $record)->status->value);
         $this->assertSame([ManualTasks::FILES_DIFFER], $types());
+        $this->drain();
+        $record->refresh();
+        $this->assertSame(['verified', null], [$record->workflow_status->value, $record->last_error_code], 'The other file is known and has its task. It is not an error each time the record is looked at.');
     }
 
     public function testNoRecordIsMadeForAZenodoDoiWithoutOne(): void
