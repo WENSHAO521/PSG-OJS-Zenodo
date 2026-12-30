@@ -193,6 +193,24 @@ class HistoryTest extends ZenodoTestCase
         $this->assertSame(['verified', 'verified'], [$record->workflow_status->value, $record->file_status->value]);
         $this->assertNotNull($record->files_hash);
         $this->assertSame('done', ManualTask::where('record_id', $record->getKey())->value('status'));
+
+        // The same when the article had a file too many, which is taken away
+        $record->fill(['files_hash' => null, 'file_status' => 'changed'])->save();
+        $extra = $this->addGalley($submission, 'one too many', 'txt', label: 'Extra');
+        $look = function () use ($record) {
+            DepositRecord::whereKey($record->getKey())->update(['reconciled_at' => null]);
+            app(Reconciler::class)->run();
+            $queued = SyncJob::where('record_id', $record->getKey())->whereNotNull('active_key')->count();
+            $this->drain();
+            $record->refresh();
+            return $queued;
+        };
+        $this->assertSame(1, $look());
+        $this->assertNull($record->files_hash);
+        $this->assertSame(0, $look(), 'Nothing new to look at');
+        Repo::galley()->delete(Repo::galley()->get($extra));
+        $this->assertSame(1, $look());
+        $this->assertNotNull($record->files_hash);
     }
 
     public function testNoRecordIsMadeForAZenodoDoiWithoutOne(): void

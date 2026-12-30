@@ -203,7 +203,8 @@ class JobExecutor
     {
         $changes = ['last_error_code' => $code, 'last_error' => $message];
         if ($record->isPublished() && $record->workflow_status !== WorkflowStatus::RetryScheduled && in_array($code, ['review_environmentChanged', 'review_jobCancelled'], true)) {
-            // The job was stopped before it did anything. Nothing is wrong with the record, and what is due stays due.
+            // The job was stopped, by a person or because the journal was paused. Nothing is wrong with the
+            // record: what is due stays due, and the daily comparison finds an update that was not finished.
             $this->records->history($record, 'error', message: $message);
             return;
         }

@@ -265,7 +265,9 @@ const parts = {
 		const waits = [];
 		let isBusy = true;
 		page.w.setTimeout = (work, time, ...rest) => wait.call(page.w, work, time === 20000 ? (waits.push(time), (isBusy = false), 50) : time, ...rest);
+		const sent = [];
 		page.w.fetch = async (address, options) => {
+			sent.push(options?.method === 'POST' ? options.body : String(address));
 			const response = await fetch(address, options);
 			if (!isBusy || !String(address).includes('/submissions/')) {
 				return response;
@@ -274,7 +276,9 @@ const parts = {
 			return {ok: response.ok, status: response.status, json: async () => (state.job ? {...state, job: {...state.job, status: 'retry_scheduled'}} : state)};
 		};
 		await page.press('Reserve DOI', () => panel);
-		await page.until(() => waits.length, 10000);
+		await page.until(() => waits.length && sent.length > 1, 10000);
+		assert.match(sent[0], /"publicationId":\d+/, 'The action is about the version that the page shows');
+		assert.match(sent[1], /submissions\/\d+\?publicationId=\d+/);
 		await page.until(() => /10\.5072\/zenodo\.\d+/.test(page.text(panel)), 25000);
 		assert.match(page.text(panel), /DOI reserved and in OJS/);
 		assert.match(page.text(panel), /DOI registered Not done/, 'A reservation is not shown as a registration');

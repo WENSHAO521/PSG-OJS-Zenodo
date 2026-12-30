@@ -118,6 +118,21 @@ class MaintenanceTest extends ZenodoTestCase
         Carbon::setTestNow(now()->addDays(2));
         $this->maintain();
         $this->assertCount(1, $open(), 'This is news');
+
+        // The same while a file can not be read
+        $empty = $this->addGalley($submission, '', label: 'PDF4');
+        $look = function () {
+            Carbon::setTestNow(now()->addDays(2));
+            $this->maintain();
+        };
+        $look();
+        app(ManualTasks::class)->close($open()->sole(), $this->manager->getId(), null);
+        $look();
+        $this->assertCount(0, $open());
+        $this->addGalley($submission, $this->pdf('something else'), label: 'PDF5');
+        $look();
+        $this->assertCount(1, $open(), 'Another file has changed since');
+        $this->assertNotNull(Repo::galley()->get($empty));
     }
 
     public function testAPauseOfThePluginLeavesPublishedRecordsAsTheyAre(): void

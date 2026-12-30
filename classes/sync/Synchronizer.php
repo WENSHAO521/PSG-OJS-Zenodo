@@ -409,11 +409,14 @@ class Synchronizer
         if ($hasOtherFiles && $article->isPublished()) {
             // The article may have got the file that Zenodo has in the meantime
             $files = $this->files->collect($article->submission, $article->publication, $article->context);
-            if ($files && !$this->files->isBlocked() && !$this->fileSync->compare($record, $remoteFiles, $files)) {
+            if ($files && !$this->files->isBlocked()) {
+                $stillDifferent = $this->fileSync->compare($record, $remoteFiles, $files);
                 $this->fileSync->forgetOthers($record, $files);
-                $record->fill(['file_status' => FileStatus::Verified, 'files_hash' => FileCollector::hash($files)])->save();
-                $this->tasks->settle($record, ManualTasks::FILES_DIFFER);
-                $hasOtherFiles = false;
+                if (!$stillDifferent) {
+                    $record->fill(['file_status' => FileStatus::Verified, 'files_hash' => FileCollector::hash($files)])->save();
+                    $this->tasks->settle($record, ManualTasks::FILES_DIFFER);
+                    $hasOtherFiles = false;
+                }
             }
         }
 

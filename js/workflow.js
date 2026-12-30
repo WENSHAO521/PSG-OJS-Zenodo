@@ -10,7 +10,7 @@
 	const {t, call, date, askRecordAction} = window.psgZenodo;
 
 	const PsgZenodoPanel = {
-		props: {submissionId: {type: Number, required: true}},
+		props: {submissionId: {type: Number, required: true}, publicationId: {type: Number, default: null}},
 		data: () => ({state: null, busy: false, timer: null, policy: {route: 'inherit', mode: 'inherit', reason: ''}, showsPolicy: false}),
 		computed: {
 			record() {
