@@ -19,6 +19,8 @@ use APP\plugins\generic\psgZenodo\classes\models\DepositRecord;
 use APP\plugins\generic\psgZenodo\classes\models\Notice;
 use APP\plugins\generic\psgZenodo\classes\state\LifecycleStatus;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
+use APP\plugins\generic\psgZenodo\classes\state\WorkflowStatus;
+use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
 use APP\submission\Submission;
 use Carbon\Carbon;
 use InvalidArgumentException;
@@ -159,6 +161,13 @@ class NoticeService
             if ($record->isPublished() && $state === LifecycleStatus::Retracted) {
                 // Zenodo has no retracted state and its support staff handle tombstones
                 $this->tasks->open($record, ManualTasks::RETRACTION);
+            } elseif ($state !== LifecycleStatus::Retracted) {
+                // The retraction was a mistake and was taken back: nobody must ask Zenodo for a tombstone now
+                $this->tasks->settle($record, ManualTasks::RETRACTION);
+                if ($record->workflow_status === WorkflowStatus::Retracted && $state !== LifecycleStatus::Withdrawn) {
+                    // Zenodo still says that the article is retracted
+                    app(RecordStore::class)->move($record, WorkflowStatus::SyncRequired);
+                }
             }
         }
     }

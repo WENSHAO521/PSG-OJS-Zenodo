@@ -228,9 +228,19 @@ class LifecycleTest extends ZenodoTestCase
         $this->assertSame('retracted', $record->refresh()->workflow_status->value);
         $this->assertSame($record->doi, $this->article($submission)->getDoi());
 
+        Repo::publication()->edit($this->article($submission), ['title' => ['en' => 'Retracted: On the reliability of tests']]);
+        $this->assertSame('synchronization_required', $record->refresh()->workflow_status->value, 'A retracted article can still be changed');
+        $this->perform(Operation::Update, $record);
+        $this->assertSame('retracted', $record->refresh()->workflow_status->value);
+
         app(NoticeService::class)->withdraw($notice, 'It was the wrong article');
         $this->assertSame('withdrawn', $notice->refresh()->status);
         $this->assertSame('current', $record->refresh()->lifecycle_status->value);
+        $this->assertSame('synchronization_required', $record->workflow_status->value, 'Zenodo still says that it is retracted');
+        $this->assertNotContains(ManualTasks::RETRACTION, $this->openTasks($record), 'Nobody asks Zenodo for a tombstone any more');
+        $this->perform(Operation::Update, $record);
+        $this->assertStringNotContainsString('RETRACTED', json_encode($this->zenodo->published()[0]['body']['metadata']));
+        $this->assertSame('doi_verification_pending', $record->refresh()->workflow_status->value);
     }
 
     public function testACorrectionWithADoiOfItsOwnIsLinkedBothWays(): void

@@ -341,5 +341,15 @@ class MaintenanceTest extends ZenodoTestCase
         app(TokenVault::class)->forget($this->journal->getId(), Environment::Sandbox);
         $checks = array_column(app(Diagnostics::class)->run($this->journal->getId()), 'result', 'check');
         $this->assertSame('warning', $checks['token']);
+        $this->assertSame('ok', $checks['deadJobs']);
+
+        $dead = fn (string $environment) => DB::table('psg_zenodo_jobs')->insert([
+            'context_id' => $this->journal->getId(), 'record_id' => 0, 'environment' => $environment, 'operation' => 'verify', 'status' => 'dead', 'batch_id' => $environment, 'available_at' => now(),
+        ]);
+        $result = fn () => app(Diagnostics::class)->run($this->journal->getId(), ['deadJobs'])[0]['result'];
+        $dead('production');
+        $this->assertSame('ok', $result(), 'The list does not show it, so nobody could do anything about it');
+        $dead('sandbox');
+        $this->assertSame('warning', $result());
     }
 }

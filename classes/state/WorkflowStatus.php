@@ -67,8 +67,8 @@ enum WorkflowStatus: string
                 ...$interrupted, self::Cancelled, self::Retracted,
             ],
             self::Cancelled => [self::Pending],
-            // Retraction is never hidden: the record can be updated, but not moved back
-            self::Retracted => [self::Retracted],
+            // Retraction is never hidden: an update leads back here for as long as the article is retracted
+            self::Retracted => [self::Retracted, self::SyncRequired],
         };
     }
 

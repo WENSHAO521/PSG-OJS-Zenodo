@@ -86,8 +86,9 @@ class Diagnostics
                 $waiting = SyncJob::whereIn('status', ['queued', 'retry_scheduled'])->where('available_at', '<', now()->subHour())->count();
                 return $this->result($name, $waiting === 0, (string) $waiting, failure: self::WARNING);
             },
-            'deadJobs' => function ($name) use ($contextId) {
-                $dead = SyncJob::where('context_id', $contextId)->where('status', 'dead')->count();
+            'deadJobs' => function ($name) use ($contextId, $environment) {
+                // The list of jobs shows those of the environment in use, so only they can be tried again
+                $dead = SyncJob::where('context_id', $contextId)->where('environment', $environment->value)->where('status', 'dead')->count();
                 return $this->result($name, $dead === 0, (string) $dead, failure: self::WARNING);
             },
             'pdfText' => fn ($name) => $this->result($name, (bool) Config::getVar('search', 'index[application/pdf]'), '', failure: self::WARNING),
