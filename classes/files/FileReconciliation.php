@@ -44,8 +44,10 @@ class FileReconciliation
         }
         $known = $record->files()->pluck('sha256')->all();
         $now = array_map(fn (LocalFile $file) => $file->sha256, $files);
-        // One that was taken away can make the difference too
-        return array_diff($now, $known) || array_diff($known, $now);
+        // One that was taken away can make the difference too, also one of two that look the same
+        sort($known);
+        sort($now);
+        return $now !== $known;
     }
 
     /** True if the currently public OJS files differ or cannot be checked, and no person has said that this is fine. */

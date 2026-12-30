@@ -317,6 +317,21 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertNotSame('', (string) $row->last_error);
     }
 
+    public function testOneCommunityThatFailsDoesNotHideTheAnswerOfAnother(): void
+    {
+        $this->zenodo->addCommunity('psg-journal', 'review');
+        $record = $this->recordInCommunities('psg-journal', 'no-such-community');
+        $this->assertSame('failed', $record->refresh()->community_status->value);
+        $row = $record->communities()->where('slug', 'psg-journal')->sole();
+        $this->zenodo->decide($row->request_id, 'accepted');
+        foreach ([7, 7] as $hours) {
+            Carbon::setTestNow(now()->addHours($hours));
+            $this->maintain();
+        }
+        $this->drain();
+        $this->assertSame('accepted', $row->refresh()->status->value);
+    }
+
     public function testATemporaryErrorOfACommunityIsTriedAgain(): void
     {
         $this->zenodo->addCommunity('psg-group', 'open', true);

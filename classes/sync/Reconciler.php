@@ -104,7 +104,9 @@ class Reconciler
             $limit
         );
         $this->enqueueDue(
-            DepositRecord::whereIn('community_status', ['pending', 'submitted'])
+            // The record shows the state that needs attention most. Another community may still have to answer.
+            DepositRecord::where(fn ($query) => $query->whereIn('community_status', ['pending', 'submitted'])
+                ->orWhereHas('communities', fn ($rows) => $rows->whereIn('status', ['pending', 'submitted'])))
                 ->where('record_status', RecordStatus::Published->value)
                 ->where($isDue),
             Operation::Communities,

@@ -211,6 +211,13 @@ class HistoryTest extends ZenodoTestCase
         Repo::galley()->delete(Repo::galley()->get($extra));
         $this->assertSame(1, $look());
         $this->assertNotNull($record->files_hash);
+
+        // And when one of two files that look the same is taken away
+        $record->fill(['files_hash' => null, 'file_status' => 'changed'])->save();
+        $twin = $record->files()->first()->replicate();
+        $twin->fill(['status' => 'mismatch', 'remote_key' => 'twin', 'remote_key_hash' => hash('sha256', 'twin')])->save();
+        $this->assertSame(1, $look());
+        $this->assertNotNull($record->files_hash);
     }
 
     public function testNoRecordIsMadeForAZenodoDoiWithoutOne(): void
