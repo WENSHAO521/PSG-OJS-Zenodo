@@ -48,6 +48,7 @@ class PsgZenodoPlugin extends GenericPlugin implements HasTaskScheduler
             return $isRegistered;
         }
         $this->bindServices();
+        SchemaMigration::bringUpToDate();
 
         $layer = app(CompatibilityManager::class)->layer();
         // On an OJS it does not know, or before its tables exist, the plugin keeps its hands off

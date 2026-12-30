@@ -166,7 +166,9 @@ jobs:
         run: |
           (cd plugin && tools/package.sh ../dist)
           PSG_WITHOUT_PLUGIN=1 plugin/tests/ci/setup-ojs.sh ojs "$OJS_TAG" mysqli
-          plugin/tests/e2e/package.sh ojs dist/*.tar.gz
+          # The last release whose tables are at step 1
+          curl -fsSL --retry 5 --max-time 60 -o old.tar.gz https://github.com/WENSHAO521/PSG-OJS-Zenodo/releases/download/v1.2.2.4/psgZenodo-OJS3.5-1.2.2.4.tar.gz
+          plugin/tests/e2e/package.sh ojs dist/*.tar.gz old.tar.gz
       - name: Use the pages and the API over HTTP
         env:
           PSG_E2E_URL: http://127.0.0.1:8035

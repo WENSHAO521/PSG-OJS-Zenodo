@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.check.help.ojsVersion"
 msgstr "The plugin was not tested with this version. On an unsupported version it changes nothing in OJS."
 
 msgid "plugins.generic.psgZenodo.check.help.schema"
-msgstr "Run the upgrade described in the guide."
+msgstr "The plugin tries this again on every page. If it stays like this after a reload, look in the server's PHP error log."
 
 msgid "plugins.generic.psgZenodo.check.help.constraints"
 msgstr "Two articles share a DOI, or a published record has no number. See the troubleshooting guide."

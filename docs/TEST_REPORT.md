@@ -1,6 +1,6 @@
 # 測試報告
 
-2026-12-30，版本 1.2.3.0，OJS 3.5.0-0 至 3.5.0-7。GitHub Actions 的即時結果見倉庫的 Actions 頁。
+2026-12-30，版本 1.2.4.0，OJS 3.5.0-0 至 3.5.0-7。GitHub Actions 的即時結果見倉庫的 Actions 頁。
 
 ## 結論
 
@@ -58,7 +58,7 @@
 | 13 | 歷史文章匹配既有記錄 | 通過 | `HistoryTest` |
 | 14 | 更正公告關聯原文 | 通過 | `LifecycleTest` |
 | 15 | 撤稿狀態 | 通過 | `LifecycleTest`、`HttpTest` |
-| 16 | 升級後資料完整 | 通過（1.2.3 是第一個帶有資料遷移步驟的版本） | `package.sh`、`MaintenanceTest` |
+| 16 | 升級後資料完整 | 通過（從已發行的 1.2.2.4 實際升級；1.2.3 的資料步驟經 OJS 外掛頁升級時不會執行，1.2.4 已修正） | `package.sh`、`MaintenanceTest` |
 | 17 | 停用後 OJS 正常 | 通過 | `package.sh` |
 | 18 | Sandbox 與正式環境隔離 | 通過 | `SecurityTest`、`GuardTest` |
 | 19 | 未授權者不能看其他期刊 | 通過 | `HttpTest` |

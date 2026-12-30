@@ -372,6 +372,48 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame(['published', 'unpublished'], [$published->refresh()->ojs_status, $draft->refresh()->ojs_status]);
     }
 
+    public function testOpenStepsAreAppliedWithoutTheInstaller(): void
+    {
+        [, $record] = $this->depositedArticle();
+        $steps = fn () => DB::table(SchemaMigration::VERSION_TABLE)->orderBy('version')->pluck('version')->all();
+        $all = $steps();
+        // As after an upgrade on the plugins page, which replaces the files and nothing else
+        DB::table(SchemaMigration::VERSION_TABLE)->where('version', '>', 1)->delete();
+        $record->fill(['workflow_status' => 'manual_review_required', 'last_error_code' => 'review_environmentChanged'])->save();
+        SchemaMigration::bringUpToDate();
+        $this->assertSame($all, $steps());
+        $this->assertSame('doi_verification_pending', $record->refresh()->workflow_status->value);
+
+        // Once is enough
+        $record->fill(['workflow_status' => 'manual_review_required', 'last_error_code' => 'review_environmentChanged'])->save();
+        SchemaMigration::bringUpToDate();
+        $this->assertSame('manual_review_required', $record->refresh()->workflow_status->value);
+    }
+
+    public function testAStepThatFailsDoesNotStopTheSite(): void
+    {
+        $migration = new class () extends SchemaMigration {
+            public static int $tries = 0;
+
+            protected function steps(): array
+            {
+                return parent::steps() + [999 => function () {
+                    self::$tries++;
+                    throw new \RuntimeException('This step can not be done');
+                }];
+            }
+        };
+        $log = ini_set('error_log', '/dev/null');
+        try {
+            $migration::bringUpToDate();
+            $migration::bringUpToDate();
+        } finally {
+            ini_set('error_log', $log);
+        }
+        $this->assertSame(2, $migration::$tries, 'It is tried again');
+        $this->assertSame(SchemaMigration::latestVersion(), SchemaMigration::currentVersion());
+    }
+
     public function testUpgradingTwiceKeepsTheData(): void
     {
         [, $record] = $this->depositedArticle();

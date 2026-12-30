@@ -6,7 +6,7 @@
  * Copyright (c) 2026 Panorama Scholarly Group Limited
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
- * @brief Creates and upgrades the plugin's tables. Runs on every install and upgrade, so each step checks what is already there.
+ * @brief Creates and upgrades the plugin's tables. Runs more than once, so each step checks what is already there.
  */
 
 namespace APP\plugins\generic\psgZenodo\classes\migration;
@@ -16,7 +16,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PKP\submission\PKPSubmission;
+use Throwable;
 
+/** @phpstan-consistent-constructor */
 class SchemaMigration extends Migration
 {
     public const VERSION_TABLE = 'psg_zenodo_schema';
@@ -65,7 +67,26 @@ class SchemaMigration extends Migration
                 continue;
             }
             $step();
-            DB::table(self::VERSION_TABLE)->insert(['version' => $version, 'applied_at' => date('Y-m-d H:i:s')]);
+            // Another request can have done the same step at the same time
+            DB::table(self::VERSION_TABLE)->insertOrIgnore(['version' => $version, 'applied_at' => date('Y-m-d H:i:s')]);
+        }
+    }
+
+    /**
+     * Apply the steps that are new since the tables were created. OJS runs a plugin's migration when it installs
+     * the plugin, and not when it upgrades one on the plugins page: there it only replaces the files.
+     */
+    public static function bringUpToDate(): void
+    {
+        $current = self::currentVersion();
+        if ($current === 0 || $current >= static::latestVersion()) {
+            return;
+        }
+        try {
+            (new static())->up();
+        } catch (Throwable $exception) {
+            // The site goes on, the diagnostics page shows the open step, and the next request tries again
+            error_log('PSG Zenodo: the tables could not be upgraded: ' . $exception->getMessage());
         }
     }
 
@@ -109,7 +130,7 @@ class SchemaMigration extends Migration
 
     public static function latestVersion(): int
     {
-        return max(array_keys((new self())->steps()));
+        return max(array_keys((new static())->steps()));
     }
 
     /**

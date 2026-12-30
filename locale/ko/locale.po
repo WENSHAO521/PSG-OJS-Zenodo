@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.check.help.ojsVersion"
 msgstr "이 버전에서는 테스트하지 않았습니다. 지원하지 않는 버전에서는 OJS를 전혀 변경하지 않습니다."
 
 msgid "plugins.generic.psgZenodo.check.help.schema"
-msgstr "안내서에 설명된 업그레이드를 실행하세요."
+msgstr "플러그인은 페이지를 열 때마다 다시 시도합니다. 새로 고친 뒤에도 그대로면 서버의 PHP 오류 로그를 확인하세요."
 
 msgid "plugins.generic.psgZenodo.check.help.constraints"
 msgstr "두 논문이 같은 DOI를 쓰거나 게시된 레코드에 번호가 없습니다. 문제 해결 안내서를 참고하세요."

@@ -1,9 +1,10 @@
 #!/bin/bash
 # Installs a package in a real OJS, uses it, upgrades it, turns it off and removes it.
-# tests/e2e/package.sh OJS_DIRECTORY PACKAGE    The OJS must be a new one that may be thrown away, without the plugin.
+# tests/e2e/package.sh OJS_DIRECTORY PACKAGE [OLD_PACKAGE]    OLD_PACKAGE is a published release to upgrade from. The OJS must be a new one that may be thrown away, without the plugin.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 package=$(realpath "$2")
+old=${3:+$(realpath "$3")}
 cd "$1"
 plugin=plugins/generic/psgZenodo
 [[ ! -e $plugin ]] || { echo "The plugin is there already" >&2; exit 1; }
@@ -61,4 +62,14 @@ grep -q kept "$scratch/last/psg_zenodo_audit.csv"
 expect index/login 200
 rm -r "$plugin"
 expect index/login 200
+if [[ $old ]]; then
+	# OJS runs no migration here, and what is loaded while it replaces the files is the old release
+	say "Upgrade a published release"
+	php "$here/e2e/install.php" "$old"
+	$tool check | grep "schema .* 1 / 1"
+	php "$here/e2e/install.php" "$package"
+	expect index/login 200
+	$tool check | grep "^OK .*schema"
+	rm -r "$plugin"
+fi
 say "Good"

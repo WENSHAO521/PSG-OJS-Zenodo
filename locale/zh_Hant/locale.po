@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.check.help.ojsVersion"
 msgstr "本外掛未在這個版本測試。在不支援的版本上，它不會改變 OJS 的任何行為。"
 
 msgid "plugins.generic.psgZenodo.check.help.schema"
-msgstr "請依指南執行升級。"
+msgstr "外掛每次開啟頁面都會再試。重新整理後仍是這樣，請查看伺服器的 PHP 錯誤日誌。"
 
 msgid "plugins.generic.psgZenodo.check.help.constraints"
 msgstr "有兩篇文章共用 DOI，或已發布記錄缺少編號。請見疑難排解指南。"

@@ -937,7 +937,7 @@ msgid "plugins.generic.psgZenodo.check.help.ojsVersion"
 msgstr "本插件未在这个版本测试。在不支持的版本上，它不会改变 OJS 的任何行为。"
 
 msgid "plugins.generic.psgZenodo.check.help.schema"
-msgstr "请依指南执行升级。"
+msgstr "插件每次打开页面都会再试。刷新后仍是这样，请查看服务器的 PHP 错误日志。"
 
 msgid "plugins.generic.psgZenodo.check.help.constraints"
 msgstr "有两篇文章共用 DOI，或已发布记录缺少编号。请见疑难排解指南。"
