@@ -14,6 +14,7 @@ namespace APP\plugins\generic\psgZenodo\tests\integration;
 use APP\facades\Repo;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
 use APP\plugins\generic\psgZenodo\classes\doi\RoutingEngine;
+use APP\plugins\generic\psgZenodo\classes\files\FileCollector;
 use APP\plugins\generic\psgZenodo\classes\history\CsvFile;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryCenter;
 use APP\plugins\generic\psgZenodo\classes\history\HistoryPlan;
@@ -27,6 +28,7 @@ use APP\plugins\generic\psgZenodo\classes\state\DoiRoute;
 use APP\plugins\generic\psgZenodo\classes\state\Environment;
 use APP\plugins\generic\psgZenodo\classes\state\NoticeType;
 use APP\plugins\generic\psgZenodo\classes\state\Operation;
+use APP\plugins\generic\psgZenodo\classes\sync\Reconciler;
 use APP\plugins\generic\psgZenodo\tests\support\ZenodoTestCase;
 use APP\submission\Submission;
 use InvalidArgumentException;
@@ -175,6 +177,22 @@ class HistoryTest extends ZenodoTestCase
         $this->drain();
         $record->refresh();
         $this->assertSame(['verified', null], [$record->workflow_status->value, $record->last_error_code], 'The other file is known and has its task. It is not an error each time the record is looked at.');
+
+        // Somebody puts the file into OJS that Zenodo has
+        $this->addGalley($submission, 'other', 'txt', label: 'Text');
+        DepositRecord::whereKey($record->getKey())->update(['reconciled_at' => null]);
+        app(Reconciler::class)->run();
+        $this->drain();
+        $this->assertNull($record->refresh()->files_hash, 'Still another one');
+        $this->zenodo->state['records'][$id]['files'] = [];
+        foreach (app(FileCollector::class)->collect($submission, $this->article($submission), $this->journal) as $number => $file) {
+            $this->zenodo->state['records'][$id]['files']["name {$number}"] = ['key' => "name {$number}", 'status' => 'completed', 'size' => $file->size, 'checksum' => 'md5:' . $file->md5];
+        }
+        $this->perform(Operation::Verify, $record);
+        $record->refresh();
+        $this->assertSame(['verified', 'verified'], [$record->workflow_status->value, $record->file_status->value]);
+        $this->assertNotNull($record->files_hash);
+        $this->assertSame('done', ManualTask::where('record_id', $record->getKey())->value('status'));
     }
 
     public function testNoRecordIsMadeForAZenodoDoiWithoutOne(): void

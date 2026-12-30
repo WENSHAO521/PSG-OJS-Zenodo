@@ -15,6 +15,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PKP\submission\PKPSubmission;
 
 class SchemaMigration extends Migration
 {
@@ -81,6 +82,12 @@ class SchemaMigration extends Migration
                 ->where('last_error_code', 'review_environmentChanged')
                 ->orWhere(fn ($query) => $query->where('last_error_code', 'review_filesDiffer')->whereNull('files_hash')))
             ->update(['workflow_status' => 'doi_verification_pending', 'last_error_code' => null, 'last_error' => null, 'updated_at' => null]);
+        // Records that were made for articles OJS had published before said the opposite
+        DB::table('psg_zenodo_records')
+            ->where('ojs_status', 'unpublished')
+            ->where('record_status', '<>', 'published')
+            ->whereIn('publication_id', fn ($query) => $query->select('publication_id')->from('publications')->where('status', PKPSubmission::STATUS_PUBLISHED))
+            ->update(['ojs_status' => 'published']);
     }
 
     /**

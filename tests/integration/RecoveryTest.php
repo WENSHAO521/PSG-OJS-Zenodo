@@ -270,6 +270,23 @@ class RecoveryTest extends ZenodoTestCase
         $this->assertSame(WorkflowStatus::Verified, $record->refresh()->workflow_status);
     }
 
+    /** The worker was killed after it had said that it publishes and before Zenodo heard of it */
+    public function testAWorkerThatStopsJustBeforePublishingIsReplaced(): void
+    {
+        [, $record] = $this->readyArticle();
+        $this->perform(Operation::Prepare, $record);
+        $job = app(SyncQueue::class)->add(Operation::Publish, $record);
+        $job->fill(['status' => JobStatus::Running, 'attempts' => 1, 'locked_until' => now()->subMinute(), 'lock_token' => 'gone'])->save();
+        $record->refresh()->fill(['workflow_status' => WorkflowStatus::Publishing, 'lock_token' => 'gone', 'locked_until' => now()->subMinute()])->save();
+
+        (new MaintenanceTask())->execute();
+        $this->drain();
+
+        $this->assertSame(JobStatus::Succeeded, $job->refresh()->status, (string) $job->last_error);
+        $this->assertSame(WorkflowStatus::Verified, $record->refresh()->workflow_status);
+        $this->assertCount(1, $this->zenodo->published());
+    }
+
     public function testUnpublishDuringUploadStopsZenodoPublication(): void
     {
         [, $record] = $this->readyArticle();

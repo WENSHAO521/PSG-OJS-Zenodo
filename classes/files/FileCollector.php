@@ -70,16 +70,18 @@ class FileCollector
 
         $files = [];
         $total = 0;
-        foreach ($this->candidates($submission, $publication, $context) as [$submissionFile, $galley, $key]) {
+        foreach ($this->candidates($submission, $publication, $context) as [$submissionFile, $galley, $key, $name]) {
             $file = $this->fingerprint($submissionFile, $galley, $key);
             if (!$file) {
                 continue;
             }
-            if (isset($files[$file->sha256])) {
+            // A page needs each of its images under the name it uses, even when two of them look the same
+            $content = "{$file->sha256}/{$name}";
+            if (isset($files[$content])) {
                 $this->problems[] = new FileProblem('duplicate', $key, false);
                 continue;
             }
-            $files[$file->sha256] = $file;
+            $files[$content] = $file;
             $total += $file->size;
         }
 
@@ -129,7 +131,7 @@ class FileCollector
     }
 
     /**
-     * @return iterable<array{SubmissionFile, ?Galley, string}>
+     * @return iterable<array{SubmissionFile, ?Galley, string, string}> The file, its galley, its name on Zenodo, and the name other files refer to it by
      */
     private function candidates(Submission $submission, Publication $publication, Context $context): iterable
     {
@@ -150,8 +152,8 @@ class FileCollector
         $galleys = Repo::galley()->getCollector()->filterByPublicationIds([$publication->getId()])->getMany();
         foreach ($galleys as $galley) { /** @var Galley $galley */
             $fileId = $galley->getData('submissionFileId');
-            // A galley without a file is a link to another site
-            $submissionFile = $fileId ? Repo::submissionFile()->get($fileId) : null;
+            // A galley can be a link to another site. Readers are sent there even when it has kept an earlier file.
+            $submissionFile = $fileId && !$galley->getData('urlRemote') ? Repo::submissionFile()->get($fileId) : null;
             if (!$submissionFile || (int) $submissionFile->getData('fileStage') !== SubmissionFile::SUBMISSION_FILE_PROOF) {
                 continue;
             }
@@ -160,7 +162,7 @@ class FileCollector
                 $this->problems[] = new FileProblem('supplementarySkipped', (string) $galley->getLabel(), false);
                 continue;
             }
-            yield [$submissionFile, $galley, $unique($this->name($submission, $publication, $context, $submissionFile, (string) $galley->getLabel()))];
+            yield [$submissionFile, $galley, $unique($this->name($submission, $publication, $context, $submissionFile, (string) $galley->getLabel())), ''];
 
             $dependents = Repo::submissionFile()->getCollector()
                 ->filterByAssoc(Application::ASSOC_TYPE_SUBMISSION_FILE, [$submissionFile->getId()])
@@ -170,7 +172,8 @@ class FileCollector
                 ->getMany();
             foreach ($dependents as $dependent) {
                 // The HTML refers to these by name, so the name is kept
-                yield [$dependent, $galley, $unique($this->safeName((string) $dependent->getLocalizedData('name')))];
+                $name = $this->safeName((string) $dependent->getLocalizedData('name'));
+                yield [$dependent, $galley, $unique($name), $name];
             }
         }
 
@@ -181,7 +184,7 @@ class FileCollector
                 ->filterBySubmissionIds([$submission->getId()])
                 ->getMany();
             foreach ($jats as $submissionFile) {
-                yield [$submissionFile, null, $unique($this->name($submission, $publication, $context, $submissionFile, 'jats'))];
+                yield [$submissionFile, null, $unique($this->name($submission, $publication, $context, $submissionFile, 'jats')), ''];
             }
         }
     }

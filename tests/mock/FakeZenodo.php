@@ -214,6 +214,13 @@ class FakeZenodo
             ] + $record;
             return $this->json(201, $this->show($this->state['records'][$newId], true));
         }
+        if ($action === 'requests' && $method === 'GET') {
+            $requests = array_filter($this->state['requests'], fn (array $request) => $request['record'] === $record['id']);
+            return $this->json(200, ['hits' => ['hits' => array_map(fn (array $request) => [
+                'id' => $request['id'], 'status' => $request['status'], 'is_open' => $request['status'] === 'submitted',
+                'receiver' => ['community' => $request['community']], 'topic' => ['record' => $request['record']],
+            ], array_reverse(array_values($requests)))]]);
+        }
         if ($action === 'communities' && $method === 'POST') {
             return $this->offer($record, $data['communities'] ?? []);
         }

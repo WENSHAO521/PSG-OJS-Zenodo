@@ -39,6 +39,9 @@ msgstr "\"{$itemTitle}\" keeps an existing DOI or one entered by hand, so none w
 msgid "plugins.generic.psgZenodo.publish.noDoi"
 msgstr "This article is to get its DOI from Zenodo, and none has been reserved yet. Reserve it under \"Zenodo\" in the publication menu so that the PDF can show it."
 
+msgid "plugins.generic.psgZenodo.community.noRequest"
+msgstr "Zenodo has no request to this community for the record. Offer it again."
+
 msgid "plugins.generic.psgZenodo.community.unknown"
 msgstr "Zenodo has no community with this name."
 
@@ -239,6 +242,9 @@ msgstr "The policies do not give this article a Zenodo DOI."
 
 msgid "plugins.generic.psgZenodo.error.actionNotPossible"
 msgstr "This is not possible in the present state. Load the page again to see it."
+
+msgid "plugins.generic.psgZenodo.error.recordChanged"
+msgstr "The record on this page is not the one in use any more. Load the page again and check it."
 
 msgid "plugins.generic.psgZenodo.error.confirmNeeded"
 msgstr "This can not be undone and has to be confirmed."

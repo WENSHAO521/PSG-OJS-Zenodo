@@ -117,6 +117,7 @@ class CommunityService
             // An earlier try whose answer was lost shows up as "already"
             $isKnown = $exception->mentions('already');
             $row->fill([
+                'request_id' => $isKnown ? $this->findRequest($record, $client, $row) : null,
                 'status' => $isKnown ? CommunityStatus::Submitted : CommunityStatus::Failed,
                 'last_error' => $isKnown ? null : $this->reason($exception),
                 'checked_at' => now(),
@@ -134,7 +135,14 @@ class CommunityService
 
     private function refresh(DepositRecord $record, ZenodoClient $client, CommunitySubmission $row): void
     {
+        // Without its number nobody would ever hear of the community's answer
+        $row->request_id ??= $this->findRequest($record, $client, $row);
         if (!$row->request_id) {
+            $row->fill([
+                'status' => CommunityStatus::Failed,
+                'last_error' => __('plugins.generic.psgZenodo.community.noRequest'),
+                'checked_at' => now(),
+            ])->save();
             return;
         }
         $request = $client->getRequest($row->request_id);
@@ -145,6 +153,20 @@ class CommunityService
         if ($row->status === CommunityStatus::Declined) {
             $this->tasks->open($record, ManualTasks::COMMUNITY_DECLINED, ['community' => $row->slug]);
         }
+    }
+
+    /**
+     * The number of the newest request to include the record in the community. An open one comes first.
+     */
+    private function findRequest(DepositRecord $record, ZenodoClient $client, CommunitySubmission $row): ?string
+    {
+        $requests = array_filter(
+            $client->listRecordRequests($record->zenodo_record_id),
+            fn (array $request) => ($request['receiver']['community'] ?? null) === $row->community_id
+        );
+        $open = array_filter($requests, fn (array $request) => $request['is_open'] ?? false);
+        $request = reset($open) ?: reset($requests);
+        return $request ? (string) $request['id'] : null;
     }
 
     /**

@@ -249,6 +249,16 @@ class ZenodoClient
         ]);
     }
 
+    /**
+     * The newest requests about a record, such as those to include it in a community.
+     *
+     * @return array[]
+     */
+    public function listRecordRequests(string $id): array
+    {
+        return $this->json('GET', $this->recordPath($id, '/requests'), query: ['size' => 50, 'sort' => 'newest'])['hits']['hits'] ?? [];
+    }
+
     public function getRequest(string $requestId): array
     {
         return $this->json('GET', 'requests/' . $this->id($requestId));

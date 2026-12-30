@@ -400,10 +400,21 @@ class Synchronizer
         // such a record only the files that were the same then can be missing now.
         $hasOtherFiles = $record->files_hash === null;
         $rows = $record->files()->get()->filter(fn (FileFingerprint $row) => !$hasOtherFiles || $row->status === FileStatus::Verified);
-        $different = $this->fileSync->storedDifferences($rows, $client->listRecordFiles($id), !$hasOtherFiles);
+        $remoteFiles = $client->listRecordFiles($id);
+        $different = $this->fileSync->storedDifferences($rows, $remoteFiles, !$hasOtherFiles);
         if ($different) {
             $record->fill(['file_status' => FileStatus::Mismatch])->save();
             throw new NeedsReview('filesDiffer', ['files' => $different]);
+        }
+        if ($hasOtherFiles && $article->isPublished()) {
+            // The article may have got the file that Zenodo has in the meantime
+            $files = $this->files->collect($article->submission, $article->publication, $article->context);
+            if ($files && !$this->files->isBlocked() && !$this->fileSync->compare($record, $remoteFiles, $files)) {
+                $this->fileSync->forgetOthers($record, $files);
+                $record->fill(['file_status' => FileStatus::Verified, 'files_hash' => FileCollector::hash($files)])->save();
+                $this->tasks->settle($record, ManualTasks::FILES_DIFFER);
+                $hasOtherFiles = false;
+            }
         }
 
         if (app(FileReconciliation::class)->check($record, Article::of($record))) {
@@ -779,6 +790,10 @@ class Synchronizer
      */
     private function advance(DepositRecord $record, WorkflowStatus $status, ?string $message = null): void
     {
+        if ($record->workflow_status === WorkflowStatus::Publishing) {
+            // The worker stopped before Zenodo published the draft: everything up to there was done
+            $this->records->move($record, WorkflowStatus::ReadyToPublish);
+        }
         $current = array_search($record->workflow_status, self::PROGRESS, true);
         if ($current === false || $current < array_search($status, self::PROGRESS, true)) {
             $this->records->move($record, $status, $message);

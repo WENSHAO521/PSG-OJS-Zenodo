@@ -235,20 +235,56 @@ class FilesTest extends ZenodoTestCase
         }
     }
 
-    public function testImagesOfAnHtmlGalleyComeAlongAndSupplementaryFilesOnlyWhenChosen(): void
+    private function addDependent(Submission $submission, int $htmlId, string $name): void
     {
-        $submission = $this->publishInOjs($this->createArticle());
-        $galleyId = $this->addGalley($submission, '<html><body><img src="figure 1.png"></body></html>', 'html', label: 'HTML');
-        $htmlId = Repo::galley()->get($galleyId)->getData('submissionFileId');
         $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $temporary = tempnam(sys_get_temp_dir(), 'psg');
         file_put_contents($temporary, $image);
         $path = Repo::submissionFile()->getSubmissionDir($this->journal->getId(), $submission->getId()) . '/' . uniqid() . '.png';
         $fileId = app()->get('file')->add($temporary, $path);
+        unlink($temporary);
         Repo::submissionFile()->add(Repo::submissionFile()->newDataObject([
-            'fileId' => $fileId, 'fileStage' => SubmissionFile::SUBMISSION_FILE_DEPENDENT, 'name' => ['en' => 'figure1.png'], 'submissionId' => $submission->getId(),
+            'fileId' => $fileId, 'fileStage' => SubmissionFile::SUBMISSION_FILE_DEPENDENT, 'name' => ['en' => $name], 'submissionId' => $submission->getId(),
             'uploaderUserId' => 1, 'assocType' => Application::ASSOC_TYPE_SUBMISSION_FILE, 'assocId' => $htmlId,
         ]));
+    }
+
+    public function testAPageGetsEachImageUnderTheNameItUses(): void
+    {
+        $this->routeToZenodo();
+        $submission = $this->publishInOjs($this->createArticle());
+        foreach (['HTML', 'HTML 2'] as $label) {
+            $galleyId = $this->addGalley($submission, "<html><body>{$label}<img src=\"logo.png\"><img src=\"header.png\"></body></html>", 'html', label: $label);
+            $htmlId = Repo::galley()->get($galleyId)->getData('submissionFileId');
+            $this->addDependent($submission, $htmlId, 'logo.png');
+            $this->addDependent($submission, $htmlId, 'header.png');
+        }
+        [$files, $problems] = $this->collect($submission);
+        $names = array_map(fn ($file) => $file->key, $files);
+        $this->assertCount(4, $files, implode(', ', $names));
+        $this->assertContains('logo.png', $names);
+        $this->assertContains('header.png', $names, 'It looks like the other one, and the page still needs it');
+        $this->assertSame(['duplicate', 'duplicate'], $problems, 'The second page finds both');
+        $this->perform(Operation::Prepare, $this->record($submission));
+        $this->assertCount(4, $this->zenodo->drafts()[0]['files'], 'Zenodo gets all of them');
+    }
+
+    public function testAGalleyThatBecameALinkIsLeftOut(): void
+    {
+        $submission = $this->publishInOjs($this->createArticle());
+        $this->addGalley($submission, $this->pdf('new'));
+        $galleyId = $this->addGalley($submission, $this->pdf('old'), label: 'Old');
+        Repo::galley()->edit(Repo::galley()->get($galleyId), ['urlRemote' => 'https://example.org/article.pdf']);
+        [$files] = $this->collect($submission);
+        $this->assertCount(1, $files, 'Readers are sent to the other site and never see the earlier file');
+    }
+
+    public function testImagesOfAnHtmlGalleyComeAlongAndSupplementaryFilesOnlyWhenChosen(): void
+    {
+        $submission = $this->publishInOjs($this->createArticle());
+        $galleyId = $this->addGalley($submission, '<html><body><img src="figure 1.png"></body></html>', 'html', label: 'HTML');
+        $htmlId = Repo::galley()->get($galleyId)->getData('submissionFileId');
+        $this->addDependent($submission, $htmlId, 'figure1.png');
         /** @var \PKP\submission\GenreDAO $genres */
         $genres = \PKP\db\DAORegistry::getDAO('GenreDAO');
         $data = Repo::galley()->get($this->addGalley($submission, $this->pdf('data'), label: 'Data'));

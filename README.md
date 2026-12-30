@@ -6,7 +6,7 @@ It reserves a Zenodo DOI for an article before typesetting, writes it to OJS, de
 
 ## 目前狀態
 
-**1.2.2：新增首次投稿日期路由。** 日期留空維持原行為；需要過渡期政策的期刊應設定生效日期及舊路由，並驗收後才開啟自動化。 每本期刊都從 Sandbox 開始，走完一次並驗收後才能切換到正式的 Zenodo。已測與未測的項目見 [測試報告](docs/TEST_REPORT.md)。
+**1.2.3：全面自查後的修正版。** 改動見 [CHANGELOG](CHANGELOG.md)。每本期刊都從 Sandbox 開始，走完一次並驗收後才能切換到正式的 Zenodo。已測與未測的項目見 [測試報告](docs/TEST_REPORT.md)。
 
 | | |
 |---|---|

@@ -260,7 +260,21 @@ const parts = {
 		link.click();
 		const panel = await page.until(() => page.d.querySelector('.psgZenodo--panel dl')?.closest('.psgZenodo--panel'));
 		assert.match(page.text(panel), /None yet/);
+		// Zenodo is busy at first: the panel keeps looking until the job that waits for its next try is done
+		const {fetch, setTimeout: wait} = page.w;
+		const waits = [];
+		let isBusy = true;
+		page.w.setTimeout = (work, time, ...rest) => wait.call(page.w, work, time === 20000 ? (waits.push(time), (isBusy = false), 50) : time, ...rest);
+		page.w.fetch = async (address, options) => {
+			const response = await fetch(address, options);
+			if (!isBusy || !String(address).includes('/submissions/')) {
+				return response;
+			}
+			const state = await response.json();
+			return {ok: response.ok, status: response.status, json: async () => (state.job ? {...state, job: {...state.job, status: 'retry_scheduled'}} : state)};
+		};
 		await page.press('Reserve DOI', () => panel);
+		await page.until(() => waits.length, 10000);
 		await page.until(() => /10\.5072\/zenodo\.\d+/.test(page.text(panel)), 25000);
 		assert.match(page.text(panel), /DOI reserved and in OJS/);
 		assert.match(page.text(panel), /DOI registered Not done/, 'A reservation is not shown as a registration');

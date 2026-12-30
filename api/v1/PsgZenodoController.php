@@ -21,6 +21,7 @@ use APP\plugins\generic\psgZenodo\classes\core\Diagnostics;
 use APP\plugins\generic\psgZenodo\classes\core\JournalCounts;
 use APP\plugins\generic\psgZenodo\classes\core\Presenter;
 use APP\plugins\generic\psgZenodo\classes\core\Settings;
+use APP\plugins\generic\psgZenodo\classes\doi\DoiIdentifier;
 use APP\plugins\generic\psgZenodo\classes\doi\DoiResolver;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyRepository;
 use APP\plugins\generic\psgZenodo\classes\doi\PolicyScope;
@@ -55,6 +56,7 @@ use APP\plugins\generic\psgZenodo\classes\sync\NeedsReview;
 use APP\plugins\generic\psgZenodo\classes\sync\RecordPreview;
 use APP\plugins\generic\psgZenodo\classes\sync\RecordStore;
 use APP\plugins\generic\psgZenodo\classes\sync\RetryLater;
+use APP\publication\Publication;
 use APP\submission\Submission;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -481,7 +483,7 @@ class PsgZenodoController extends PKPBaseController
     {
         $policy = $this->readPolicy($request->route('scope'), $request->route('scopeId'), $request->all());
         $this->storePolicy($policy);
-        return $policy['scope'] === PolicyScope::Article ? $this->describeSubmission($this->submission($policy['scopeId'])) : $this->getPolicies($request);
+        return $policy['scope'] === PolicyScope::Article ? $this->describeSubmission($this->submission($policy['scopeId']), $request) : $this->getPolicies($request);
     }
 
     /**
@@ -730,7 +732,7 @@ class PsgZenodoController extends PKPBaseController
         if (!$this->permissions()->maySeeArticle($this->user(), $submission)) {
             $this->refuse('forbidden', 403);
         }
-        return $this->describeSubmission($submission);
+        return $this->describeSubmission($submission, $request);
     }
 
     private function actOnSubmission(Request $request): array
@@ -747,8 +749,14 @@ class PsgZenodoController extends PKPBaseController
             $this->refuse('notActive', 409);
         }
 
-        $publication = $submission->getCurrentPublication();
+        $publication = $this->publication($submission, $request);
         $record = app(RecordStore::class)->find($publication->getId(), $this->environment());
+        // What a person confirmed was about the record they saw. Someone may have switched the journal
+        // to the other environment since, where the same article has another record.
+        $isBinding = in_array($action, ['publish', 'update', 'cancel'], true);
+        if (($isBinding || $request->has('recordId')) && (int) $request->input('recordId') !== (int) $record?->getKey()) {
+            $this->refuse('recordChanged', 409);
+        }
         if (!$record) {
             $decision = app(RoutingEngine::class)->resolve($submission, $publication, $this->context());
             if ($action !== 'reserve' || !$decision->wantsZenodoDoi()) {
@@ -757,12 +765,12 @@ class PsgZenodoController extends PKPBaseController
             $record = app(RecordStore::class)->findOrCreate($submission, $publication, $this->environment(), DepositRecord::PURPOSE_PRIMARY);
         }
         $this->perform($record, $action, $request);
-        return $this->describeSubmission($submission);
+        return $this->describeSubmission($submission, $request);
     }
 
-    private function describeSubmission(Submission $submission): array
+    private function describeSubmission(Submission $submission, Request $request): array
     {
-        $publication = $submission->getCurrentPublication();
+        $publication = $this->publication($submission, $request);
         $record = app(RecordStore::class)->find($publication->getId(), $this->environment());
         $decision = app(RoutingEngine::class)->resolve($submission, $publication, $this->context());
         $policy = app(PolicyRepository::class)->find(PolicyScope::Article, $submission->getId());
@@ -774,6 +782,7 @@ class PsgZenodoController extends PKPBaseController
         $job = $record ? SyncJob::where('record_id', $record->getKey())->whereNotNull('active_key')->first() : null;
         return [
             'submissionId' => $submission->getId(),
+            'publicationId' => $publication->getId(),
             'initialSubmissionDate' => SubmissionDatePolicy::submissionDay($submission->getData('dateSubmitted')),
             'active' => $this->settings()->isActive($this->contextId()),
             'environment' => $this->environment()->value,
@@ -1211,6 +1220,30 @@ class PsgZenodoController extends PKPBaseController
     private function tasks(string $status): Builder
     {
         return ManualTask::where('context_id', $this->contextId())->where('status', $status === 'done' ? 'done' : 'open')->orderByDesc('task_id');
+    }
+
+    /**
+     * The version of the article that the workflow page shows. OJS calls the published one the current
+     * version for as long as the next one is being prepared.
+     */
+    private function publication(Submission $submission, Request $request): Publication
+    {
+        $current = $submission->getCurrentPublication();
+        $id = (int) $request->input('publicationId');
+        if (!$id || $id === $current->getId()) {
+            return $current;
+        }
+        $chosen = $submission->getData('publications')->first(fn (Publication $publication) => $publication->getId() === $id)
+            ?? $this->refuse('notFound', 404);
+        $records = app(RecordStore::class);
+        if ($chosen->getDoi() && !$records->find($id, $this->environment())) {
+            // All versions have one DOI, so they have one record too
+            $shared = $records->find($current->getId(), $this->environment());
+            if ($shared && DoiIdentifier::same($shared->doi, $chosen->getDoi())) {
+                return $current;
+            }
+        }
+        return $chosen;
     }
 
     private function submission(int $submissionId): Submission

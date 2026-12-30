@@ -39,6 +39,9 @@ msgstr "“{$itemTitle}”沿用既有或人工输入的 DOI，因此没有创�
 msgid "plugins.generic.psgZenodo.publish.noDoi"
 msgstr "这篇文章的 DOI 应由 Zenodo 提供，但尚未预留。请先在出版菜单的“Zenodo”预留，让 PDF 能标明 DOI。"
 
+msgid "plugins.generic.psgZenodo.community.noRequest"
+msgstr "Zenodo 上找不到向这个社群提交的申请，请重新提交。"
+
 msgid "plugins.generic.psgZenodo.community.unknown"
 msgstr "Zenodo 没有这个名称的社群。"
 
@@ -239,6 +242,9 @@ msgstr "依目前政策，这篇文章不使用 Zenodo DOI。"
 
 msgid "plugins.generic.psgZenodo.error.actionNotPossible"
 msgstr "目前状态无法执行这项操作。请重新加载页面查看状态。"
+
+msgid "plugins.generic.psgZenodo.error.recordChanged"
+msgstr "这页显示的记录已经不是目前使用的那一条。请重新加载页面，核对后再操作。"
 
 msgid "plugins.generic.psgZenodo.error.confirmNeeded"
 msgstr "这项操作无法复原，必须确认。"

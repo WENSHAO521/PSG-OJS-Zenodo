@@ -22,6 +22,7 @@
 		},
 		watch: {
 			submissionId: {immediate: true, handler: 'load'},
+			publicationId: 'load',
 		},
 		beforeUnmount() {
 			window.clearTimeout(this.timer);
@@ -29,9 +30,13 @@
 		methods: {
 			t,
 			date,
+			/** The version of the article that the page shows */
+			version() {
+				return this.publicationId ? {publicationId: this.publicationId} : {};
+			},
 			async load() {
 				window.clearTimeout(this.timer);
-				const state = await call('GET', `submissions/${this.submissionId}`);
+				const state = await call('GET', `submissions/${this.submissionId}`, {query: this.version()});
 				if (state) {
 					this.show(state);
 				}
@@ -43,17 +48,20 @@
 				}
 				window.clearTimeout(this.timer);
 				// Look again while there is work in the queue
-				if (state.job && ['queued', 'running'].includes(state.job.status)) {
-					this.timer = window.setTimeout(this.load, 4000);
+				if (state.job && ['queued', 'running', 'retry_scheduled'].includes(state.job.status)) {
+					this.timer = window.setTimeout(this.load, state.job.status === 'retry_scheduled' ? 20000 : 4000);
 				}
 			},
 			async act(action) {
+				const recordId = this.record?.id ?? null;
+				const version = this.version();
 				const body = await askRecordAction(action, this.record);
 				if (!body) {
 					return;
 				}
 				this.busy = true;
-				const state = await call('POST', `submissions/${this.submissionId}/${action}`, {body});
+				// What was confirmed holds for the record on this page only
+				const state = await call('POST', `submissions/${this.submissionId}/${action}`, {body: {...body, recordId, ...version}});
 				this.busy = false;
 				if (state) {
 					this.show(state);
@@ -61,7 +69,7 @@
 			},
 			async savePolicy() {
 				this.busy = true;
-				const state = await call('PUT', `policies/article/${this.submissionId}`, {body: this.policy});
+				const state = await call('PUT', `policies/article/${this.submissionId}`, {body: {...this.policy, ...this.version()}});
 				this.busy = false;
 				if (state) {
 					this.showsPolicy = false;
@@ -159,9 +167,9 @@
 					: item,
 			),
 		);
-		extender.extendFn('getPrimaryItems', (items, {selectedMenuState, submission}) =>
+		extender.extendFn('getPrimaryItems', (items, {selectedMenuState, submission, selectedPublicationId}) =>
 			selectedMenuState?.secondaryMenuItem === 'psgZenodo' && submission
-				? [{component: 'PsgZenodoPanel', props: {submissionId: submission.id}}]
+				? [{component: 'PsgZenodoPanel', props: {submissionId: submission.id, publicationId: selectedPublicationId}}]
 				: items,
 		);
 	});

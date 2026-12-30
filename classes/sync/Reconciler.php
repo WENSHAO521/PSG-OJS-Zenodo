@@ -66,6 +66,10 @@ class Reconciler
                         return false;
                     }
                     $filesChanged = $this->files->check($record, $article);
+                    if ($this->files->hasNewFiles($record, $article)) {
+                        // They may be those that Zenodo has
+                        $this->queue->add(Operation::Verify, $record);
+                    }
                     if ($record->isPrimary() && $article->publication->getDoi() && !DoiIdentifier::same($article->publication->getDoi(), $record->doi)) {
                         // The guard prevents this; a direct database change would show up here
                         $record->fill(['last_error_code' => 'review_doiDiffers', 'last_error' => (string) $article->publication->getDoi()])->save();

@@ -28,6 +28,21 @@ class FileReconciliation
     ) {
     }
 
+    /** Whether the article of a record that was connected with other files has got new ones since they were compared. */
+    public function hasNewFiles(DepositRecord $record, Article $article): bool
+    {
+        if ($record->files_hash !== null || !$article->isPublished()) {
+            return false;
+        }
+        try {
+            $files = $this->collector->collect($article->submission, $article->publication, $article->context);
+        } catch (Throwable) {
+            return false;
+        }
+        $known = $record->files()->pluck('sha256')->all();
+        return array_diff(array_map(fn (LocalFile $file) => $file->sha256, $files), $known) !== [];
+    }
+
     /** True if the currently public OJS files differ or cannot be checked, and no person has said that this is fine. */
     public function check(DepositRecord $record, Article $article): bool
     {

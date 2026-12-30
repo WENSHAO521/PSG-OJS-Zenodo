@@ -280,6 +280,28 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame('accepted', $states()['psg-journal']);
     }
 
+    /** Zenodo took the offer and its answer was lost. The community's own answer must still arrive. */
+    public function testAnOfferWhoseAnswerWasLostIsFollowed(): void
+    {
+        $this->zenodo->addCommunity('psg-journal', 'review');
+        $this->zenodo->fail('POST', '#/communities$#', 'lost');
+        $record = $this->recordInCommunities('psg-journal');
+        $row = $record->communities()->sole();
+        $this->assertSame('submitted', $row->status->value);
+        $this->assertNotNull($row->request_id);
+        $this->zenodo->decide($row->request_id, 'declined');
+        // As an earlier version left it
+        $row->fill(['request_id' => null])->save();
+        $this->perform(Operation::Communities, $record);
+        $this->assertSame('declined', $row->refresh()->status->value);
+
+        $row->fill(['status' => 'submitted', 'request_id' => null])->save();
+        $this->zenodo->state['requests'] = [];
+        $this->perform(Operation::Communities, $record);
+        $this->assertSame('failed', $row->refresh()->status->value, 'So that a person can offer it again');
+        $this->assertNotSame('', (string) $row->last_error);
+    }
+
     public function testATemporaryErrorOfACommunityIsTriedAgain(): void
     {
         $this->zenodo->addCommunity('psg-group', 'open', true);
@@ -309,6 +331,15 @@ class MaintenanceTest extends ZenodoTestCase
         $this->assertSame('doi_verification_pending', $mark('review_filesDiffer', null), 'Connected with another file');
         $this->assertSame('manual_review_required', $mark('review_filesDiffer', $hash), 'Something is wrong here');
         $this->assertSame('manual_review_required', $mark('review_doiDiffers', null));
+
+        // OJS had published the article before its record was made
+        $published = $this->record($this->publishInOjs($this->createArticle()));
+        $this->assertSame('published', $published->ojs_status);
+        $draft = $this->record($this->createArticle());
+        $this->assertSame('unpublished', $draft->ojs_status);
+        $published->fill(['ojs_status' => 'unpublished'])->save();
+        $mark('review_doiDiffers', null);
+        $this->assertSame(['published', 'unpublished'], [$published->refresh()->ojs_status, $draft->refresh()->ojs_status]);
     }
 
     public function testUpgradingTwiceKeepsTheData(): void

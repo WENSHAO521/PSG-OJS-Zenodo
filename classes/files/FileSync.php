@@ -168,6 +168,18 @@ class FileSync
         return array_values(array_unique([...$different, ...array_keys($remaining)]));
     }
 
+    /**
+     * Drop what is known about files the article does not have any more.
+     *
+     * @param LocalFile[] $files
+     */
+    public function forgetOthers(DepositRecord $record, array $files): void
+    {
+        FileFingerprint::where('record_id', $record->getKey())
+            ->whereNotIn('remote_key', array_map(fn (LocalFile $file) => $file->key, $files))
+            ->delete();
+    }
+
     /** Verify a published record against the previously recorded local bytes, including extras if all files are known. */
     public function storedDifferences(iterable $rows, array $remoteFiles, bool $isComplete = true): array
     {

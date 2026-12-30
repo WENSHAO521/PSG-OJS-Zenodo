@@ -411,7 +411,11 @@ class HttpTest extends ZenodoTestCase
         $state = $this->json($this->call($manager, 'GET', $path));
         $this->assertContains('publish', $state['actions'], json_encode($state));
         $this->json($this->call($manager, 'POST', "{$path}/publish"), 409);
-        $this->json($this->call($manager, 'POST', "{$path}/publish", ['confirm' => true]));
+        // The person confirmed what they saw. Another record, or none, is something else.
+        $this->json($this->call($manager, 'POST', "{$path}/publish", ['confirm' => true]), 409);
+        $this->json($this->call($manager, 'POST', "{$path}/publish", ['confirm' => true, 'recordId' => $state['record']['id'] + 1]), 409);
+        $this->json($this->call($manager, 'POST', "{$path}/cancel", ['confirm' => true]), 409);
+        $this->json($this->call($manager, 'POST', "{$path}/publish", ['confirm' => true, 'recordId' => $state['record']['id']]));
         $this->work();
         $state = $this->json($this->call($manager, 'GET', $path));
         $this->assertSame('published', $state['record']['recordStatus'], json_encode($state));
@@ -463,6 +467,37 @@ class HttpTest extends ZenodoTestCase
         foreach (['connection.test', 'policy.save', 'record.reserve', 'record.publish'] as $action) {
             $this->assertContains($action, $actions);
         }
+    }
+
+    /** OJS calls the published version the current one while the next is being prepared */
+    public function testTheNextVersionGetsItsOwnDoiBeforeItIsPublished(): void
+    {
+        $manager = $this->signIn(Role::ROLE_ID_MANAGER);
+        $context = app()->get('context')->edit($this->journal, [\PKP\context\Context::SETTING_DOI_VERSIONING => true], \APP\core\Application::get()->getRequest());
+        $this->journal = $context;
+        $this->routeToZenodo();
+        $submission = $this->createArticle();
+        $path = "submissions/{$submission->getId()}";
+        $this->json($this->call($manager, 'POST', "{$path}/reserve"));
+        $this->work();
+        $submission = $this->publishInOjs($submission);
+        $first = $this->json($this->call($manager, 'GET', $path));
+        $this->assertNotNull($first['record']['doi']);
+
+        $this->requestInJournal();
+        $next = Repo::publication()->version($this->article($submission));
+        $this->assertSame($first['publicationId'], $this->json($this->call($manager, 'GET', $path))['publicationId']);
+        $shown = $this->json($this->call($manager, 'GET', "{$path}?publicationId={$next}"));
+        $this->assertSame([$next, null, ['reserve']], [$shown['publicationId'], $shown['record'], $shown['actions']]);
+        $shown = $this->json($this->call($manager, 'POST', "{$path}/reserve", ['publicationId' => $next, 'recordId' => null]));
+        $this->assertSame($next, $shown['publicationId']);
+        $this->work();
+        $doi = Repo::publication()->get($next)->getDoi();
+        $this->assertStringStartsWith('10.5072/zenodo.', (string) $doi);
+        $this->assertNotSame($first['record']['doi'], $doi);
+
+        $other = $this->createArticle();
+        $this->json($this->call($manager, 'GET', "{$path}?publicationId={$other->getCurrentPublication()->getId()}"), 404);
     }
 
     public function testMatchingOlderArticlesWithTheirRecords(): void

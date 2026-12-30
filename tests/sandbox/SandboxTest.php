@@ -286,6 +286,12 @@ class SandboxTest extends ZenodoTestCase
         $remote = $client->getRecord($record->zenodo_record_id);
         $this->assertSame($row->status->value === 'accepted', in_array($row->community_id, $remote['parent']['communities']['ids'] ?? [], true));
         if ($row->status->value === 'submitted') {
+            // The number of an offer whose answer was lost is found again
+            $number = $row->request_id;
+            $row->fill(['request_id' => null])->save();
+            sleep(5);
+            $this->finish(Operation::Communities, $record);
+            $this->assertSame([$number, 'submitted'], [$row->refresh()->request_id, $row->status->value], (string) $row->last_error);
             // The owner of the token looks after the community too: turned down, offered again, and taken
             $this->decide($row->request_id, 'decline');
             $this->finish(Operation::Communities, $record);

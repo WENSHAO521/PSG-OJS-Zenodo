@@ -39,6 +39,9 @@ msgstr "\"{$itemTitle}\"은(는) 기존 DOI나 직접 입력한 DOI를 사용하
 msgid "plugins.generic.psgZenodo.publish.noDoi"
 msgstr "이 논문은 Zenodo에서 DOI를 받아야 하지만 아직 예약되지 않았습니다. PDF에 표시할 수 있도록 출판 메뉴의 \"Zenodo\"에서 먼저 예약하세요."
 
+msgid "plugins.generic.psgZenodo.community.noRequest"
+msgstr "Zenodo에 이 커뮤니티에 대한 신청이 없습니다. 다시 신청하세요."
+
 msgid "plugins.generic.psgZenodo.community.unknown"
 msgstr "Zenodo에 이 이름의 커뮤니티가 없습니다."
 
@@ -239,6 +242,9 @@ msgstr "현재 정책상 이 논문은 Zenodo DOI를 사용하지 않습니다."
 
 msgid "plugins.generic.psgZenodo.error.actionNotPossible"
 msgstr "현재 상태에서는 할 수 없습니다. 페이지를 새로 고쳐 상태를 확인하세요."
+
+msgid "plugins.generic.psgZenodo.error.recordChanged"
+msgstr "이 페이지에 표시된 기록이 더 이상 현재 사용 중인 기록이 아닙니다. 페이지를 새로 고쳐 확인하세요."
 
 msgid "plugins.generic.psgZenodo.error.confirmNeeded"
 msgstr "되돌릴 수 없는 작업이므로 확인이 필요합니다."

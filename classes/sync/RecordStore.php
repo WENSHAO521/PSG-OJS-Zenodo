@@ -21,6 +21,7 @@ use APP\publication\Publication;
 use APP\submission\Submission;
 use Illuminate\Database\UniqueConstraintViolationException;
 use LogicException;
+use PKP\submission\PKPSubmission;
 
 class RecordStore
 {
@@ -67,6 +68,7 @@ class RecordStore
                 'environment' => $environment,
                 'purpose' => $purpose,
                 'workflow_status' => WorkflowStatus::Pending,
+                'ojs_status' => (int) $publication->getData('status') === PKPSubmission::STATUS_PUBLISHED ? 'published' : 'unpublished',
             ])->refresh();
         } catch (UniqueConstraintViolationException) {
             return $this->find($publication->getId(), $environment);
