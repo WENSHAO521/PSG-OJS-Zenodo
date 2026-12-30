@@ -65,6 +65,8 @@ expect index/login 200
 if [[ $old ]]; then
 	# OJS runs no migration here, and what is loaded while it replaces the files is the old release
 	say "Upgrade a published release"
+	# OJS remembers the newer release that was here
+	php -r 'require "tools/bootstrap.php"; new PKP\cliTool\CommandLineTool([]); Illuminate\Support\Facades\DB::table("versions")->where("product", "psgZenodo")->delete();'
 	php "$here/e2e/install.php" "$old"
 	$tool check | grep "schema .* 1 / 1"
 	php "$here/e2e/install.php" "$package"
