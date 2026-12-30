@@ -279,8 +279,9 @@ const parts = {
 		await page.until(() => waits.length && sent.length > 1, 10000);
 		assert.match(sent[0], /"publicationId":\d+/, 'The action is about the version that the page shows');
 		assert.match(sent[1], /submissions\/\d+\?publicationId=\d+/);
-		await page.until(() => /10\.5072\/zenodo\.\d+/.test(page.text(panel)), 25000);
-		assert.match(page.text(panel), /DOI reserved and in OJS/);
+		// The number shows a moment before the job is done, so this waits for the end of it
+		await page.until(() => /DOI reserved and in OJS/.test(page.text(panel)), 25000);
+		assert.match(page.text(panel), /10\.5072\/zenodo\.\d+/);
 		assert.match(page.text(panel), /DOI registered Not done/, 'A reservation is not shown as a registration');
 		assert.equal(panel.querySelector('a[href^="https://doi.org/"]'), null, 'A reserved DOI is not a link');
 		await page.press('Cancel reservation', () => panel);
